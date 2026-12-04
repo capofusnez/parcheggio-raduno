@@ -3,23 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1f2226">
-<title>Parcheggio Raduno</title>
+<meta name="theme-color" content="#0b0b0d">
+<title>Rebels Xmas Meet · Parcheggio</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#16181b;--card:#22252a;--ink:#f1efe8;--mut:#a3a6ad;--line:#33373d;--yel:#ffc21a;--asf:#1f2226;
---ok:#2fc173;--pay:#ffc21a;--exh:#ff5a47;--pic:#4ea0ff;--acc:var(--yel);color-scheme:dark}
-body.gara{--acc:#ff5a47}
+:root{--bg:#121214;--card:#1f1f23;--ink:#f3efe9;--mut:#a7a3a0;--line:#34333a;--yel:#ffc21a;--red:#e3262f;--asf:#0b0b0d;
+--ok:#2fc173;--pay:#ffc21a;--exh:#ff5a47;--pic:#4ea0ff;--acc:var(--red);color-scheme:dark}
+body.gara{--acc:var(--yel)}
+body.gara .mode,body.gara .chip.on,body.gara .btn:not(.sec):not(.del):not(.ok),body.gara .seg button.on,body.gara .num.has{color:#111}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.big{font-family:"Barlow Condensed",Barlow,sans-serif}
 header{background:var(--asf);padding:calc(14px + env(safe-area-inset-top)) max(4vw,14px) 18px;position:relative}
 header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:repeating-linear-gradient(90deg,var(--acc) 0 46px,transparent 46px 70px)}
 .top{display:flex;align-items:center;gap:10px}
-.mode{font:800 13px Barlow,sans-serif;letter-spacing:.04em;color:#111;background:var(--acc);border-radius:6px;padding:2px 8px;display:inline-block;margin-bottom:4px}
+.logo-rur{display:block;height:clamp(54px,12vw,78px);width:auto;max-width:72%;margin:0 0 8px -4px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.mode{font:800 13px Barlow,sans-serif;letter-spacing:.04em;color:#fff;background:var(--acc);border-radius:6px;padding:2px 8px;display:inline-block;margin-bottom:4px}
 h1{margin:0;font-size:clamp(28px,7vw,42px);line-height:1.05;font-weight:800;flex:1}
 .ico{width:46px;height:46px;border-radius:12px;border:2px solid #3a3e44;background:none;color:var(--ink);font-size:20px;cursor:pointer;flex:none}
 .sub{color:#bfc2c8;font-size:14px;margin:4px 0 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -36,21 +38,21 @@ input,select{font:16px Barlow,sans-serif;color:var(--ink)}
 .bar input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
 .chips{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px;scrollbar-width:none}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;font:600 14px Barlow,sans-serif;min-height:40px;cursor:pointer}
-.chip.on{background:var(--acc);color:#111;border-color:var(--acc)}
+.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 main{padding:10px max(4vw,14px) calc(110px + env(safe-area-inset-bottom));max-width:900px;margin:0 auto}
 .note{font-size:14px;color:var(--mut);margin:4px 0 10px}
 .row{width:100%;text-align:left;color:var(--ink);font:inherit;cursor:pointer;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center}
 .row.in{border-left-color:var(--ok)}
 .row.dim{opacity:.55}
 .num{font:800 26px/1 "Barlow Condensed",sans-serif;min-width:44px;height:44px;border-radius:10px;background:#2b2f34;display:grid;place-items:center;padding:0 6px;color:var(--mut)}
-.num.has{background:var(--acc);color:#111}
+.num.has{background:var(--acc);color:#fff}
 .nm{font:700 20px/1.15 "Barlow Condensed",sans-serif}
 .car{font-size:14px;color:var(--mut)}
 .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
 .tag{font:700 12px Barlow,sans-serif;border-radius:6px;padding:1px 7px}
 .tag.sc{background:var(--exh);color:#fff}.tag.ft{background:var(--pic);color:#04142a}.tag.np{border:1px solid var(--exh);color:var(--exh)}.tag.pg{background:var(--pay);color:#111}
 .go{min-width:104px;min-height:54px;border-radius:12px;border:0;font:800 19px "Barlow Condensed",sans-serif;padding:6px 12px;text-align:center;line-height:1.05;pointer-events:none;display:grid;place-content:center}
-.go.no{background:var(--yel);color:#111}
+.go.no{background:var(--red);color:#fff}
 .go.yes{background:transparent;border:2px solid var(--ok);color:var(--ok)}
 .go small{display:block;font:600 12px Barlow,sans-serif}
 .dbv{font:800 32px/1 "Barlow Condensed",sans-serif;text-align:right;white-space:nowrap;min-width:90px}
@@ -60,7 +62,7 @@ main{padding:10px max(4vw,14px) calc(110px + env(safe-area-inset-bottom));max-wi
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .empty{text-align:center;padding:40px 10px;color:var(--mut)}
 .empty .big{font-size:28px;color:var(--ink);margin-bottom:6px}
-.btn{min-height:48px;padding:10px 18px;border-radius:12px;border:0;background:var(--acc);color:#111;font:700 17px Barlow,sans-serif;cursor:pointer}
+.btn{min-height:48px;padding:10px 18px;border-radius:12px;border:0;background:var(--acc);color:#fff;font:700 17px Barlow,sans-serif;cursor:pointer}
 .btn.sec{background:transparent;border:2px solid var(--line);color:var(--ink)}
 .btn.del{background:transparent;border:2px solid var(--exh);color:var(--exh)}
 .btn.ok{background:var(--ok);color:#06210f}
@@ -89,14 +91,14 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
 .linkrow{margin-top:8px}
 .toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#000;color:#fff;padding:10px 14px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:20;max-width:92vw;border:1px solid #333}
 .toast button{background:none;border:0;color:var(--yel);font:700 15px Barlow,sans-serif;cursor:pointer;min-height:36px}
-#setup{min-height:100vh;display:none;flex-direction:column;justify-content:center;padding:calc(24px + env(safe-area-inset-top)) 22px 40px;max-width:520px;margin:0 auto}
+#setup{min-height:100vh;display:none;flex-direction:column;justify-content:flex-start;padding:calc(24px + env(safe-area-inset-top)) 22px 40px;max-width:520px;margin:0 auto}
 #setup .logo{width:96px;height:96px;border-radius:24px;margin-bottom:16px}
 #setup h1{font-size:44px;margin-bottom:8px}
 #setup p{color:var(--mut)}
 #setup input{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--card);margin:8px 0 12px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 .seg button{min-height:56px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:800 19px "Barlow Condensed",sans-serif;cursor:pointer}
-.seg button.on{border-color:var(--acc);background:var(--acc);color:#111}
+.seg button.on{border-color:var(--acc);background:var(--acc);color:#fff}
 #qr{background:#fff;padding:12px;border-radius:12px;width:max-content;margin:10px auto}
 #qr img,#qr canvas{display:block;width:200px;height:200px}
 .linkbox{font:13px ui-monospace,monospace;word-break:break-all;background:var(--bg);padding:10px;border-radius:10px;color:var(--mut);max-height:80px;overflow:auto}
@@ -108,8 +110,9 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
 <body>
 
 <section id="setup">
-  <img class="logo" src="icon-192.png" alt="">
-  <h1>Parcheggio Raduno</h1>
+  <img src="logo-rur.png" alt="Revved Up Rebels" style="width:100%;max-width:420px;margin-bottom:10px">
+  <img src="locandina.jpg" alt="Locandina Rebels Xmas Meet" style="width:100%;border-radius:14px;margin-bottom:14px">
+  <h1>Parcheggio</h1>
   <p>Per entrare serve il link del raduno che ti ha mandato l'organizzatore. Aprilo dal telefono oppure incollalo qui.</p>
   <input id="linkIn" placeholder="Incolla qui il link del raduno" autocomplete="off">
   <button class="btn w" id="linkGo">Entra</button>
@@ -118,7 +121,8 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
 
 <div id="app" style="display:none">
 <header>
-  <div class="top"><div style="flex:1"><span class="mode" id="modeTag">INGRESSO</span><h1 id="titolo">Parcheggio Raduno</h1></div><button class="ico" id="menuBtn" aria-label="Menu">☰</button></div>
+  <div class="top"><img class="logo-rur" src="logo-rur.png" alt="Revved Up Rebels"><span style="flex:1"></span><button class="ico" id="menuBtn" aria-label="Menu">☰</button></div>
+  <div><span class="mode" id="modeTag">INGRESSO</span><h1 id="titolo">Rebels Xmas Meet</h1></div>
   <div class="sub"><span class="dot wait" id="dot"></span><span id="stato">Collegamento…</span></div>
   <div class="stats" id="stats"></div>
 </header>
@@ -144,10 +148,10 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
   <button type="button" class="opt" data-o="pagato"><span class="ck"></span><div><b>Ha pagato</b><span id="inPayTxt">Ingresso</span></div></button>
   <div class="tot"><span class="note">Da incassare</span><b id="inTot">0 €</b></div>
   <div class="acts">
-    <button type="button" class="btn del" id="inOut" style="margin-right:auto">Annulla ingresso</button>
+    <button type="button" class="btn del" id="inOut" style="margin-right:auto">Annulla check-in</button>
     <button type="button" class="btn sec" id="inEdit">Dati</button>
     <button type="button" class="btn sec" id="inClose">Chiudi</button>
-    <button type="submit" class="btn ok" id="inGo">Fai entrare</button>
+    <button type="submit" class="btn ok" id="inGo">Check-in</button>
   </div>
 </form></dialog>
 
@@ -198,8 +202,12 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
     <div class="acts"><button type="button" class="btn sec" id="shareBtn">Invia link</button><button type="button" class="btn sec" id="copyBtn">Copia link</button></div>
   </div>
   <div class="sect">
+    <h3>Locandina</h3>
+    <a href="locandina.jpg" target="_blank" rel="noopener"><img src="locandina.jpg" alt="Locandina Rebels Xmas Meet" style="width:100%;border-radius:12px;display:block"></a>
+  </div>
+  <div class="sect">
     <h3>Prezzi e nome</h3>
-    <label for="cNome">Nome del raduno</label><input id="cNome" placeholder="Es. Raduno d'autunno">
+    <label for="cNome">Nome del raduno</label><input id="cNome" placeholder="Rebels Xmas Meet">
     <div class="two">
       <div><label for="cPrezzo">Ingresso (€)</label><input id="cPrezzo" type="number" min="0" step="0.5" inputmode="decimal"></div>
       <div><label for="cPrezzoS">Extra scarichi (€)</label><input id="cPrezzoS" type="number" min="0" step="0.5" inputmode="decimal"></div>
@@ -291,7 +299,7 @@ const matchQ=p=>{const q=$('q').value.trim().toLowerCase();return !q||[name(p),i
 
 /* ---------- modalità ---------- */
 const FILT={
-  ingresso:{fuori:['Da entrare',p=>!val(p,'entrato')],dentro:['Entrati',p=>val(p,'entrato')],nonpag:['Non pagati',p=>val(p,'entrato')&&!val(p,'pagato')],scarichi:['Gara scarichi',p=>val(p,'scarichi')],foto:['Foto',p=>val(p,'foto')],tutti:['Tutti',()=>true]},
+  ingresso:{fuori:['Da fare check-in',p=>!val(p,'entrato')],dentro:['Check-in fatti',p=>val(p,'entrato')],nonpag:['Non pagati',p=>val(p,'entrato')&&!val(p,'pagato')],scarichi:['Gara scarichi',p=>val(p,'scarichi')],foto:['Foto',p=>val(p,'foto')],tutti:['Tutti',()=>true]},
   gara:{damisurare:['Da misurare',p=>dbv(p)==null],classifica:['Classifica',()=>true],tutti:['Tutti in gara',()=>true]}
 };
 function setMode(m){mode=m;store.set('mode',m);filter=m==='gara'?'damisurare':'fuori';
@@ -301,25 +309,25 @@ function setMode(m){mode=m;store.set('mode',m);filter=m==='gara'?'damisurare':'f
   $('q').value='';render()}
 
 function render(){
-  $('titolo').textContent=cfg.nome||'Parcheggio Raduno';
+  $('titolo').textContent=cfg.nome||'Rebels Xmas Meet';
   return mode==='gara'?renderGara():renderIngresso()}
 
 function renderIngresso(){
   const n=rows.length,c=k=>rows.filter(p=>val(p,k)).length;
   const inc=rows.reduce((s,p)=>s+(val(p,'pagato')?dovuto(val(p,'scarichi')):0),0);
-  const st=[['dentro',c('entrato')+'/'+n,'Entrati'],['nonpag',rows.filter(FILT.ingresso.nonpag[1]).length,'Entrati non pagati'],['dentro',eur(inc),'Incassato'],['scarichi',c('scarichi'),'In gara'],['foto',c('foto'),'Foto']];
+  const st=[['dentro',c('entrato')+'/'+n,'Check-in'],['nonpag',rows.filter(FILT.ingresso.nonpag[1]).length,'Non pagati'],['dentro',eur(inc),'Incassato'],['scarichi',c('scarichi'),'In gara'],['foto',c('foto'),'Foto']];
   $('stats').style.setProperty('--n',5);
   $('stats').innerHTML=st.map(([f,v,l])=>`<div class="st${filter===f&&l!=='Incassato'?' on':''}" data-f="${f}"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
   chips();
   const list=rows.filter(FILT.ingresso[filter][1]).filter(matchQ).sort(byName);
   count(list.length,n);
   if(!n)return empty('Nessun iscritto per ora','Le iscrizioni del modulo compaiono qui da sole. Al cancello usa “+ Iscrivi”.');
-  if(!list.length)return empty('',filter==='fuori'&&!$('q').value?'Sono entrati tutti 🎉':'Nessun risultato.');
+  if(!list.length)return empty('',filter==='fuori'&&!$('q').value?'Check-in fatto per tutti':'Nessun risultato.');
   $('list').innerHTML=list.map(p=>{const inn=val(p,'entrato'),pay=val(p,'pagato');
     return `<button class="row${inn?' in':''}" data-id="${esc(p.id)}" style="grid-template-columns:minmax(0,1fr) auto">
     <div><div class="nm">${esc(name(p))}</div><div class="car">${esc([carTxt(p)||'—',ig(p)].filter(Boolean).join(' · '))}</div>
     <div class="tags">${val(p,'scarichi')?'<span class="tag sc">Scarichi</span>':''}${val(p,'foto')?'<span class="tag ft">Foto</span>':''}${inn&&!pay?'<span class="tag np">Non pagato</span>':''}${inn&&pay?'<span class="tag pg">Pagato</span>':''}</div></div>
-    <span class="go ${inn?'yes':'no'}">${inn?`Dentro ✓${p.ora&&!pendingFor(p.id,'entrato')?`<small>${esc(p.ora)}</small>`:''}`:'Fai entrare'}</span></button>`}).join('');
+    <span class="go ${inn?'yes':'no'}">${inn?`Dentro ✓${p.ora&&!pendingFor(p.id,'entrato')?`<small>${esc(p.ora)}</small>`:''}`:'Check-in'}</span></button>`}).join('');
 }
 
 function renderGara(){
@@ -339,7 +347,7 @@ function renderGara(){
   $('list').innerHTML=list.map(p=>{const d=dbv(p),num=val(p,'num');
     return `<button class="row${val(p,'entrato')?'':' dim'}" data-id="${esc(p.id)}">
     <span class="num${num?' has':''}">${num?esc(num):'#'}</span>
-    <div><div class="nm">${esc(name(p))}</div><div class="car">${esc(carTxt(p)||'—')}${val(p,'entrato')?'':' · non ancora entrato'}</div>
+    <div><div class="nm">${esc(name(p))}</div><div class="car">${esc(carTxt(p)||'—')}${val(p,'entrato')?'':' · senza check-in'}</div>
     ${d!=null&&rank.get(p.id)<=3?`<div class="pos">${rank.get(p.id)}° posto</div>`:''}</div>
     <span class="dbv${d==null?' none':''}">${d==null?'—':esc(fmtDb(d))}<small>dB</small></span></button>`}).join('');
 }
@@ -360,7 +368,7 @@ let cur=null,sel={};
 function openIn(p){cur=p;const inn=val(p,'entrato');
   sel={scarichi:!!val(p,'scarichi'),foto:!!val(p,'foto'),pagato:!!val(p,'pagato')};
   $('inNome').textContent=name(p);$('inCar').textContent=[carTxt(p),ig(p)].filter(Boolean).join(' · ')||'—';
-  $('inGo').textContent=inn?'Salva':'Fai entrare';$('inOut').style.display=inn?'':'none';
+  $('inGo').textContent=inn?'Salva':'Check-in';$('inOut').style.display=inn?'':'none';
   paintIn();$('dIn').showModal()}
 function paintIn(){document.querySelectorAll('#fIn .opt').forEach(b=>{const on=sel[b.dataset.o];b.classList.toggle('on',on);b.querySelector('.ck').textContent=on?'✓':''});
   $('inPayTxt').textContent='Ingresso '+eur(+cfg.prezzo||0)+(sel.scarichi&&+cfg.prezzoScarichi?' + gara '+eur(+cfg.prezzoScarichi):'');
@@ -371,8 +379,8 @@ $('fIn').onsubmit=e=>{e.preventDefault();const p=cur,was={entrato:!!val(p,'entra
   const next={...sel,entrato:true};
   Object.keys(next).forEach(k=>{if(next[k]!==was[k])write(p.id,k,next[k]?1:0)});
   $('dIn').close();buzz();commit();
-  toast(was.entrato?`${name(p)}: salvato`:`${name(p)} è entrato`+(next.pagato?'':' · da pagare'),()=>{Object.keys(was).forEach(k=>{if(next[k]!==was[k])write(p.id,k,was[k]?1:0)});commit()})};
-$('inOut').onclick=()=>{const p=cur;write(p.id,'entrato',0);$('dIn').close();commit();toast(`${name(p)}: ingresso annullato`,()=>{write(p.id,'entrato',1);commit()})};
+  toast(was.entrato?`${name(p)}: salvato`:`${name(p)}: check-in fatto`+(next.pagato?'':' · da pagare'),()=>{Object.keys(was).forEach(k=>{if(next[k]!==was[k])write(p.id,k,was[k]?1:0)});commit()})};
+$('inOut').onclick=()=>{const p=cur;write(p.id,'entrato',0);$('dIn').close();commit();toast(`${name(p)}: check-in annullato`,()=>{write(p.id,'entrato',1);commit()})};
 $('inClose').onclick=()=>$('dIn').close();
 $('inEdit').onclick=()=>{$('dIn').close();openEdit(cur)};
 
@@ -426,7 +434,7 @@ $('fMenu').onsubmit=async e=>{e.preventDefault();const n={nome:$('cNome').value.
   try{await call(Object.assign({a:'cfg'},n));cfg=Object.assign(cfg,n);store.set('cfg',cfg);render();$('dMenu').close();toast('Salvato per tutti')}catch(x){toast('Non salvato: controlla la rete')}};
 async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch(e){toast('Copia non riuscita')}}
 $('copyBtn').onclick=()=>copy(appLink(shareM),'Link copiato');
-$('shareBtn').onclick=async()=>{const l=appLink(shareM);try{if(navigator.share){await navigator.share({title:(cfg.nome||'Parcheggio Raduno')+(shareM==='gara'?' – gara scarichi':' – ingresso'),url:l});return}}catch(e){if(e.name==='AbortError')return}copy(l,'Link copiato: incollalo su WhatsApp')};
+$('shareBtn').onclick=async()=>{const l=appLink(shareM);try{if(navigator.share){await navigator.share({title:(cfg.nome||'Rebels Xmas Meet')+(shareM==='gara'?' – gara scarichi':' – ingresso'),url:l});return}}catch(e){if(e.name==='AbortError')return}copy(l,'Link copiato: incollalo su WhatsApp')};
 $('copyScar').onclick=()=>{const g=rows.filter(p=>val(p,'scarichi')).sort((a,b)=>(dbv(b)??-1)-(dbv(a)??-1));
   copy('CLASSIFICA GARA SCARICHI\n'+g.map((p,i)=>`${dbv(p)!=null?(i+1)+'°':'–'} ${name(p)} – ${val(p,'auto')||''}${dbv(p)!=null?' – '+fmtDb(dbv(p))+' dB':' (non misurato)'}`).join('\n'),'Classifica copiata')};
 $('copyFoto').onclick=()=>copy('FOTO CON RAGAZZE IMMAGINE\n'+rows.filter(p=>val(p,'foto')).sort(byName).map((p,i)=>`${i+1}. ${name(p)} – ${val(p,'auto')||''}`).join('\n'),'Lista foto copiata');

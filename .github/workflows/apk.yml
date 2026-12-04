@@ -37,12 +37,12 @@ jobs:
           cd build
           npm init -y > /dev/null
           npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          cp ../index.html ../manifest.webmanifest ../icon-192.png ../icon-512.png www/
+          cp ../index.html ../manifest.webmanifest ../icon-192.png ../icon-512.png ../logo-rur.png ../locandina.jpg www/
 
       - name: Crea il progetto Android
         working-directory: build
         run: |
-          npx cap init "Parcheggio Raduno" it.capofusnez.parcheggioraduno --web-dir=www
+          npx cap init "Rebels Parcheggio" it.capofusnez.parcheggioraduno --web-dir=www
           npx cap add android
           npx cap sync android
 
