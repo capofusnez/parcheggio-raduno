@@ -5,6 +5,15 @@ App per l'ingresso al raduno: elenco iscritti dal modulo Google, e per ognuno **
 - **App web:** https://capofusnez.github.io/parcheggio-raduno/
 - **APK Android:** https://github.com/capofusnez/parcheggio-raduno/releases/latest/download/parcheggio-raduno.apk
 
+## Pagine
+
+- `index.html` – app per lo staff (check-in all'ingresso, pagamenti, gara scarichi con i dB). Link con la chiave dello staff.
+- `iscrizione.html` – pagina pubblica per i partecipanti: si iscrivono con auto, targa e foto e scelgono gara scarichi e foto. Non vedono la lista. Ogni evento ha il suo link, che si prende dall'app (menu → Condividi → Iscrizione).
+
+## Eventi
+
+Nell'app tocca il nome dell'evento in alto: puoi crearne di nuovi, scegliere su quale lavorare, aprire o chiudere le iscrizioni e archiviarli. Ogni evento ha la sua scheda nel foglio Google.
+
 ## Come funziona
 
 I dati stanno solo nel foglio Google dell'organizzatore, che resta privato. Uno script attaccato al foglio (`apps-script/Code.gs`) fa da tramite e risponde solo a chi ha il link con la chiave segreta. In questo repository c'è solo il codice: niente dati, niente chiavi.
