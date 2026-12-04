@@ -226,6 +226,12 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
   <div class="acts"><button type="button" class="btn sec" id="cfNo">Annulla</button><button type="submit" class="btn del" id="cfYes">Conferma</button></div>
 </form></dialog>
 
+<dialog id="dList"><form class="dl" onsubmit="return false">
+  <h2 id="lsT"></h2>
+  <pre id="lsBody" style="white-space:pre-wrap;font:15px/1.6 Barlow,sans-serif;background:var(--bg);border-radius:12px;padding:12px;margin:12px 0 0;max-height:55vh;overflow:auto"></pre>
+  <div class="acts"><span id="lsBtns" style="display:contents"><button type="button" class="btn sec" id="lsCopy">Copia</button><button type="button" class="btn sec" id="lsShare">Invia</button></span><button type="button" class="btn" id="lsClose">Chiudi</button></div>
+</form></dialog>
+
 <dialog id="dMenu"><form class="dl" id="fMenu">
   <h2>Menu</h2>
   <div class="sect" style="border:0;margin-top:4px">
@@ -243,7 +249,8 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
     <div class="note">Usalo se un link di ingresso o gara è finito a chi non doveva: i vecchi smettono di funzionare.</div>
   </div>
   <div class="sect">
-    <h3>Liste da copiare</h3>
+    <h3>Liste</h3>
+    <div class="note">Aprono l'elenco dell'evento scelto, da leggere o mandare su WhatsApp.</div>
     <div class="acts" style="justify-content:flex-start"><button type="button" class="btn sec" id="copyScar">Classifica scarichi</button><button type="button" class="btn sec" id="copyFoto">Lista foto</button></div>
   </div>
   <div class="acts"><button type="button" class="btn del" id="logout" style="margin-right:auto">Scollega telefono</button><button type="button" class="btn sec" id="mClose">Chiudi</button></div>
@@ -487,9 +494,19 @@ $('fMenu').onsubmit=e=>e.preventDefault();
 async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch(e){toast('Copia non riuscita')}}
 $('copyBtn').onclick=()=>{const l=appLink(shareM);if(l)copy(l,'Link copiato')};
 $('shareBtn').onclick=async()=>{const l=appLink(shareM);if(!l)return;try{if(navigator.share){await navigator.share({title:(cfg.nome||'Rebels Xmas Meet')+(shareM==='gara'?' – gara scarichi':shareM==='iscrizione'?' – iscriviti':' – ingresso'),url:l});return}}catch(e){if(e.name==='AbortError')return}copy(l,'Link copiato: incollalo su WhatsApp')};
-$('copyScar').onclick=()=>{const g=rows.filter(p=>val(p,'scarichi')).sort((a,b)=>(dbv(b)??-1)-(dbv(a)??-1));
-  copy('CLASSIFICA GARA SCARICHI\n'+g.map((p,i)=>`${dbv(p)!=null?(i+1)+'°':'–'} ${name(p)} – ${val(p,'auto')||''}${dbv(p)!=null?' – '+fmtDb(dbv(p))+' dB':' (non misurato)'}`).join('\n'),'Classifica copiata')};
-$('copyFoto').onclick=()=>copy('FOTO CON RAGAZZE IMMAGINE\n'+rows.filter(p=>val(p,'foto')).sort(byName).map((p,i)=>`${i+1}. ${name(p)} – ${val(p,'auto')||''}`).join('\n'),'Lista foto copiata');
+function listaScarichi(){const g=rows.filter(p=>val(p,'scarichi')).sort((a,b)=>(dbv(b)??-1)-(dbv(a)??-1)||byName(a,b));
+  return {t:'Classifica gara scarichi',n:g.length,txt:g.map((p,i)=>`${dbv(p)!=null?(i+1)+'°':'–'} ${name(p)} – ${val(p,'auto')||''}${dbv(p)!=null?' – '+fmtDb(dbv(p))+' dB':' (da misurare)'}`).join('\n'),vuoto:'Nessuno è ancora segnato per la gara scarichi. Si segna nella scheda del check-in.'}}
+function listaFoto(){const g=rows.filter(p=>val(p,'foto')).sort(byName);
+  return {t:'Foto con le ragazze immagine',n:g.length,txt:g.map((p,i)=>`${i+1}. ${name(p)} – ${val(p,'auto')||''}${val(p,'entrato')?'':' (non ancora arrivato)'}`).join('\n'),vuoto:'Nessuno ha ancora chiesto le foto. Si segna nella scheda del check-in o dal modulo di iscrizione.'}}
+let listaCur=null;
+function apriLista(fn){const l=fn();listaCur=l;$('lsT').textContent=l.t+(l.n?' ('+l.n+')':'');$('lsBody').textContent=l.n?l.txt:l.vuoto;
+  $('lsBtns').hidden=!l.n;$('dList').showModal()}
+$('copyScar').onclick=()=>apriLista(listaScarichi);
+$('copyFoto').onclick=()=>apriLista(listaFoto);
+$('lsClose').onclick=()=>$('dList').close();
+$('lsCopy').onclick=()=>listaCur&&copy(listaCur.t.toUpperCase()+' – '+(cfg.nome||'')+'\n'+listaCur.txt,'Lista copiata: incollala dove vuoi');
+$('lsShare').onclick=async()=>{if(!listaCur)return;const t=listaCur.t.toUpperCase()+' – '+(cfg.nome||'')+'\n'+listaCur.txt;
+  try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e.name==='AbortError')return}copy(t,'Lista copiata: incollala su WhatsApp')};
 $('logout').onclick=()=>{['conn','rows','queue','ev','eventi','ruolo','chiavi'].forEach(store.del);ruolo='admin';chiavi=null;conn=null;rows=[];queue=[];$('dMenu').close();show()};
 
 /* ---------- eventi ---------- */
