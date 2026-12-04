@@ -337,7 +337,7 @@ function setMode(m){mode=m;store.set('mode',m);filter=m==='gara'?'damisurare':'f
 function render(){
   $('titolo').textContent=cfg.nome||'Rebels Xmas Meet';
   $('evSub').textContent=[fmtData(cfg.data),cfg.ora,cfg.luogo].filter(Boolean).join(' · ');
-  $('iscrTag').textContent=cfg.chiuse?'ISCRIZIONI CHIUSE':'ISCRIZIONI APERTE';$('iscrTag').classList.toggle('on',!cfg.chiuse);
+  $('iscrTag').textContent=cfg.chiuse?'ISCRIZIONI CHIUSE':'ISCRIZIONI APERTE';$('iscrTag').classList.toggle('on',!cfg.chiuse);$('iscrTag').style.display=cfg.chiuse===undefined?'none':'';
   return mode==='gara'?renderGara():renderIngresso()}
 
 function renderIngresso(){
