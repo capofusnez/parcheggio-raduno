@@ -102,6 +102,26 @@ function risposta_(o) {
 }
 
 var CUR_EV = null; // evento della richiesta in corso
+var RUOLO = 'admin';
+
+function ruolo_(k) {
+  var pr = PropertiesService.getScriptProperties();
+  if (!k) return null;
+  if (k === pr.getProperty('CHIAVE')) return 'admin';
+  if (k === pr.getProperty('CHIAVE_INGRESSO')) return 'ingresso';
+  if (k === pr.getProperty('CHIAVE_GARA')) return 'gara';
+  return null;
+}
+// chiavi da dare ai collaboratori (create la prima volta; nuove = cambia quelle vecchie)
+function chiaviStaff_(nuove) {
+  var pr = PropertiesService.getScriptProperties(), o = {};
+  ['INGRESSO', 'GARA'].forEach(function (r) {
+    var k = pr.getProperty('CHIAVE_' + r);
+    if (!k || nuove) { k = nuovaChiave_(20); pr.setProperty('CHIAVE_' + r, k); }
+    o[r.toLowerCase()] = k;
+  });
+  return { ok: true, chiavi: o };
+}
 
 function gestisci_(p) {
   var pr = PropertiesService.getScriptProperties();
@@ -121,15 +141,22 @@ function gestisci_(p) {
       if (ev.chiuse) return { ok: false, errore: 'chiuse' };
       return iscrivi_(p);
     }
-    var chiave = pr.getProperty('CHIAVE');
-    if (!chiave || p.k !== chiave) return { ok: false, errore: 'chiave' };
-    if (p.a === 'evento') return salvaEvento_(p);
-    if (p.a === 'elimina') return eliminaEvento_(p);
+    // tre chiavi: amministratore (tutto), ingresso (check-in), gara (solo dB della gara scarichi)
+    var ruolo = ruolo_(p.k);
+    if (!ruolo) return { ok: false, errore: 'chiave' };
+    RUOLO = ruolo;
+    var admin = ruolo === 'admin';
+    if (p.a === 'evento') return admin ? salvaEvento_(p) : { ok: false, errore: 'permesso' };
+    if (p.a === 'elimina') return admin ? eliminaEvento_(p) : { ok: false, errore: 'permesso' };
+    if (p.a === 'chiavi') return admin ? chiaviStaff_(String(p.nuove) === '1') : { ok: false, errore: 'permesso' };
     var tutti = eventi_();
     CUR_EV = tutti[String(p.e || '')] || primoEvento_(tutti);
-    if (p.a === 'set') return scrivi_(p);
-    if (p.a === 'add') return aggiungi_(p);
-    if (p.a === 'cfg') { p.id = CUR_EV.id; return salvaEvento_(p); }
+    if (p.a === 'set') {
+      if (ruolo === 'gara' && ['db', 'num'].indexOf(String(p.f)) < 0) return { ok: false, errore: 'permesso' };
+      return scrivi_(p);
+    }
+    if (p.a === 'add') return ruolo === 'gara' ? { ok: false, errore: 'permesso' } : aggiungi_(p);
+    if (p.a === 'cfg') return admin ? (p.id = CUR_EV.id, salvaEvento_(p)) : { ok: false, errore: 'permesso' };
     return elenco_();
   } catch (x) {
     return { ok: false, errore: String(x && x.message || x) };
@@ -304,9 +331,14 @@ function elenco_() {
       if (servono) sh.getRange(2, m.id + 1, nuoviId.length, 1).setValues(nuoviId);
     }
     var ev = CUR_EV || primoEvento_(eventi_());
+    var listaEv = listaEventi_();
+    if (RUOLO !== 'admin') {
+      listaEv = listaEv.filter(function (e) { return !e.archiviato; }).map(function (e) { return { id: e.id, nome: e.nome, data: e.data, ora: e.ora, luogo: e.luogo, prezzo: e.prezzo, prezzoScarichi: e.prezzoScarichi, chiuse: e.chiuse }; });
+      if (RUOLO === 'gara') rows = rows.filter(function (r) { return r.scarichi; }).map(function (r) { return { id: r.id, nome: r.nome, cognome: r.cognome, auto: r.auto, targa: r.targa, insta: r.insta, entrato: r.entrato, scarichi: true, num: r.num, db: r.db }; });
+    }
     return {
-      ok: true, rows: rows, foglio: sh.getName(), intestazioni: head, evento: ev.id,
-      cfg: pubblico_(ev), eventi: listaEventi_(),
+      ok: true, ruolo: RUOLO, rows: rows, foglio: RUOLO === 'admin' ? sh.getName() : '', evento: ev.id,
+      cfg: pubblico_(ev), eventi: listaEv,
       colonne: Object.keys(m).filter(function (k) { return m[k] >= 0; })
     };
   } finally { lock.releaseLock(); }
