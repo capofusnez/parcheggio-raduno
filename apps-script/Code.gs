@@ -26,13 +26,14 @@ var KEYS = { 'ID app': 'id', 'Entrato': 'entrato', 'Ora ingresso': 'ora', 'Pagat
 
 // riconoscimento delle domande del modulo dal titolo della colonna
 var FIELDS = [
-  ['cognome', /cognome|surname/i],
-  ['nome', /^\s*(nome|name|nominativo|pilota|concorrente|nome e cognome)/i],
-  ['auto', /auto|macchina|vettura|modello|veicolo|marca/i],
+  ['insta', /instagram|insta\b|\big\b|profilo|social|tiktok|nickname|username/i],
   ['targa', /targa|plate/i],
-  ['tel', /tel|cell|whatsapp|phone|numero di/i],
+  ['cognome', /^\s*cognome|surname/i],
+  ['nome', /nome|name|nominativo|pilota|concorrente|partecipante/i],
+  ['auto', /auto|macchina|vettura|modello|veicolo|marca/i],
+  ['tel', /telefono|cellulare|cell\.?\b|whatsapp|phone/i],
   ['scarichiForm', /scaric|exhaust|sound/i],
-  ['fotoForm', /foto|ragazz|photo|immagine/i]
+  ['fotoForm', /ragazz|foto con|immagine|ombrell/i]
 ];
 
 function creaLink() {
@@ -111,7 +112,6 @@ function mappa_(head) {
   FIELDS.forEach(function (f) {
     for (var i = 0; i < head.length; i++) {
       if (usate[i] || !head[i]) continue;
-      if (f[0] === 'nome' && /cognome/i.test(head[i])) continue;
       if (f[1].test(head[i])) { m[f[0]] = i; usate[i] = 1; return; }
     }
     m[f[0]] = -1;
@@ -140,7 +140,7 @@ function elenco_() {
         var flag = function (k, form) { var v = String(g(k)); if (v) return SI.test(v); return form ? SI.test(String(g(form))) : false; };
         var ora = g('ora');
         rows.push({
-          id: id, nome: String(g('nome')), cognome: String(g('cognome')), auto: String(g('auto')),
+          id: id, insta: String(g('insta')).trim(), nome: String(g('nome')), cognome: String(g('cognome')), auto: String(g('auto')),
           targa: String(g('targa')).toUpperCase(), tel: String(g('tel')),
           entrato: flag('entrato'), pagato: flag('pagato'),
           scarichi: flag('scarichi', 'scarichiForm'), foto: flag('foto', 'fotoForm'),
@@ -152,7 +152,7 @@ function elenco_() {
     }
     var pr = PropertiesService.getScriptProperties();
     return {
-      ok: true, rows: rows, foglio: sh.getName(),
+      ok: true, rows: rows, foglio: sh.getName(), intestazioni: head,
       cfg: { prezzo: +pr.getProperty('PREZZO') || 0, prezzoScarichi: +pr.getProperty('PREZZO_SCARICHI') || 0, nome: pr.getProperty('NOME_RADUNO') || '' },
       colonne: Object.keys(m).filter(function (k) { return m[k] >= 0; })
     };

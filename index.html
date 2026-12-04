@@ -227,7 +227,7 @@ function render(){
   $('stats').innerHTML=st.map(([f,v,l])=>`<div class="st${filter===f&&f!=='tutti'?' on':''}" data-f="${f}"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
   $('chips').innerHTML=Object.entries(FILT).map(([k,[l]])=>`<button class="chip${filter===k?' on':''}" data-f="${k}">${l}</button>`).join('');
   const q=$('q').value.trim().toLowerCase();
-  const list=rows.filter(FILT[filter][1]).filter(p=>!q||[name(p),val(p,'auto'),val(p,'targa'),val(p,'num')].join(' ').toLowerCase().includes(q));
+  const list=rows.filter(FILT[filter][1]).filter(p=>!q||[name(p),p.insta,val(p,'auto'),val(p,'targa'),val(p,'num')].join(' ').toLowerCase().includes(q));
   const dbv=p=>{const n=parseFloat(String(val(p,'db')||'').replace(',','.'));return isNaN(n)?null:n};
   if(filter==='classifica')list.sort((a,b)=>(dbv(b)??-1)-(dbv(a)??-1)||name(a).localeCompare(name(b),'it'));else list.sort((a,b)=>filter==='scarichi'?((+val(a,'num')||1e9)-(+val(b,'num')||1e9)||name(a).localeCompare(name(b),'it')):(val(a,'cognome')||val(a,'nome')||'').localeCompare(val(b,'cognome')||val(b,'nome')||'','it'));
   $('count').textContent=n?`${list.length} su ${n} · ${FILT[filter][0]}`:'';
@@ -237,7 +237,7 @@ function render(){
   $('list').innerHTML=list.map(p=>{const num=val(p,'num'),inn=val(p,'entrato'),d=dbv(p);if(filter==='classifica'&&d!=null)pos++;
     return `<div class="row${inn?' in':''}" data-id="${esc(p.id)}">
     <div class="who"><div class="nm">${filter==='classifica'&&d!=null?`<small>${pos}°</small>`:num?`<small>${esc(num)}</small>`:''}${esc(name(p))}${d!=null?`<span class="db">${esc(String(d).replace('.',','))} dB</span>`:''}</div>
-    <div class="car">${esc([val(p,'auto'),String(val(p,'targa')||'').toUpperCase()].filter(Boolean).join(' · ')||'—')}${inn&&p.ora&&!pendingFor(p.id,'entrato')?' · entrato '+esc(p.ora):''}${val(p,'note')?' · '+esc(val(p,'note')):''}</div></div>
+    ${p.insta?`<div class="car">${esc(p.insta.startsWith('@')?p.insta:'@'+p.insta)}</div>`:''}<div class="car">${esc([val(p,'auto'),String(val(p,'targa')||'').toUpperCase()].filter(Boolean).join(' · ')||'—')}${inn&&p.ora&&!pendingFor(p.id,'entrato')?' · entrato '+esc(p.ora):''}${val(p,'note')?' · '+esc(val(p,'note')):''}</div></div>
     <div class="tg">${FLAGS.map(([k,l])=>{const on=val(p,k);return `<button class="t${on?' on':''}${pendingFor(p.id,k)?' pend':''}" data-k="${k}" aria-pressed="${!!on}"><i>${on?'✓':'–'}</i>${l}</button>`}).join('')}</div></div>`}).join('');
 }
 
