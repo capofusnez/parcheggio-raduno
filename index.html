@@ -283,8 +283,10 @@ function parseLink(t){
 const fromHash=parseLink(location.hash);
 if(fromHash){if(!conn||conn.k!==fromHash.k){store.del('ruolo');store.del('chiavi');store.del('rows');ruolo='admin';chiavi=null;rows=[]}conn={s:fromHash.s,k:fromHash.k};store.set('conn',conn);if(fromHash.m){mode=fromHash.m;store.set('mode',mode)}if(fromHash.e){ev=fromHash.e;store.set('ev',ev)}history.replaceState(null,'',location.pathname)}
 // chi apre il sito senza link dello staff vede la pagina pubblica degli eventi
-if(!conn&&!fromHash&&location.hostname.endsWith('github.io')&&!/[?&]staff/.test(location.search))location.replace('home');
-const BASE='https://capofusnez.github.io/parcheggio-raduno/';
+if(!conn&&!fromHash&&location.protocol==='https:'&&location.hostname!=='localhost'&&!/[?&]staff/.test(location.search))location.replace('home');
+// indirizzo pubblico del sito: nel browser è quello da cui è aperta l'app, nell'APK quello qui sotto
+const SITO='https://capofusnez.github.io/parcheggio-raduno/';
+const BASE=(location.protocol==='https:'&&location.hostname!=='localhost')?location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,''):SITO;
 const curEv=()=>eventi.find(x=>x.id===ev)||null;
 const appLink=m=>m==='iscrizione'?(curEv()&&curEv().r?BASE+'iscrizione#s='+conn.s+'&e='+ev+'&r='+curEv().r:''):(chiavi&&chiavi[m]?BASE+'#s='+conn.s+'&k='+chiavi[m]+'&m='+m+(ev?'&e='+ev:''):'');
 const imgUrl=v=>{v=String(v||'');return v.startsWith('drive:')?'https://drive.google.com/thumbnail?id='+v.slice(6)+'&sz=w1600':v?BASE+v.replace(/^\/+/,''):''};
@@ -558,7 +560,7 @@ $('fDel').onclick=async()=>{const x=evEdit;if(!x)return;
   catch(e){toast(e.message==='campo'?'Per eliminare aggiorna lo script Google':'Non eliminato: '+e.message)}};
 
 applyRuolo();
-if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname!=='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{});
 show();
 }
 </script>
