@@ -88,7 +88,7 @@ async function load(){
     $('list').innerHTML=futuri.length?futuri.map(card).join(''):'<div class="empty"><b>Nessun evento in programma</b>Seguici su Instagram per sapere quando apriamo le iscrizioni.</div>';
     if(passati.length){$('pastBox').hidden=false;$('pastT').textContent='Eventi passati ('+passati.length+')';$('past').innerHTML=passati.map(card).join('')}
   }catch(x){
-    $('list').innerHTML='<div class="err"><b>Eventi non disponibili</b>Controlla la connessione e ricarica la pagina.</div>';
+    $('list').innerHTML=x instanceof TypeError?'<div class="err"><b>Eventi non disponibili</b>Controlla la connessione e ricarica la pagina.</div>':'<div class="err"><b>Eventi in aggiornamento</b>Riprova tra poco.</div>';
   }
 }
 load();
