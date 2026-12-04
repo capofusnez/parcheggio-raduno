@@ -17,10 +17,14 @@ header img{width:100%;max-width:380px;display:block;margin:0 auto 8px}
 h1{font:800 clamp(30px,8vw,44px)/1.05 "Barlow Condensed",sans-serif;margin:0}
 main{max-width:720px;margin:0 auto;padding:20px max(5vw,16px) 40px}
 a{color:#ddd}
+.backbtn{position:absolute;left:max(3vw,10px);top:calc(12px + env(safe-area-inset-top));z-index:5;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px 0 10px;border-radius:99px;background:#1f1f23cc;border:1px solid #3a3a42;color:#f3efe9;text-decoration:none;font:700 15px Barlow,sans-serif;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.backbtn:active{transform:scale(.96)}
+@media(max-width:520px){.backbtn span{display:none}.backbtn{padding:0 12px}}
 </style>
 </head>
 <body>
-<header><img src="logo-rur.png" alt="Revved Up Rebels"><h1>Regolamento e responsabilità</h1></header>
+<header>
+  <a class="backbtn" id="backBtn" href="home" aria-label="Torna agli eventi">←<span> Eventi</span></a><img src="logo-rur.png" alt="Revved Up Rebels"><h1>Regolamento e responsabilità</h1></header>
 <main>
 <article id="regolamento" class="reg">
 <style>
@@ -71,5 +75,11 @@ a{color:#ddd}
 <p style="text-align:center;margin-top:24px"><a href="home" id="back">← Torna agli eventi</a></p>
 </main>
 <script>if(location.hostname==='localhost')document.getElementById('back').href='home.html';</script>
+<script>
+(function(){const b=document.getElementById('backBtn');if(!b)return;const app=location.hostname==='localhost';
+  const home=app?'home.html':'home';b.href=home;
+  b.addEventListener('click',e=>{let ref='';try{ref=document.referrer?new URL(document.referrer).origin:''}catch(x){}
+    if(history.length>1&&ref===location.origin){e.preventDefault();history.back()}});})();
+</script>
 </body>
 </html>
