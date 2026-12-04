@@ -26,8 +26,8 @@ var APP_URL = 'https://revveduprebels.pages.dev/';
 var URL_APP_WEB = '';
 
 // colonne aggiunte dall'app in fondo al foglio
-var APP_COLS = ['ID app', 'Entrato', 'Ora ingresso', 'Pagato', 'Scarichi', 'Foto', 'N° gara', 'dB gara', 'Note app'];
-var KEYS = { 'ID app': 'id', 'Entrato': 'entrato', 'Ora ingresso': 'ora', 'Pagato': 'pagato', 'Scarichi': 'scarichi', 'Foto': 'foto', 'N° gara': 'num', 'dB gara': 'db', 'Note app': 'note' };
+var APP_COLS = ['ID app', 'Entrato', 'Ora ingresso', 'Pagato', 'Scarichi', 'Foto', 'N° gara', 'dB gara', 'Note app', 'Telefono app'];
+var KEYS = { 'ID app': 'id', 'Entrato': 'entrato', 'Ora ingresso': 'ora', 'Pagato': 'pagato', 'Scarichi': 'scarichi', 'Foto': 'foto', 'N° gara': 'num', 'dB gara': 'db', 'Note app': 'note', 'Telefono app': 'dev' };
 
 // riconoscimento delle domande del modulo dal titolo della colonna
 var FIELDS = [
@@ -404,6 +404,9 @@ function iscrivi_(p) {
   var nome = t('nome'), auto = t('auto'), targa = t('targa', 20).toUpperCase().replace(/\s+/g, '');
   if (!nome || !auto || !targa) return { ok: false, errore: 'Mancano nome, auto o targa' };
   if (String(p.regolamento) !== '1') return { ok: false, errore: 'Serve accettare il regolamento' };
+  // stesso telefono che iscrive un'altra auto: chiede conferma al partecipante e lo segnala allo staff
+  var dev = t('dev', 40).replace(/[^\w-]/g, ''), gia = dev ? daTelefono_(dev, targa) : null;
+  if (gia && String(p.conferma) !== '1') return { ok: false, errore: 'telefono', gia: gia };
   // foto (facoltativa): JPEG in base64, già rimpicciolita dal telefono
   var fotoUrl = '', fotoErr = false;
   if (p.foto) {
@@ -446,6 +449,8 @@ function iscrivi_(p) {
     if (m.targa < 0) extra.push(targa);
     if (fotoUrl && m.fotoAuto < 0) extra.push('foto ' + fotoUrl);
     if (fotoErr) extra.push('foto non salvata');
+    if (gia) extra.push('⚠ stesso telefono di ' + gia.nome + ' (' + gia.targa + ')');
+    if (dev && m.dev >= 0) r[m.dev] = dev;
     var nota = ['iscritto dal telefono'].concat(extra).join(' · ');
     if (riga < 0) {
       r[m.id] = Utilities.getUuid().replace(/-/g, '').slice(0, 12);
@@ -453,6 +458,7 @@ function iscrivi_(p) {
       sh.appendRow(r);
     } else {
       if (!String(r[m.note] || '')) r[m.note] = nota;
+      else if (gia && String(r[m.note]).indexOf('stesso telefono') < 0) r[m.note] += ' · ⚠ stesso telefono di ' + gia.nome + ' (' + gia.targa + ')';
       sh.getRange(riga, 1, 1, head.length).setValues([r]);
     }
     return { ok: true, aggiornata: riga > 0, fotoNonSalvata: fotoErr };
@@ -460,7 +466,25 @@ function iscrivi_(p) {
 }
 
 // la pagina di iscrizione chiede se una targa è già iscritta a questo evento (non rivela altri dati)
+// iscrizione già fatta da questo telefono a questo evento (con un'altra targa)
+function daTelefono_(dev, targa) {
+  var sh = getSheet_(), head = intestazioni_(sh), m = mappa_(head), last = sh.getLastRow();
+  if (!dev || m.dev < 0 || last < 2) return null;
+  var v = sh.getRange(2, 1, last - 1, head.length).getValues();
+  var tgOf = function (r) { return m.targa >= 0 ? String(r[m.targa]).toUpperCase().replace(/\s+/g, '') : ''; };
+  // sta modificando un'auto che ha già iscritto lui da questo telefono: nessun avviso
+  if (v.some(function (r) { return String(r[m.dev]) === dev && tgOf(r) === targa; })) return null;
+  for (var i = 0; i < v.length; i++) {
+    var tg = m.targa >= 0 ? String(v[i][m.targa]).toUpperCase().replace(/\s+/g, '') : '';
+    if (String(v[i][m.dev]) === dev && tg !== targa)
+      return { nome: String(m.nome >= 0 ? v[i][m.nome] : '').trim(), auto: String(m.auto >= 0 ? v[i][m.auto] : '').trim(), targa: tg };
+  }
+  return null;
+}
+
 function controlla_(p) {
+  var dev = String(p.dev || '').replace(/[^\w-]/g, '').slice(0, 40);
+  if (dev && !p.targa) { var g = daTelefono_(dev, '\u0000'); return { ok: true, iscritto: false, telefono: g }; }
   var targa = String(p.targa || '').toUpperCase().replace(/\s+/g, '');
   if (targa.length < 4) return { ok: true, iscritto: false };
   var sh = getSheet_(), head = intestazioni_(sh), m = mappa_(head), last = sh.getLastRow();

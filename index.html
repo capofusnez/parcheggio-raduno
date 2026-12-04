@@ -283,12 +283,13 @@ function parseLink(t){
 const fromHash=parseLink(location.hash);
 if(fromHash){if(!conn||conn.k!==fromHash.k){store.del('ruolo');store.del('chiavi');store.del('rows');ruolo='admin';chiavi=null;rows=[]}conn={s:fromHash.s,k:fromHash.k};store.set('conn',conn);if(fromHash.m){mode=fromHash.m;store.set('mode',mode)}if(fromHash.e){ev=fromHash.e;store.set('ev',ev)}history.replaceState(null,'',location.pathname)}
 // chi apre il sito senza link dello staff vede la pagina pubblica degli eventi
-if(!conn&&!fromHash&&location.protocol==='https:'&&location.hostname!=='localhost'&&!/[?&]staff/.test(location.search))location.replace('home');
+const IN_APP=location.hostname==='localhost';
+if(!conn&&!fromHash&&(location.protocol==='https:'||IN_APP)&&!/[?&]staff/.test(location.search))location.replace(IN_APP?'home.html':'home');
 // indirizzo pubblico del sito: nel browser è quello da cui è aperta l'app, nell'APK quello qui sotto
 const SITO='https://revveduprebels.pages.dev/';
 const BASE=(location.protocol==='https:'&&location.hostname!=='localhost')?location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,''):SITO;
 // nell'APK le pagine pubbliche non ci sono: si aprono dal sito
-$('homeLink').href=BASE+'home';
+$('homeLink').href=IN_APP?'home.html':BASE+'home';
 const curEv=()=>eventi.find(x=>x.id===ev)||null;
 const appLink=m=>m==='iscrizione'?(curEv()&&curEv().r?BASE+'iscrizione#s='+conn.s+'&e='+ev+'&r='+curEv().r:''):(chiavi&&chiavi[m]?BASE+'#s='+conn.s+'&k='+chiavi[m]+'&m='+m+(ev?'&e='+ev:''):'');
 const imgUrl=v=>{v=String(v||'');return v.startsWith('drive:')?'https://drive.google.com/thumbnail?id='+v.slice(6)+'&sz=w1600':v?BASE+v.replace(/^\/+/,''):''};
@@ -380,7 +381,7 @@ function renderIngresso(){
   $('list').innerHTML=list.map(p=>{const inn=val(p,'entrato'),pay=val(p,'pagato');
     return `<button class="row${inn?' in':''}" data-id="${esc(p.id)}" style="grid-template-columns:minmax(0,1fr) auto">
     <div><div class="nm">${esc(name(p))}</div><div class="car">${esc([carTxt(p)||'—',ig(p)].filter(Boolean).join(' · '))}</div>
-    <div class="tags">${val(p,'scarichi')?'<span class="tag sc">Scarichi</span>':''}${val(p,'foto')?'<span class="tag ft">Foto</span>':''}${inn&&!pay?'<span class="tag np">Non pagato</span>':''}${inn&&pay?'<span class="tag pg">Pagato</span>':''}</div></div>
+    <div class="tags">${val(p,'scarichi')?'<span class="tag sc">Scarichi</span>':''}${val(p,'foto')?'<span class="tag ft">Foto</span>':''}${inn&&!pay?'<span class="tag np">Non pagato</span>':''}${inn&&pay?'<span class="tag pg">Pagato</span>':''}${/stesso telefono/.test(val(p,'note')||'')?`<span class="tag np" title="${esc(val(p,'note'))}">⚠ Stesso telefono</span>`:''}</div></div>
     <span class="go ${inn?'yes':'no'}">${inn?`Dentro ✓${p.ora&&!pendingFor(p.id,'entrato')?`<small>${esc(p.ora)}</small>`:''}`:'Check-in'}</span></button>`}).join('');
 }
 
