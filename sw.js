@@ -1,5 +1,5 @@
 // Tiene l'app disponibile anche con poca rete. I dati del foglio non passano mai da qui.
-const CACHE = 'parcheggio-v7';
+const CACHE = 'parcheggio-v8';
 const FILES = ['./', 'index.html', 'iscrizione.html', 'home.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo-rur.png', 'locandina.jpg'];
 
 self.addEventListener('install', e => {

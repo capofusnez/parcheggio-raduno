@@ -237,8 +237,10 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
     <div class="seg" id="shareSeg" style="grid-template-columns:1fr 1fr 1fr"><button type="button" data-s="iscrizione">Iscrizione</button><button type="button" data-s="ingresso">Ingresso</button><button type="button" data-s="gara">Gara</button></div>
     <div class="note" id="shareTxt"></div>
     <div id="qr"></div>
-    <div class="linkbox" id="linkTxt"></div>
+    <div class="linkbox" id="linkTxt" hidden></div>
     <div class="acts"><button type="button" class="btn sec" id="shareBtn">Invia link</button><button type="button" class="btn sec" id="copyBtn">Copia link</button></div>
+    <button type="button" class="btn sec w" id="rotate" style="margin-top:10px;font-size:15px">Cambia i link dello staff</button>
+    <div class="note">Usalo se un link di ingresso o gara è finito a chi non doveva: i vecchi smettono di funzionare.</div>
   </div>
   <div class="sect">
     <h3>Liste da copiare</h3>
@@ -260,7 +262,7 @@ let mode=store.get('mode','ingresso');     // ingresso | gara
 let rows=store.get('rows',[]);
 let cfg=store.get('cfg',{prezzo:0,prezzoScarichi:0,nome:''});
 let queue=store.get('queue',[]);
-let ev=store.get('ev',null),eventi=store.get('eventi',[]);
+let ev=store.get('ev',null),eventi=store.get('eventi',[]),ruolo=store.get('ruolo','admin'),chiavi=store.get('chiavi',null);
 let filter=null,lastUndo=null,busy=false,lastSig='';
 
 /* ---------- collegamento ---------- */
@@ -272,12 +274,12 @@ function parseLink(t){
   const s=ms&&ms[1],k=mk&&mk[1];
   return s&&k?{s,k,m:mm&&mm[1],e:me&&me[1]}:null}
 const fromHash=parseLink(location.hash);
-if(fromHash){conn={s:fromHash.s,k:fromHash.k};store.set('conn',conn);if(fromHash.m){mode=fromHash.m;store.set('mode',mode)}if(fromHash.e){ev=fromHash.e;store.set('ev',ev)}history.replaceState(null,'',location.pathname)}
+if(fromHash){if(!conn||conn.k!==fromHash.k){store.del('ruolo');store.del('chiavi');store.del('rows');ruolo='admin';chiavi=null;rows=[]}conn={s:fromHash.s,k:fromHash.k};store.set('conn',conn);if(fromHash.m){mode=fromHash.m;store.set('mode',mode)}if(fromHash.e){ev=fromHash.e;store.set('ev',ev)}history.replaceState(null,'',location.pathname)}
 // chi apre il sito senza link dello staff vede la pagina pubblica degli eventi
 if(!conn&&!fromHash&&location.hostname.endsWith('github.io')&&!/[?&]staff/.test(location.search))location.replace('home');
 const BASE='https://capofusnez.github.io/parcheggio-raduno/';
 const curEv=()=>eventi.find(x=>x.id===ev)||null;
-const appLink=m=>m==='iscrizione'?(curEv()&&curEv().r?BASE+'iscrizione.html#s='+conn.s+'&e='+ev+'&r='+curEv().r:''):BASE+'#s='+conn.s+'&k='+conn.k+'&m='+m+(ev?'&e='+ev:'');
+const appLink=m=>m==='iscrizione'?(curEv()&&curEv().r?BASE+'iscrizione#s='+conn.s+'&e='+ev+'&r='+curEv().r:''):(chiavi&&chiavi[m]?BASE+'#s='+conn.s+'&k='+chiavi[m]+'&m='+m+(ev?'&e='+ev:''):'');
 const imgUrl=v=>{v=String(v||'');return v.startsWith('drive:')?'https://drive.google.com/thumbnail?id='+v.slice(6)+'&sz=w1600':v?BASE+v.replace(/^\/+/,''):''};
 async function callPost(p){const r=await fetch('https://script.google.com/macros/s/'+conn.s+'/exec',{method:'POST',body:JSON.stringify(Object.assign({k:conn.k},p))});const j=await r.json();if(!j.ok)throw Object.assign(new Error(j.errore||'errore'),{srv:true});return j}
 const api=p=>'https://script.google.com/macros/s/'+conn.s+'/exec?'+new URLSearchParams(Object.assign({k:conn.k},ev?{e:ev}:{},p));
@@ -296,7 +298,7 @@ async function flush(){
   while(queue.length){const w=queue[0];
     try{await call({a:'set',id:w.id,f:w.f,v:w.v,e:w.e||ev||''})}catch(e){if(e.message==='chiave')return lost();
       if(!e.srv){setStato('ko',`Senza rete · ${queue.length} modifiche in attesa`);return false}
-      toast(e.message==='campo'?'Per modificare questo dato aggiorna lo script Google':'Modifica non salvata: '+e.message)}
+      toast(e.message==='campo'?'Per modificare questo dato aggiorna lo script Google':e.message==='permesso'?'Con questo link non puoi modificare questo dato':'Modifica non salvata: '+e.message)}
     queue.shift();store.set('queue',queue)}
   return true}
 async function refresh(){
@@ -306,6 +308,7 @@ async function refresh(){
       if(j.evento&&j.evento!==ev&&(!ev||!(j.eventi||[]).some(x=>x.id===ev))){ev=j.evento;store.set('ev',ev)}
       if(j.evento&&ev&&j.evento!==ev){busy=false;return}
       if(j.eventi){eventi=j.eventi;store.set('eventi',eventi)}
+      const r=j.ruolo||'admin';if(r!==ruolo){ruolo=r;store.set('ruolo',ruolo);applyRuolo()}
       const sig=JSON.stringify([j.rows,j.cfg,j.eventi]),changed=sig!==lastSig;lastSig=sig;
       rows=j.rows;cfg=j.cfg||cfg;if(changed){store.set('rows',rows);store.set('cfg',cfg)}
       setStato('ok','Collegato al foglio · '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));if(changed)render();
@@ -465,10 +468,18 @@ let shareM='ingresso';
 function paintMenu(){document.querySelectorAll('#fMenu [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
   document.querySelectorAll('#shareSeg [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===shareM));
   const l=appLink(shareM);
-  $('shareTxt').textContent=shareM==='iscrizione'?(l?'Pubblico: per i partecipanti. Si iscrivono con auto, targa e foto, e scelgono gara e foto. Non vedono la lista.':'Per il link di iscrizione aggiorna lo script Google (vedi istruzioni).'):shareM==='gara'?'Per chi misura i dB: vede solo i concorrenti in gara.':'Per lo staff al cancello: check-in, pagamenti, gara e foto.';
+  $('rotate').hidden=shareM==='iscrizione';
+  $('shareTxt').textContent=!l&&shareM!=='iscrizione'?'Per i link dello staff aggiorna lo script Google.':shareM==='iscrizione'?(l?'Pubblico: per i partecipanti. Si iscrivono con auto, targa e foto, e scelgono gara e foto. Non vedono la lista.':'Per il link di iscrizione aggiorna lo script Google (vedi istruzioni).'):shareM==='gara'?'Per chi misura i dB: vede solo i concorrenti in gara e può scrivere solo i dB. Non vede telefoni né email e non gestisce gli eventi.':'Per lo staff al cancello: check-in, pagamenti, gara e foto. Non può creare, modificare o eliminare eventi.';
   $('linkTxt').textContent=l;
   $('qr').innerHTML='';if(l&&window.QRCode)new QRCode($('qr'),{text:l,width:400,height:400,correctLevel:QRCode.CorrectLevel.M});else $('qr').style.display='none'}
-$('menuBtn').onclick=()=>{shareM='iscrizione';paintMenu();$('dMenu').showModal()};
+$('menuBtn').onclick=async()=>{shareM='iscrizione';paintMenu();$('dMenu').showModal();
+  if(ruolo==='admin'){try{const j=await call({a:'chiavi'});if(j.chiavi){chiavi=j.chiavi;store.set('chiavi',chiavi);paintMenu()}}catch(x){}}};
+$('rotate').onclick=async()=>{if(!await ask('Cambiare i link dello staff?','I link di ingresso e gara che hai già mandato smettono di funzionare. Poi mandi quelli nuovi ai collaboratori. Il tuo link da amministratore non cambia.','Cambia'))return;
+  try{const j=await call({a:'chiavi',nuove:1});if(!j.chiavi)throw new Error('campo');chiavi=j.chiavi;store.set('chiavi',chiavi);paintMenu();toast('Link dello staff cambiati: mandali di nuovo')}catch(x){toast('Non riuscito: '+x.message)}};
+function applyRuolo(){const adm=ruolo==='admin';
+  document.querySelectorAll('#fMenu .sect').forEach((x,i)=>{if(x.querySelector('#shareSeg'))x.hidden=!adm;if(x.querySelector('[data-m]'))x.hidden=ruolo==='gara'});
+  $('evNew').hidden=!adm;$('evForm').hidden=!adm;
+  if(ruolo==='gara'&&mode!=='gara')setMode('gara');}
 $('fMenu').addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m){setMode(m.dataset.m);paintMenu();$('dMenu').close();return}
   const s=e.target.closest('[data-s]');if(s){shareM=s.dataset.s;paintMenu()}});
 $('mClose').onclick=()=>$('dMenu').close();
@@ -479,7 +490,7 @@ $('shareBtn').onclick=async()=>{const l=appLink(shareM);if(!l)return;try{if(navi
 $('copyScar').onclick=()=>{const g=rows.filter(p=>val(p,'scarichi')).sort((a,b)=>(dbv(b)??-1)-(dbv(a)??-1));
   copy('CLASSIFICA GARA SCARICHI\n'+g.map((p,i)=>`${dbv(p)!=null?(i+1)+'°':'–'} ${name(p)} – ${val(p,'auto')||''}${dbv(p)!=null?' – '+fmtDb(dbv(p))+' dB':' (non misurato)'}`).join('\n'),'Classifica copiata')};
 $('copyFoto').onclick=()=>copy('FOTO CON RAGAZZE IMMAGINE\n'+rows.filter(p=>val(p,'foto')).sort(byName).map((p,i)=>`${i+1}. ${name(p)} – ${val(p,'auto')||''}`).join('\n'),'Lista foto copiata');
-$('logout').onclick=()=>{['conn','rows','queue','ev','eventi'].forEach(store.del);conn=null;rows=[];queue=[];$('dMenu').close();show()};
+$('logout').onclick=()=>{['conn','rows','queue','ev','eventi','ruolo','chiavi'].forEach(store.del);ruolo='admin';chiavi=null;conn=null;rows=[];queue=[];$('dMenu').close();show()};
 
 /* ---------- eventi ---------- */
 let evEdit=null,evChiuse=false;
@@ -498,11 +509,11 @@ function shrinkImg(file,max,q){return new Promise((ok,ko)=>{const url=URL.create
 $('fLoc').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{locNew=await shrinkImg(f,1600,.85);locDel=false;paintLoc()}catch(x){toast('Immagine non leggibile')}};
 $('fLocDel').onclick=()=>{locNew=null;locDel=true;paintLoc()};
 function paintChiuse(){$('fChiuse').classList.toggle('on',!evChiuse);$('fChiuse').dataset.o='pagato';$('fChiuse').querySelector('.ck').textContent=evChiuse?'':'✓';$('fChiuseT').textContent=evChiuse?'Iscrizioni chiuse':'Iscrizioni aperte'}
-$('evBtn').onclick=()=>{paintEv();formEv(curEv());$('dEv').showModal()};
+$('evBtn').onclick=()=>{paintEv();if(ruolo==='admin')formEv(curEv());$('dEv').showModal()};
 $('evClose').onclick=()=>$('dEv').close();
 $('evNew').onclick=()=>formEv(null);
 $('fChiuse').onclick=()=>{evChiuse=!evChiuse;paintChiuse()};
-$('evList').onclick=e=>{const b=e.target.closest('[data-ev]');if(!b)return;if(b.dataset.ev!==ev){selEv(b.dataset.ev)}paintEv();formEv(curEv())};
+$('evList').onclick=e=>{const b=e.target.closest('[data-ev]');if(!b)return;if(b.dataset.ev!==ev){selEv(b.dataset.ev)}paintEv();if(ruolo==='admin')formEv(curEv());else $('dEv').close()};
 function selEv(id){ev=id;store.set('ev',ev);rows=[];lastSig='';const x=curEv();if(x)cfg=Object.assign({},cfg,x);render();refresh()}
 async function saveEv(extra){const d=Object.assign({a:'evento',id:evEdit?evEdit.id:'',nome:$('fNome').value.trim(),data:$('fData').value,ora:$('fOra').value.trim(),luogo:$('fLuogo').value.trim(),prezzo:+$('fPrezzo').value||0,prezzoScarichi:+$('fPrezzoS').value||0,chiuse:evChiuse?1:0},extra||{});
   if(!evEdit&&!d.nome){toast('Scrivi il nome dell\'evento');return}
@@ -529,6 +540,7 @@ $('fDel').onclick=async()=>{const x=evEdit;if(!x)return;
     paintEv();formEv(curEv());toast('Evento eliminato')}
   catch(e){toast(e.message==='campo'?'Per eliminare aggiorna lo script Google':'Non eliminato: '+e.message)}};
 
+applyRuolo();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 show();
 }
