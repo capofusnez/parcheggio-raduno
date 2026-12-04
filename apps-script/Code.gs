@@ -12,6 +12,11 @@
  *  3. In alto scegli la funzione "creaLink" e premi Esegui.
  *     Nel foglio compare la scheda "Link app" con il link da condividere.
  *  Per cambiare la chiave (vecchi link non più validi): esegui di nuovo "creaLink".
+ *
+ *  Iscrizioni dal telefono con foto dell'auto: la prima volta esegui la funzione "autorizza"
+ *  (Google chiede il permesso di salvare le foto nel tuo Drive), poi
+ *  Gestisci deployment → matita → Versione: Nuova versione → Esegui il deployment.
+ *  Il link per le iscrizioni si prende dall'app: menu → Condividi → Link iscrizione.
  */
 
 var APP_URL = 'https://capofusnez.github.io/parcheggio-raduno/';
@@ -28,6 +33,10 @@ var KEYS = { 'ID app': 'id', 'Entrato': 'entrato', 'Ora ingresso': 'ora', 'Pagat
 var FIELDS = [
   ['insta', /instagram|insta\b|\big\b|profilo|social|tiktok|nickname|username/i],
   ['targa', /targa|plate/i],
+  ['email', /e-?mail/i],
+  ['gruppo', /gruppo|club|crew|team/i],
+  ['regolamento', /regolamento|dichiaro|accett/i],
+  ['fotoAuto', /foto.*(auto|macchina|vettura|veicolo)/i],
   ['cognome', /^\s*cognome|surname/i],
   ['nome', /nome|name|nominativo|pilota|concorrente|partecipante/i],
   ['auto', /auto|macchina|vettura|modello|veicolo|marca/i],
@@ -43,6 +52,7 @@ function creaLink() {
   var id = (url.match(/\/s\/([\w-]+)\/exec/) || [])[1];
   if (!id) throw new Error('Manca l\'indirizzo pubblico dello script. Vai su Esegui il deployment → Gestisci deployment, copia "URL app web" (finisce con /exec), incollalo in alto in URL_APP_WEB, salva ed esegui di nuovo creaLink.');
   var link = APP_URL + '#s=' + id + '&k=' + chiave;
+  PropertiesService.getScriptProperties().setProperty('ID_APP_WEB', id);
   var ss = SpreadsheetApp.getActive();
   var sh = ss.getSheetByName('Link app') || ss.insertSheet('Link app');
   sh.clear();
@@ -51,6 +61,18 @@ function creaLink() {
   getSheet_(); preparaColonne_();
   Logger.log(link);
   return link;
+}
+
+// esegui una volta dopo aver incollato lo script: chiede il permesso per il Drive (foto delle auto)
+function autorizza() {
+  cartellaFoto_();
+  Logger.log('Autorizzato. Ora: Gestisci deployment → matita → Nuova versione → Esegui il deployment.');
+}
+
+function cartellaFoto_() {
+  var nome = 'Parcheggio Raduno – foto auto';
+  var it = DriveApp.getFoldersByName(nome);
+  return it.hasNext() ? it.next() : DriveApp.createFolder(nome);
 }
 
 function doGet(e) { return risposta_(gestisci_(e && e.parameter || {})); }
@@ -64,27 +86,103 @@ function risposta_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
 
+var CUR_EV = null; // evento della richiesta in corso
+
 function gestisci_(p) {
-  var chiave = PropertiesService.getScriptProperties().getProperty('CHIAVE');
-  if (!chiave || p.k !== chiave) return { ok: false, errore: 'chiave' };
+  var pr = PropertiesService.getScriptProperties();
   try {
+    if (p.a === 'iscrivi' || p.a === 'info' || p.a === 'controlla') {
+      var ev = eventi_()[String(p.e || '')];
+      if (!ev || !ev.chiave || p.r !== ev.chiave || ev.archiviato) return { ok: false, errore: 'chiave' };
+      CUR_EV = ev;
+      if (p.a === 'info') return { ok: true, evento: pubblico_(ev) };
+      if (p.a === 'controlla') return controlla_(p);
+      if (ev.chiuse) return { ok: false, errore: 'chiuse' };
+      return iscrivi_(p);
+    }
+    var chiave = pr.getProperty('CHIAVE');
+    if (!chiave || p.k !== chiave) return { ok: false, errore: 'chiave' };
+    if (p.a === 'evento') return salvaEvento_(p);
+    var tutti = eventi_();
+    CUR_EV = tutti[String(p.e || '')] || primoEvento_(tutti);
     if (p.a === 'set') return scrivi_(p);
     if (p.a === 'add') return aggiungi_(p);
-    if (p.a === 'cfg') return impostazioni_(p);
+    if (p.a === 'cfg') { p.id = CUR_EV.id; return salvaEvento_(p); }
     return elenco_();
   } catch (x) {
     return { ok: false, errore: String(x && x.message || x) };
   }
 }
 
+/* ---------- eventi ----------
+ * Ogni evento ha la sua scheda nel foglio, la sua chiave per le iscrizioni e può essere aperto o chiuso.
+ * Il primo evento usa la scheda delle risposte del modulo che c'era già. */
+var STD_HEAD = ['Informazioni cronologiche', 'Nome e Cognome', 'Nome su instagram', 'Indirizzo email', 'Gruppo di appartenenza', "Targa dell'auto", "Modello dell'auto", "Foto dell'auto", 'Telefono', 'Regolamento'];
+
+function eventi_() {
+  var pr = PropertiesService.getScriptProperties();
+  var ev = {};
+  try { ev = JSON.parse(pr.getProperty('EVENTI') || '{}') || {}; } catch (x) { ev = {}; }
+  if (!Object.keys(ev).length) {
+    var ss = SpreadsheetApp.getActive(), tutti = ss.getSheets();
+    var sh = tutti.filter(function (s) { return /risposte|responses/i.test(s.getName()); })[0] ||
+             tutti.filter(function (s) { return s.getName() !== 'Link app'; })[0];
+    ev.ev1 = { id: 'ev1', nome: pr.getProperty('NOME_RADUNO') || 'Rebels Xmas Meet', data: '', ora: '', luogo: '',
+      prezzo: +pr.getProperty('PREZZO') || 0, prezzoScarichi: +pr.getProperty('PREZZO_SCARICHI') || 0,
+      chiuse: false, archiviato: false, foglio: sh.getName(), chiave: nuovaChiave_(16), creato: Date.now() };
+    pr.setProperty('EVENTI', JSON.stringify(ev));
+  }
+  return ev;
+}
+function nuovaChiave_(n) { return Utilities.getUuid().replace(/-/g, '').slice(0, n); }
+function primoEvento_(tutti) {
+  var l = Object.keys(tutti).map(function (k) { return tutti[k]; }).filter(function (e) { return !e.archiviato; });
+  l.sort(function (a, b) { return (b.creato || 0) - (a.creato || 0); });
+  return l[0] || tutti[Object.keys(tutti)[0]];
+}
+function pubblico_(e) {
+  return { id: e.id, nome: e.nome, data: e.data || '', ora: e.ora || '', luogo: e.luogo || '', prezzo: +e.prezzo || 0, prezzoScarichi: +e.prezzoScarichi || 0, chiuse: !!e.chiuse };
+}
+function listaEventi_() {
+  var t = eventi_();
+  return Object.keys(t).map(function (k) { var e = t[k]; var o = pubblico_(e); o.r = e.chiave; o.archiviato = !!e.archiviato; o.creato = e.creato || 0; return o; })
+    .sort(function (a, b) { return (b.creato || 0) - (a.creato || 0); });
+}
+// crea (senza id) o modifica un evento
+function salvaEvento_(p) {
+  var lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    var pr = PropertiesService.getScriptProperties(), t = eventi_();
+    var e = p.id && t[p.id];
+    if (!e) {
+      var nome = String(p.nome || '').trim().slice(0, 80) || 'Nuovo evento';
+      var ss = SpreadsheetApp.getActive(), fn = ('Evento - ' + nome).replace(/[\[\]\*\?\/\\:]/g, ' ').slice(0, 90), n = 2, base = fn;
+      while (ss.getSheetByName(fn)) fn = base + ' (' + (n++) + ')';
+      var sh = ss.insertSheet(fn);
+      sh.getRange(1, 1, 1, STD_HEAD.length).setValues([STD_HEAD]).setFontWeight('bold');
+      sh.setFrozenRows(1);
+      e = { id: 'ev' + Date.now().toString(36), nome: nome, foglio: fn, chiave: nuovaChiave_(16), creato: Date.now(), chiuse: false, archiviato: false, prezzo: 0, prezzoScarichi: 0, data: '', ora: '', luogo: '' };
+      t[e.id] = e;
+    }
+    if (p.nome !== undefined && String(p.nome).trim()) e.nome = String(p.nome).trim().slice(0, 80);
+    ['data', 'ora', 'luogo'].forEach(function (k) { if (p[k] !== undefined) e[k] = String(p[k]).slice(0, 120); });
+    if (p.prezzo !== undefined) e.prezzo = +p.prezzo || 0;
+    if (p.prezzoScarichi !== undefined) e.prezzoScarichi = +p.prezzoScarichi || 0;
+    if (p.chiuse !== undefined) e.chiuse = String(p.chiuse) === '1';
+    if (p.archiviato !== undefined) e.archiviato = String(p.archiviato) === '1';
+    if (String(p.nuovaChiave) === '1') e.chiave = nuovaChiave_(16);
+    pr.setProperty('EVENTI', JSON.stringify(t));
+    return { ok: true, id: e.id, eventi: listaEventi_() };
+  } finally { lock.releaseLock(); }
+}
+
 function getSheet_() {
+  var ev = CUR_EV || primoEvento_(eventi_());
   var ss = SpreadsheetApp.getActive();
-  var nome = PropertiesService.getScriptProperties().getProperty('FOGLIO');
-  var sh = nome && ss.getSheetByName(nome);
+  var sh = ss.getSheetByName(ev.foglio);
   if (!sh) {
-    var tutti = ss.getSheets();
-    sh = tutti.filter(function (s) { return /risposte|responses/i.test(s.getName()); })[0] ||
-         tutti.filter(function (s) { return s.getName() !== 'Link app'; })[0];
+    sh = ss.insertSheet(ev.foglio);
+    sh.getRange(1, 1, 1, STD_HEAD.length).setValues([STD_HEAD]).setFontWeight('bold');
   }
   return sh;
 }
@@ -140,7 +238,7 @@ function elenco_() {
         var flag = function (k, form) { var v = String(g(k)); if (v) return SI.test(v); return form ? SI.test(String(g(form))) : false; };
         var ora = g('ora');
         rows.push({
-          id: id, insta: String(g('insta')).trim(), nome: String(g('nome')), cognome: String(g('cognome')), auto: String(g('auto')),
+          id: id, insta: String(g('insta')).trim(), gruppo: String(g('gruppo')).trim(), fotoAuto: String(g('fotoAuto')).trim(), nome: String(g('nome')), cognome: String(g('cognome')), auto: String(g('auto')),
           targa: String(g('targa')).toUpperCase(), tel: String(g('tel')),
           entrato: flag('entrato'), pagato: flag('pagato'),
           scarichi: flag('scarichi', 'scarichiForm'), foto: flag('foto', 'fotoForm'),
@@ -150,10 +248,10 @@ function elenco_() {
       });
       if (servono) sh.getRange(2, m.id + 1, nuoviId.length, 1).setValues(nuoviId);
     }
-    var pr = PropertiesService.getScriptProperties();
+    var ev = CUR_EV || primoEvento_(eventi_());
     return {
-      ok: true, rows: rows, foglio: sh.getName(), intestazioni: head,
-      cfg: { prezzo: +pr.getProperty('PREZZO') || 0, prezzoScarichi: +pr.getProperty('PREZZO_SCARICHI') || 0, nome: pr.getProperty('NOME_RADUNO') || '' },
+      ok: true, rows: rows, foglio: sh.getName(), intestazioni: head, evento: ev.id,
+      cfg: pubblico_(ev), eventi: listaEventi_(),
       colonne: Object.keys(m).filter(function (k) { return m[k] >= 0; })
     };
   } finally { lock.releaseLock(); }
@@ -212,10 +310,66 @@ function aggiungi_(p) {
   } finally { lock.releaseLock(); }
 }
 
-function impostazioni_(p) {
-  var pr = PropertiesService.getScriptProperties();
-  if (p.prezzo !== undefined) pr.setProperty('PREZZO', String(+p.prezzo || 0));
-  if (p.prezzoScarichi !== undefined) pr.setProperty('PREZZO_SCARICHI', String(+p.prezzoScarichi || 0));
-  if (p.nome !== undefined) pr.setProperty('NOME_RADUNO', String(p.nome).slice(0, 80));
-  return { ok: true };
+
+// iscrizione fatta dal partecipante con la pagina pubblica
+function iscrivi_(p) {
+  var t = function (k, n) { return String(p[k] || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n || 120); };
+  var nome = t('nome'), auto = t('auto'), targa = t('targa', 20).toUpperCase().replace(/\s+/g, '');
+  if (!nome || !auto || !targa) return { ok: false, errore: 'Mancano nome, auto o targa' };
+  if (String(p.regolamento) !== '1') return { ok: false, errore: 'Serve accettare il regolamento' };
+  // foto (facoltativa): JPEG in base64, già rimpicciolita dal telefono
+  var fotoUrl = '';
+  if (p.foto) {
+    var b64 = String(p.foto).replace(/^data:image\/\w+;base64,/, '');
+    if (b64.length > 4000000) return { ok: false, errore: 'Foto troppo grande' };
+    var blob = Utilities.newBlob(Utilities.base64Decode(b64), 'image/jpeg', (targa || 'auto') + ' - ' + nome + '.jpg');
+    var file = cartellaFoto_().createFile(blob);
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    fotoUrl = 'https://drive.google.com/open?id=' + file.getId();
+  }
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var sh = getSheet_(), head = preparaColonne_(), m = mappa_(head);
+    // stessa targa già iscritta: aggiorna invece di duplicare
+    var riga = -1, last = sh.getLastRow();
+    if (m.targa >= 0 && last >= 2) {
+      var tg = sh.getRange(2, m.targa + 1, last - 1, 1).getValues();
+      for (var i = 0; i < tg.length; i++) if (String(tg[i][0]).toUpperCase().replace(/\s+/g, '') === targa) { riga = i + 2; break; }
+    }
+    var r = riga > 0 ? sh.getRange(riga, 1, 1, head.length).getValues()[0] : head.map(function () { return ''; });
+    if (riga < 0 && m.timestamp >= 0) r[m.timestamp] = new Date();
+    var put = function (k, v) { if (m[k] >= 0 && v !== '') r[m[k]] = v; };
+    put('nome', nome); put('insta', t('insta', 60)); put('email', t('email', 100)); put('gruppo', t('gruppo', 80));
+    put('targa', targa); put('auto', auto); put('tel', t('tel', 30));
+    if (fotoUrl) put('fotoAuto', fotoUrl);
+    put('regolamento', 'Accetto');
+    r[m.scarichi] = String(p.scarichi) === '1' ? 'SI' : 'NO';
+    r[m.foto] = String(p.fotoRagazze) === '1' ? 'SI' : 'NO';
+    var extra = [];
+    if (m.nome < 0) extra.push(nome);
+    if (m.auto < 0) extra.push(auto);
+    if (m.targa < 0) extra.push(targa);
+    if (fotoUrl && m.fotoAuto < 0) extra.push('foto ' + fotoUrl);
+    var nota = ['iscritto dal telefono'].concat(extra).join(' · ');
+    if (riga < 0) {
+      r[m.id] = Utilities.getUuid().replace(/-/g, '').slice(0, 12);
+      r[m.note] = nota;
+      sh.appendRow(r);
+    } else {
+      if (!String(r[m.note] || '')) r[m.note] = nota;
+      sh.getRange(riga, 1, 1, head.length).setValues([r]);
+    }
+    return { ok: true, aggiornata: riga > 0 };
+  } finally { lock.releaseLock(); }
+}
+
+// la pagina di iscrizione chiede se una targa è già iscritta a questo evento (non rivela altri dati)
+function controlla_(p) {
+  var targa = String(p.targa || '').toUpperCase().replace(/\s+/g, '');
+  if (targa.length < 4) return { ok: true, iscritto: false };
+  var sh = getSheet_(), head = intestazioni_(sh), m = mappa_(head), last = sh.getLastRow();
+  if (m.targa < 0 || last < 2) return { ok: true, iscritto: false };
+  var tg = sh.getRange(2, m.targa + 1, last - 1, 1).getValues();
+  for (var i = 0; i < tg.length; i++) if (String(tg[i][0]).toUpperCase().replace(/\s+/g, '') === targa) return { ok: true, iscritto: true };
+  return { ok: true, iscritto: false };
 }
