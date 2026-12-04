@@ -38,6 +38,7 @@ h2{font-size:26px;margin:6px 0 12px}
 @media(max-width:420px){.cta{margin-left:0;width:100%;justify-content:center}}
 .empty,.err{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:center;color:var(--mut)}
 .empty b,.err b{display:block;color:var(--ink);font:800 24px "Barlow Condensed",sans-serif;margin-bottom:4px}
+.getapp{display:block;text-align:center;background:var(--card);border:2px solid var(--red);color:var(--ink);text-decoration:none;border-radius:14px;padding:12px;font:800 20px 'Barlow Condensed',sans-serif;margin-bottom:18px}
 .past{margin-top:22px}
 .avviso{border-left:4px solid var(--red);background:var(--card);border-radius:12px;padding:12px 14px;margin:18px 0 0;color:#d6d1cb;font-size:15px}
 .avviso b{display:block;color:var(--ink);font:800 20px 'Barlow Condensed',sans-serif;margin-bottom:2px}
@@ -51,6 +52,8 @@ footer a{color:#8f8a86}
 .sk{height:120px;border-radius:18px;background:linear-gradient(90deg,#1b1b1f,#24242a,#1b1b1f);background-size:200% 100%;margin-bottom:14px}
 @media(prefers-reduced-motion:no-preference){.sk{animation:sh 1.2s infinite}@keyframes sh{to{background-position:-200% 0}}.ev{transition:transform .1s}.ev:active{transform:scale(.99)}}
 a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.upd{display:block;background:#2fc173;color:#06210f;text-decoration:none;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;font:600 14px Barlow,sans-serif;text-align:center}
+.upd b{display:block;font:800 18px 'Barlow Condensed',sans-serif}
 </style>
 </head>
 <body>
@@ -60,12 +63,14 @@ a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
   <div class="tag">Cars · Friends · Street · Passion — scegli l'evento e iscriviti</div>
 </header>
 <main>
+  <a class="getapp" id="getApp" href="app" hidden>📱 Scarica l'app per Android</a>
   <h2>Prossimi eventi</h2>
   <div id="list"><div class="sk"></div><div class="sk"></div></div>
   <div class="avviso"><b>Regolamento</b>I nostri sono raduni statici, non gare. Si arriva e si riparte rispettando il Codice della Strada: niente sgommate, burnout o tirate, né dentro né fuori dall'evento. Ognuno è responsabile della propria guida e dei danni che causa; gli organizzatori non rispondono dei comportamenti dei partecipanti. <a href="regolamento" id="regLink">Leggi il regolamento completo →</a></div>
   <details class="past" id="pastBox" hidden><summary id="pastT">Eventi passati</summary><div id="past"></div></details>
 </main>
-<footer>#REVVEDUPREBELS · <a href="regolamento" id="regLink2">Regolamento</a> · <a href="./?staff=1" id="staffLink">Area staff</a></footer>
+<footer>#REVVEDUPREBELS · <a href="regolamento" id="regLink2">Regolamento</a> · <a href="app" id="appLink">App Android</a> · <a href="./?staff=1" id="staffLink">Area staff</a></footer>
+<script src="versione.js"></script>
 <script>
 {
 // indirizzo dello script Google (Gestisci deployment → URL app web, la parte tra /s/ e /exec)
@@ -97,8 +102,17 @@ async function load(){
     $('list').innerHTML=x instanceof TypeError?'<div class="err"><b>Eventi non disponibili</b>Controlla la connessione e ricarica la pagina.</div>':'<div class="err"><b>Eventi in aggiornamento</b>Riprova tra poco.</div>';
   }
 }
-if(location.hostname==='localhost'){$('staffLink').href='index.html?staff=1';$('regLink').href=$('regLink2').href='regolamento.html'}
+if(location.hostname==='localhost'){$('appLink').remove();$('staffLink').href='index.html?staff=1';$('regLink').href=$('regLink2').href='regolamento.html'}
+if(!window.APP_VER&&/android/i.test(navigator.userAgent))$('getApp').hidden=false;
 load();
+
+/* ---------- aggiornamenti APK ---------- */
+(function(){const v=window.APP_VER||0;if(!v)return;
+  fetch('https://api.github.com/repos/capofusnez/parcheggio-raduno/releases/latest').then(r=>r.json()).then(j=>{
+    const n=+(String(j.tag_name||'').match(/(\d+)$/)||[])[1];if(!(n>v))return;
+    const b=document.createElement('a');b.href='https://revveduprebels.pages.dev/app';b.className='upd';
+    b.innerHTML='<b>Nuova versione dell\'app</b><span>Tocca per scaricarla e installarla sopra quella vecchia</span>';
+    document.body.prepend(b)}).catch(()=>{})})();
 }
 </script>
 </body>
