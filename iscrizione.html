@@ -51,10 +51,14 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-of
 .sum{background:var(--bg);border-radius:12px;padding:12px;margin-top:10px;text-align:left;font-size:15px}
 .loc{width:100%;border-radius:14px;display:block}
 [hidden]{display:none!important}
+.backbtn{position:absolute;left:max(3vw,10px);top:calc(12px + env(safe-area-inset-top));z-index:5;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px 0 10px;border-radius:99px;background:#1f1f23cc;border:1px solid #3a3a42;color:#f3efe9;text-decoration:none;font:700 15px Barlow,sans-serif;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.backbtn:active{transform:scale(.96)}
+@media(max-width:520px){.backbtn span{display:none}.backbtn{padding:0 12px}}
 </style>
 </head>
 <body>
 <header>
+  <a class="backbtn" id="backBtn" href="home" aria-label="Torna agli eventi">←<span> Eventi</span></a>
   <img class="logo" src="logo-rur.png" alt="Revved Up Rebels">
   <h1 id="evNome">Iscrizione</h1>
   <div class="when" id="evWhen"></div>
@@ -223,6 +227,12 @@ if(IN_APP)$('homeLink').href='home.html';
 fetch(IN_APP?'regolamento.html':'regolamento').then(r=>r.text()).then(t=>{const d=new DOMParser().parseFromString(t,'text/html').getElementById('regolamento');if(d){$('regTxt').className='';$('regTxt').replaceChildren(d)}}).catch(()=>{$('regTxt').textContent='Regolamento non disponibile offline.'});
 load();
 }
+</script>
+<script>
+(function(){const b=document.getElementById('backBtn');if(!b)return;const app=location.hostname==='localhost';
+  const home=app?'home.html':'home';b.href=home;
+  b.addEventListener('click',e=>{let ref='';try{ref=document.referrer?new URL(document.referrer).origin:''}catch(x){}
+    if(history.length>1&&ref===location.origin){e.preventDefault();history.back()}});})();
 </script>
 </body>
 </html>
