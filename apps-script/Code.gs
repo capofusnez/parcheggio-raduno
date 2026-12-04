@@ -106,6 +106,12 @@ var CUR_EV = null; // evento della richiesta in corso
 function gestisci_(p) {
   var pr = PropertiesService.getScriptProperties();
   try {
+    // pagina pubblica "home": elenco degli eventi non archiviati con il loro link di iscrizione
+    if (p.a === 'pubblici') {
+      var tt = eventi_();
+      return { ok: true, eventi: Object.keys(tt).map(function (k) { return tt[k]; }).filter(function (e) { return !e.archiviato; })
+        .map(function (e) { var o = pubblico_(e); o.r = e.chiave; return o; }) };
+    }
     if (p.a === 'iscrivi' || p.a === 'info' || p.a === 'controlla') {
       var ev = eventi_()[String(p.e || '')];
       if (!ev || !ev.chiave || p.r !== ev.chiave || ev.archiviato) return { ok: false, errore: 'chiave' };

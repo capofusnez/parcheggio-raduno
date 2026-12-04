@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d">
+<title>Revved Up Rebels · Eventi</title>
+<meta name="description" content="I raduni di Revved Up Rebels: date, luoghi e iscrizioni.">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#121214;--card:#1f1f23;--ink:#f3efe9;--mut:#a7a3a0;--line:#34333a;--red:#e3262f;--ok:#2fc173;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0}
+header{background:#0b0b0d;padding:calc(18px + env(safe-area-inset-top)) max(5vw,16px) 28px;position:relative;text-align:center}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:repeating-linear-gradient(90deg,var(--red) 0 46px,transparent 46px 70px)}
+.logo{width:100%;max-width:440px;display:block;margin:0 auto 10px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+h1{font-size:clamp(34px,9vw,52px);line-height:1.02;font-weight:800}
+.tag{color:#d8d3cd;margin-top:6px;font-size:16px}
+main{max-width:760px;margin:0 auto;padding:22px max(5vw,16px) calc(40px + env(safe-area-inset-bottom))}
+h2{font-size:26px;margin:6px 0 12px}
+.ev{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;color:var(--ink);text-decoration:none;position:relative;overflow:hidden}
+.ev::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--red)}
+.ev.closed::before{background:#555}
+.date{width:72px;border-radius:12px;background:#0b0b0d;border:1px solid var(--line);text-align:center;padding:8px 0;align-self:start}
+.date b{display:block;font:800 34px/1 "Barlow Condensed",sans-serif}
+.date span{display:block;font:700 13px Barlow,sans-serif;text-transform:uppercase;color:var(--red);letter-spacing:.04em}
+.date.nd b{font-size:22px;padding:6px 0}
+.ev h3{font-size:26px;line-height:1.05}
+.meta{color:var(--mut);font-size:15px;margin-top:4px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.pill{font:700 13px Barlow,sans-serif;border-radius:99px;padding:3px 10px;background:#2b2b31;color:#ddd}
+.pill.open{background:var(--ok);color:#06210f}
+.cta{margin-left:auto;background:var(--red);color:#fff;border-radius:12px;padding:10px 18px;font:800 19px "Barlow Condensed",sans-serif;min-height:46px;display:inline-flex;align-items:center}
+.ev.closed .cta{background:transparent;border:2px solid var(--line);color:var(--mut)}
+@media(max-width:420px){.cta{margin-left:0;width:100%;justify-content:center}}
+.empty,.err{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:center;color:var(--mut)}
+.empty b,.err b{display:block;color:var(--ink);font:800 24px "Barlow Condensed",sans-serif;margin-bottom:4px}
+.past{margin-top:22px}
+.past summary{cursor:pointer;color:var(--mut);font-weight:700;min-height:44px;display:flex;align-items:center}
+.past .ev{opacity:.6}
+.loc{width:100%;border-radius:16px;display:block;margin-top:8px}
+footer{text-align:center;color:#6f6b68;font-size:13px;padding:10px 0 30px}
+footer a{color:#8f8a86}
+.sk{height:120px;border-radius:18px;background:linear-gradient(90deg,#1b1b1f,#24242a,#1b1b1f);background-size:200% 100%;margin-bottom:14px}
+@media(prefers-reduced-motion:no-preference){.sk{animation:sh 1.2s infinite}@keyframes sh{to{background-position:-200% 0}}.ev{transition:transform .1s}.ev:active{transform:scale(.99)}}
+a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <img class="logo" src="logo-rur.png" alt="Revved Up Rebels">
+  <h1>I nostri raduni</h1>
+  <div class="tag">Cars · Friends · Street · Passion — scegli l'evento e iscriviti</div>
+</header>
+<main>
+  <h2>Prossimi eventi</h2>
+  <div id="list"><div class="sk"></div><div class="sk"></div></div>
+  <details class="past" id="pastBox" hidden><summary id="pastT">Eventi passati</summary><div id="past"></div></details>
+  <img class="loc" src="locandina.jpg" alt="Locandina Rebels Xmas Meet">
+</main>
+<footer>#REVVEDUPREBELS · <a href="./?staff=1">Area staff</a></footer>
+<script>
+{
+// indirizzo dello script Google (Gestisci deployment → URL app web, la parte tra /s/ e /exec)
+const SCRIPT_ID='AKfycbz-Q4GlKzT-QYmIGru35uSHpVuMGJeiG0xIyWWU_o-a_0ZrF9yahoI6KRzVVliZexwD';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>(+n||0).toLocaleString('it-IT',{style:'currency',currency:'EUR',maximumFractionDigits:2}).replace(',00','');
+const parse=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?new Date(+m[1],m[2]-1,+m[3]):null};
+function card(e){const d=parse(e.data),closed=!!e.chiuse;
+  const link='iscrizione#s='+encodeURIComponent(SCRIPT_ID)+'&e='+encodeURIComponent(e.id)+'&r='+encodeURIComponent(e.r||'');
+  const meta=[d?d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'',e.ora,e.luogo].filter(Boolean).join(' · ');
+  return `<a class="ev${closed?' closed':''}" href="${esc(link)}">
+    <div class="date${d?'':' nd'}">${d?`<b>${d.getDate()}</b><span>${esc(d.toLocaleDateString('it-IT',{month:'short'}).replace('.',''))}</span>`:'<b>?</b><span>data</span>'}</div>
+    <div><h3>${esc(e.nome)}</h3><div class="meta">${esc(meta||'Data e luogo in arrivo')}</div>
+    <div class="row"><span class="pill${closed?'':' open'}">${closed?'Iscrizioni chiuse':'Iscrizioni aperte'}</span>${+e.prezzo?`<span class="pill">Contributo ${esc(eur(e.prezzo))}</span>`:''}
+    <span class="cta">${closed?'Dettagli':'Iscriviti →'}</span></div></div></a>`}
+async function load(){
+  try{
+    const r=await fetch('https://script.google.com/macros/s/'+SCRIPT_ID+'/exec?a=pubblici');const j=await r.json();
+    if(!j.ok)throw new Error(j.errore||'errore');
+    const oggi=new Date();oggi.setHours(0,0,0,0);
+    const ev=j.eventi.slice().sort((a,b)=>(parse(a.data)||9e15)-(parse(b.data)||9e15));
+    const futuri=ev.filter(e=>!parse(e.data)||parse(e.data)>=oggi),passati=ev.filter(e=>parse(e.data)&&parse(e.data)<oggi).reverse();
+    $('list').innerHTML=futuri.length?futuri.map(card).join(''):'<div class="empty"><b>Nessun evento in programma</b>Seguici su Instagram per sapere quando apriamo le iscrizioni.</div>';
+    if(passati.length){$('pastBox').hidden=false;$('pastT').textContent='Eventi passati ('+passati.length+')';$('past').innerHTML=passati.map(card).join('')}
+  }catch(x){
+    $('list').innerHTML='<div class="err"><b>Eventi non disponibili</b>Controlla la connessione e ricarica la pagina.</div>';
+  }
+}
+load();
+}
+</script>
+</body>
+</html>

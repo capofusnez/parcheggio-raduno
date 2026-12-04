@@ -126,6 +126,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
   <input id="linkIn" placeholder="Incolla qui il link del raduno" autocomplete="off">
   <button class="btn w" id="linkGo">Entra</button>
   <p class="note" id="setupErr"></p>
+  <p class="note"><a href="home" style="color:#bbb">← Eventi pubblici</a></p>
 </section>
 
 <div id="app" style="display:none">
@@ -271,6 +272,8 @@ function parseLink(t){
   return s&&k?{s,k,m:mm&&mm[1],e:me&&me[1]}:null}
 const fromHash=parseLink(location.hash);
 if(fromHash){conn={s:fromHash.s,k:fromHash.k};store.set('conn',conn);if(fromHash.m){mode=fromHash.m;store.set('mode',mode)}if(fromHash.e){ev=fromHash.e;store.set('ev',ev)}history.replaceState(null,'',location.pathname)}
+// chi apre il sito senza link dello staff vede la pagina pubblica degli eventi
+if(!conn&&!fromHash&&location.hostname.endsWith('github.io')&&!/[?&]staff/.test(location.search))location.replace('home');
 const BASE='https://capofusnez.github.io/parcheggio-raduno/';
 const curEv=()=>eventi.find(x=>x.id===ev)||null;
 const appLink=m=>m==='iscrizione'?(curEv()&&curEv().r?BASE+'iscrizione.html#s='+conn.s+'&e='+ev+'&r='+curEv().r:''):BASE+'#s='+conn.s+'&k='+conn.k+'&m='+m+(ev?'&e='+ev:'');
