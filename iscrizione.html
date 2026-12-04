@@ -117,7 +117,11 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-of
 const $=id=>document.getElementById(id);
 const LS='rur-iscr';
 const store={get(k,d){try{const v=localStorage.getItem(LS+'.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(LS+'.'+k,JSON.stringify(v))}catch(e){}}};
-const h=new URLSearchParams(location.hash.slice(1));
+// i dati del link restano in memoria e spariscono dalla barra degli indirizzi
+let raw=location.hash.slice(1);
+try{if(raw)sessionStorage.setItem(LS+'.link',raw);else raw=sessionStorage.getItem(LS+'.link')||''}catch(x){}
+if(location.hash)history.replaceState(null,'',location.pathname.replace(/iscrizione\.html$/,'iscrizione'));
+const h=new URLSearchParams(raw);
 const S=(h.get('s')||'').replace(/[^\w-]/g,''),E=(h.get('e')||'').replace(/\W/g,''),R=(h.get('r')||'').replace(/\W/g,'');
 const API='https://script.google.com/macros/s/'+S+'/exec';
 const show=id=>['stLoad','stErr','stGia','stForm','stDone'].forEach(x=>$(x).hidden=x!==id);
