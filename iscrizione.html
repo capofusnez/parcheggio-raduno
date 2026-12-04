@@ -97,6 +97,13 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-of
       <button type="button" class="opt ft" data-o="fotoRagazze"><span class="ck"></span><div><b>Voglio le foto con le ragazze immagine</b><span>Ti chiamiamo noi durante la serata</span></div></button>
       <button type="button" class="opt rg" data-o="regolamento"><span class="ck"></span><div><b>Dichiaro di accettare il regolamento dell'evento, di sollevare gli organizzatori da ogni responsabilità, di essere in possesso di regolare patente di guida e di polizza di assicurazione dell'autovettura. <i style="color:var(--red);font-style:normal">*</i></b></div></button>
     </div>
+    <div class="card" id="stTel" hidden style="border-color:#7a5a12;background:#2a2108">
+      <h2 style="color:#ffd977">Da questo telefono c'è già un'iscrizione</h2>
+      <div class="sum" id="telSum"></div>
+      <div class="note" style="margin-top:8px">Ogni auto si iscrive una volta sola. Se è davvero un'altra auto (per esempio iscrivi un amico), puoi continuare: lo staff vedrà che le iscrizioni arrivano dallo stesso telefono.</div>
+      <button type="button" class="btn" id="telSi">È un'altra auto, iscrivi</button>
+      <button type="button" class="btn sec" id="telNo">Annulla</button>
+    </div>
     <button type="submit" class="btn" id="send">Iscriviti</button>
     <div class="err" id="formErr"></div>
   </form>
@@ -110,7 +117,7 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-of
     <button class="btn sec" id="doneAltra">Iscrivi un'altra auto</button>
   </div>
 
-  <a href="home" style="display:block;text-align:center;color:#bbb;font-weight:700;min-height:44px;line-height:44px;margin-bottom:8px">← Tutti gli eventi</a>
+  <a href="home" id="homeLink" style="display:block;text-align:center;color:#bbb;font-weight:700;min-height:44px;line-height:44px;margin-bottom:8px">← Tutti gli eventi</a>
   <img class="loc" alt="Locandina dell'evento" id="loc" hidden>
 </main>
 <script>
@@ -121,13 +128,16 @@ const store={get(k,d){try{const v=localStorage.getItem(LS+'.'+k);return v==null?
 // i dati del link restano in memoria e spariscono dalla barra degli indirizzi
 let raw=location.hash.slice(1);
 try{if(raw)sessionStorage.setItem(LS+'.link',raw);else raw=sessionStorage.getItem(LS+'.link')||''}catch(x){}
-if(location.hash)history.replaceState(null,'',location.pathname.replace(/iscrizione\.html$/,'iscrizione'));
+const IN_APP=location.hostname==='localhost';
+if(location.hash)history.replaceState(null,'',IN_APP?location.pathname:location.pathname.replace(/iscrizione\.html$/,'iscrizione'));
 const h=new URLSearchParams(raw);
 const S=(h.get('s')||'').replace(/[^\w-]/g,''),E=(h.get('e')||'').replace(/\W/g,''),R=(h.get('r')||'').replace(/\W/g,'');
 const API='https://script.google.com/macros/s/'+S+'/exec';
 const show=id=>['stLoad','stErr','stGia','stForm','stDone'].forEach(x=>$(x).hidden=x!==id);
 const eur=n=>(+n||0).toLocaleString('it-IT',{style:'currency',currency:'EUR',maximumFractionDigits:2}).replace(',00','');
 const fmtData=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}):String(d||'')};
+// codice anonimo di questo telefono: serve a riconoscere chi prova a iscriversi due volte
+let DEV=store.get('dev','');if(!DEV){DEV=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'');store.set('dev',DEV)}
 let EV=null,sel={scarichi:false,fotoRagazze:false,regolamento:false},foto='',targaGia=false;
 
 function fail(t,x,retry){$('errT').textContent=t;$('errX').textContent=x;$('retry').hidden=!retry;show('stErr')}
@@ -146,14 +156,16 @@ async function load(){
   if(EV.chiuse)return fail('Iscrizioni chiuse','Le iscrizioni per questo evento sono chiuse. Per informazioni scrivi agli organizzatori.');
   const fatte=store.get('fatte',{});
   if(fatte[E]){giaView(fatte[E]);return}
+  try{const c=await get({a:'controlla',dev:DEV});if(c.telefono){giaView({nome:c.telefono.nome,auto:c.telefono.auto,targa:c.telefono.targa,serv:true});return}}catch(x){}
   openForm(store.get('dati',null),false);
 }
 $('retry').onclick=load;
 
-function sumHtml(d){const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function sumHtml(d){if(d.serv)return `<b>${String(d.nome||'').replace(/[<>&"']/g,'')}</b><br>${String(d.auto||'').replace(/[<>&"']/g,'')} · ${String(d.targa||'').replace(/[<>&"']/g,'')}<br><span style="color:#a7a3a0">Iscrizione fatta da questo telefono</span>`;const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   return `<b>${esc(d.nome)}</b><br>${esc(d.auto)} · ${esc(d.targa)}<br>${d.scarichi?'Gara scarichi ✓':'Niente gara scarichi'} · ${d.fotoRagazze?'Foto ✓':'Niente foto'}`}
-function giaView(d){$('giaSum').innerHTML=sumHtml(d);show('stGia')}
-$('giaMod').onclick=()=>openForm(store.get('fatte',{})[E],true);
+let lastGia=null;
+function giaView(d){lastGia=d;$('giaSum').innerHTML=sumHtml(d);show('stGia')}
+$('giaMod').onclick=()=>openForm(store.get('fatte',{})[E]||lastGia,true);
 $('giaAltra').onclick=()=>openForm({nome:(store.get('dati',{})||{}).nome,insta:(store.get('dati',{})||{}).insta,email:(store.get('dati',{})||{}).email,gruppo:(store.get('dati',{})||{}).gruppo},true);
 
 function openForm(d,quiet){d=d||{};
@@ -177,6 +189,7 @@ function shrink(file,max,q){return new Promise((ok,ko)=>{const url=URL.createObj
     const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(url);ok(c.toDataURL('image/jpeg',q))};
   im.onerror=()=>{URL.revokeObjectURL(url);ko()};im.src=url})}
 
+let conferma=false;
 $('stForm').onsubmit=async e=>{e.preventDefault();
   const d={nome:$('nome').value.trim(),insta:$('insta').value.trim(),gruppo:$('gruppo').value.trim(),email:$('email').value.trim(),auto:$('auto').value.trim(),targa:$('targa').value.toUpperCase().replace(/\s+/g,''),scarichi:sel.scarichi,fotoRagazze:sel.fotoRagazze};
   const miss=[!d.nome&&'nome e cognome',!d.auto&&'modello dell\'auto',!d.targa&&'targa'].filter(Boolean);
@@ -184,9 +197,11 @@ $('stForm').onsubmit=async e=>{e.preventDefault();
   if(!sel.regolamento){$('formErr').textContent='Per iscriverti devi accettare il regolamento.';return}
   $('formErr').textContent='';$('send').disabled=true;$('send').textContent=foto?'Invio la foto…':'Invio…';
   try{
-    const body=Object.assign({a:'iscrivi',e:E,r:R},d,{scarichi:d.scarichi?1:0,fotoRagazze:d.fotoRagazze?1:0,regolamento:1},foto?{foto}:{});
+    const body=Object.assign({a:'iscrivi',e:E,r:R,dev:DEV},conferma?{conferma:1}:{},d,{scarichi:d.scarichi?1:0,fotoRagazze:d.fotoRagazze?1:0,regolamento:1},foto?{foto}:{});
     const r=await fetch(API,{method:'POST',body:JSON.stringify(body)});const j=await r.json();
+    if(!j.ok&&j.errore==='telefono'&&j.gia){telView(j.gia);$('send').disabled=false;$('send').textContent='Iscriviti';return}
     if(!j.ok)throw Object.assign(new Error(j.errore||'errore'),{srv:true});
+    conferma=false;
     store.set('dati',{nome:d.nome,insta:d.insta,gruppo:d.gruppo,email:d.email,auto:d.auto,targa:d.targa});
     const fatte=store.get('fatte',{});fatte[E]=Object.assign({quando:Date.now()},d);store.set('fatte',fatte);
     $('doneT').textContent=j.aggiornata?'Iscrizione aggiornata!':'Iscrizione ricevuta!';
@@ -197,6 +212,11 @@ $('stForm').onsubmit=async e=>{e.preventDefault();
 $('doneMod').onclick=()=>openForm(store.get('fatte',{})[E],true);
 $('doneAltra').onclick=$('giaAltra').onclick;
 
+function telView(g){const x=v=>String(v||'').replace(/[<>&"']/g,'');
+  $('telSum').innerHTML=`<b>${x(g.nome)}</b><br>${x(g.auto)} · ${x(g.targa)}`;$('stTel').hidden=false;$('stTel').scrollIntoView({behavior:'smooth'})}
+$('telSi').onclick=()=>{conferma=true;$('stTel').hidden=true;$('stForm').requestSubmit()};
+$('telNo').onclick=()=>{$('stTel').hidden=true;conferma=false};
+if(IN_APP)$('homeLink').href='home.html';
 load();
 }
 </script>

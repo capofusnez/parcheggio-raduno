@@ -37,7 +37,7 @@ jobs:
           cd build
           npm init -y > /dev/null
           npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          cp ../index.html ../manifest.webmanifest ../icon-192.png ../icon-512.png ../logo-rur.png ../locandina.jpg www/
+          cp ../index.html ../home.html ../iscrizione.html ../manifest.webmanifest ../icon-192.png ../icon-512.png ../logo-rur.png ../locandina.jpg www/
 
       - name: Crea il progetto Android
         working-directory: build

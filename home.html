@@ -61,7 +61,7 @@ a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
   <div id="list"><div class="sk"></div><div class="sk"></div></div>
   <details class="past" id="pastBox" hidden><summary id="pastT">Eventi passati</summary><div id="past"></div></details>
 </main>
-<footer>#REVVEDUPREBELS · <a href="./?staff=1">Area staff</a></footer>
+<footer>#REVVEDUPREBELS · <a href="./?staff=1" id="staffLink">Area staff</a></footer>
 <script>
 {
 // indirizzo dello script Google (Gestisci deployment → URL app web, la parte tra /s/ e /exec)
@@ -72,7 +72,7 @@ const eur=n=>(+n||0).toLocaleString('it-IT',{style:'currency',currency:'EUR',max
 const imgUrl=v=>{v=String(v||'');return v.startsWith('drive:')?'https://drive.google.com/thumbnail?id='+encodeURIComponent(v.slice(6))+'&sz=w1200':/^[\w.\/-]+$/.test(v)?v:''};
 const parse=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?new Date(+m[1],m[2]-1,+m[3]):null};
 function card(e){const d=parse(e.data),closed=!!e.chiuse;
-  const link='iscrizione#s='+encodeURIComponent(SCRIPT_ID)+'&e='+encodeURIComponent(e.id)+'&r='+encodeURIComponent(e.r||'');
+  const link='iscrizione'+(location.hostname==='localhost'?'.html':'')+'#s='+encodeURIComponent(SCRIPT_ID)+'&e='+encodeURIComponent(e.id)+'&r='+encodeURIComponent(e.r||'');
   const meta=[d?d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'',e.ora,e.luogo].filter(Boolean).join(' · ');
   const img=imgUrl(e.locandina);
   return `<a class="ev${closed?' closed':''}" href="${esc(link)}">${img?`<div class="poster"><img src="${esc(img)}" alt="Locandina ${esc(e.nome)}" loading="lazy" onerror="this.parentNode.remove()"></div>`:''}
@@ -93,6 +93,7 @@ async function load(){
     $('list').innerHTML=x instanceof TypeError?'<div class="err"><b>Eventi non disponibili</b>Controlla la connessione e ricarica la pagina.</div>':'<div class="err"><b>Eventi in aggiornamento</b>Riprova tra poco.</div>';
   }
 }
+if(location.hostname==='localhost')$('staffLink').href='index.html?staff=1';
 load();
 }
 </script>
