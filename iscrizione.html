@@ -111,7 +111,7 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-of
   </div>
 
   <a href="home" style="display:block;text-align:center;color:#bbb;font-weight:700;min-height:44px;line-height:44px;margin-bottom:8px">← Tutti gli eventi</a>
-  <img class="loc" src="locandina.jpg" alt="Locandina dell'evento" id="loc">
+  <img class="loc" alt="Locandina dell'evento" id="loc" hidden>
 </main>
 <script>
 {
@@ -140,6 +140,7 @@ async function load(){
   catch(e){return e.srv?fail('Link non valido','Questo link di iscrizione non è più attivo. Chiedi quello nuovo agli organizzatori.'):fail('Nessuna connessione','Controlla la rete e riprova.',true)}
   $('evNome').textContent=EV.nome;document.title='Iscrizione · '+EV.nome;
   $('evWhen').textContent=[fmtData(EV.data),EV.ora,EV.luogo].filter(Boolean).join(' · ');
+  {const v=String(EV.locandina||''),u=v.startsWith('drive:')?'https://drive.google.com/thumbnail?id='+encodeURIComponent(v.slice(6))+'&sz=w1200':/^[\w.\/-]+$/.test(v)?v:'';if(u){$('loc').src=u;$('loc').onload=()=>$('loc').hidden=false}}
   if(EV.prezzo){$('evPrice').hidden=false;$('evPrice').textContent='Contributo '+eur(EV.prezzo)+' all\'ingresso'}
   if(EV.prezzoScarichi)$('scTxt').textContent='Misuriamo i dB: vince il più rumoroso · +'+eur(EV.prezzoScarichi);
   if(EV.chiuse)return fail('Iscrizioni chiuse','Le iscrizioni per questo evento sono chiuse. Per informazioni scrivi agli organizzatori.');
