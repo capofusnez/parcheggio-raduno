@@ -500,7 +500,7 @@ function listaFoto(){const g=rows.filter(p=>val(p,'foto')).sort(byName);
   return {t:'Foto con le ragazze immagine',n:g.length,txt:g.map((p,i)=>`${i+1}. ${name(p)} – ${val(p,'auto')||''}${val(p,'entrato')?'':' (non ancora arrivato)'}`).join('\n'),vuoto:'Nessuno ha ancora chiesto le foto. Si segna nella scheda del check-in o dal modulo di iscrizione.'}}
 let listaCur=null;
 function apriLista(fn){const l=fn();listaCur=l;$('lsT').textContent=l.t+(l.n?' ('+l.n+')':'');$('lsBody').textContent=l.n?l.txt:l.vuoto;
-  $('lsBtns').hidden=!l.n;$('dList').showModal()}
+  $('lsBtns').style.display=l.n?'contents':'none';$('dList').showModal()}
 $('copyScar').onclick=()=>apriLista(listaScarichi);
 $('copyFoto').onclick=()=>apriLista(listaFoto);
 $('lsClose').onclick=()=>$('dList').close();
