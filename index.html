@@ -98,7 +98,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
 .tot b{font:800 30px "Barlow Condensed",sans-serif}
 .dbin{font:800 56px/1 "Barlow Condensed",sans-serif!important;text-align:center;min-height:84px!important;letter-spacing:.02em}
 .linkrow{margin-top:8px}
-.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#000;color:#fff;padding:10px 14px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:20;max-width:92vw;border:1px solid #333}
+.toast{position:fixed;inset:auto;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;background:#000;color:#fff;padding:10px 14px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:20;max-width:92vw;border:1px solid #333}
 .toast button{background:none;border:0;color:var(--yel);font:700 15px Barlow,sans-serif;cursor:pointer;min-height:36px}
 #setup{min-height:100vh;display:none;flex-direction:column;justify-content:flex-start;padding:calc(24px + env(safe-area-inset-top)) 22px 40px;max-width:520px;margin:0 auto}
 #setup .logo{width:96px;height:96px;border-radius:24px;margin-bottom:16px}
@@ -146,7 +146,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
 <button class="btn fab" id="add">+ Iscrivi</button>
 </div>
 
-<div class="toast" id="toast"><span id="tmsg"></span><button id="undo">Annulla</button></div>
+<div class="toast" id="toast" popover="manual"><span id="tmsg"></span><button id="undo">Annulla</button></div>
 
 <!-- ingresso: domande al cancello -->
 <dialog id="dIn"><form class="dl" id="fIn">
@@ -209,9 +209,15 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
     <label for="fLuogo">Luogo</label><input id="fLuogo" placeholder="Stazione ENI Bertolo, Prata di Pordenone">
     <div class="two"><div><label for="fPrezzo">Ingresso (€)</label><input id="fPrezzo" type="number" min="0" step="0.5" inputmode="decimal"></div><div><label for="fPrezzoS">Extra scarichi (€)</label><input id="fPrezzoS" type="number" min="0" step="0.5" inputmode="decimal"></div></div>
     <button type="button" class="opt" id="fChiuse" style="margin-top:12px"><span class="ck"></span><div><b id="fChiuseT">Iscrizioni aperte</b><span>Quando sono chiuse, la pagina di iscrizione non accetta più nessuno</span></div></button>
-    <div class="acts"><button type="button" class="btn del" id="fArch" style="margin-right:auto">Archivia</button><button type="submit" class="btn" id="fSave">Salva</button></div>
+    <div class="acts"><button type="button" class="btn del" id="fDel">Elimina</button><button type="button" class="btn sec" id="fArch" style="margin-right:auto">Archivia</button><button type="submit" class="btn" id="fSave">Salva</button></div>
   </div>
   <div class="acts"><button type="button" class="btn sec" id="evClose">Chiudi</button></div>
+</form></dialog>
+
+<dialog id="dConf"><form class="dl" id="fConf">
+  <h2 id="cfT"></h2>
+  <div class="note" id="cfX" style="font-size:15px;margin-top:8px"></div>
+  <div class="acts"><button type="button" class="btn sec" id="cfNo">Annulla</button><button type="submit" class="btn del" id="cfYes">Conferma</button></div>
 </form></dialog>
 
 <dialog id="dMenu"><form class="dl" id="fMenu">
@@ -387,7 +393,7 @@ function pick(e){const f=e.target.closest('[data-f]');if(f&&FILT[mode][f.dataset
 $('stats').onclick=pick;$('chips').onclick=pick;$('q').oninput=render;
 $('list').addEventListener('click',e=>{const r=e.target.closest('.row');if(!r)return;const p=rows.find(x=>x.id===r.dataset.id);if(!p)return;mode==='gara'?openDb(p):openIn(p)});
 
-let tt;function toast(m,undo){lastUndo=undo||null;$('tmsg').textContent=m;$('undo').style.display=undo?'':'none';$('toast').style.display='flex';clearTimeout(tt);tt=setTimeout(()=>{$('toast').style.display='none';lastUndo=null},4500)}
+let tt;function toast(m,undo){lastUndo=undo||null;$('tmsg').textContent=m;$('undo').style.display=undo?'':'none';$('toast').style.display='flex';try{$('toast').hidePopover();$('toast').showPopover()}catch(x){}clearTimeout(tt);tt=setTimeout(()=>{$('toast').style.display='none';try{$('toast').hidePopover()}catch(x){}lastUndo=null},4500)}
 $('undo').onclick=()=>{lastUndo&&lastUndo();lastUndo=null;$('toast').style.display='none'};
 const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}};
 
@@ -471,11 +477,12 @@ $('logout').onclick=()=>{['conn','rows','queue','ev','eventi'].forEach(store.del
 
 /* ---------- eventi ---------- */
 let evEdit=null,evChiuse=false;
-function paintEv(){const l=eventi.filter(x=>!x.archiviato||x.id===ev);
-  $('evList').innerHTML=l.map(x=>`<button type="button" class="evl${x.id===ev?' on':''}" data-ev="${esc(x.id)}"><div style="flex:1"><b>${esc(x.nome)}</b><span>${esc([fmtData(x.data),x.luogo].filter(Boolean).join(' · ')||'—')}</span></div><span class="tag ${x.chiuse?'np':'pg'}">${x.chiuse?'Chiuse':'Aperte'}</span></button>`).join('')||'<div class="note">Nessun evento.</div>'}
+function paintEv(){const l=eventi.filter(x=>!x.archiviato).concat(eventi.filter(x=>x.archiviato));
+  $('evList').innerHTML=l.map(x=>`<button type="button" class="evl${x.id===ev?' on':''}" data-ev="${esc(x.id)}" style="${x.archiviato?'opacity:.55':''}"><div style="flex:1"><b>${esc(x.nome)}</b><span>${esc([fmtData(x.data),x.luogo,x.iscritti!=null?x.iscritti+' iscritti':''].filter(Boolean).join(' · ')||'—')}</span></div><span class="tag ${x.archiviato?'np':x.chiuse?'np':'pg'}">${x.archiviato?'Archiviato':x.chiuse?'Chiuse':'Aperte'}</span></button>`).join('')||'<div class="note">Nessun evento.</div>'}
 function formEv(x){evEdit=x;$('evForm').style.display='';$('evFormT').textContent=x?'Modifica evento':'Nuovo evento';
   $('fNome').value=x?x.nome:'';$('fData').value=x&&/^\d{4}-/.test(x.data)?x.data:'';$('fOra').value=x?x.ora:'';$('fLuogo').value=x?x.luogo:'';
-  $('fPrezzo').value=x?(x.prezzo||''):'';$('fPrezzoS').value=x?(x.prezzoScarichi||''):'';evChiuse=x?!!x.chiuse:false;$('fArch').style.display=x?'':'none';paintChiuse()}
+  $('fPrezzo').value=x?(x.prezzo||''):'';$('fPrezzoS').value=x?(x.prezzoScarichi||''):'';evChiuse=x?!!x.chiuse:false;
+  $('fArch').style.display=x?'':'none';$('fDel').style.display=x?'':'none';$('fArch').textContent=x&&x.archiviato?'Ripristina':'Archivia';paintChiuse()}
 function paintChiuse(){$('fChiuse').classList.toggle('on',!evChiuse);$('fChiuse').dataset.o='pagato';$('fChiuse').querySelector('.ck').textContent=evChiuse?'':'✓';$('fChiuseT').textContent=evChiuse?'Iscrizioni chiuse':'Iscrizioni aperte'}
 $('evBtn').onclick=()=>{paintEv();formEv(curEv());$('dEv').showModal()};
 $('evClose').onclick=()=>$('dEv').close();
@@ -486,13 +493,26 @@ function selEv(id){ev=id;store.set('ev',ev);rows=[];lastSig='';const x=curEv();i
 async function saveEv(extra){const d=Object.assign({a:'evento',id:evEdit?evEdit.id:'',nome:$('fNome').value.trim(),data:$('fData').value,ora:$('fOra').value.trim(),luogo:$('fLuogo').value.trim(),prezzo:+$('fPrezzo').value||0,prezzoScarichi:+$('fPrezzoS').value||0,chiuse:evChiuse?1:0},extra||{});
   if(!evEdit&&!d.nome){toast('Scrivi il nome dell\'evento');return}
   $('fSave').disabled=true;
-  try{const j=await call(d);if(!j.eventi)throw new Error('campo');eventi=j.eventi;store.set('eventi',eventi);if(!evEdit||extra&&extra.archiviato==='1'){selEv(extra&&extra.archiviato==='1'?(eventi.find(x=>!x.archiviato)||{}).id:j.id)}else{const x=curEv();if(x){cfg=Object.assign({},cfg,x);render()}}
-    paintEv();formEv(curEv());toast(evEdit?'Evento salvato':'Evento creato')}
+  try{const j=await call(d);if(!j.eventi)throw new Error('campo');eventi=j.eventi;store.set('eventi',eventi);
+    const arch=extra&&extra.archiviato==='1',alt=eventi.find(x=>!x.archiviato);
+    if(!evEdit)selEv(j.id);else if(arch&&alt&&evEdit.id===ev)selEv(alt.id);else{const x=curEv();if(x){cfg=Object.assign({},cfg,x);render()}}
+    paintEv();formEv(curEv());toast(!evEdit?'Evento creato':arch?'Evento archiviato':extra&&extra.archiviato==='0'?'Evento ripristinato':'Evento salvato')}
   catch(x){toast(x.message==='campo'||x.message==='errore'?'Aggiorna lo script Google per gestire gli eventi':'Non salvato: '+x.message)}
   $('fSave').disabled=false}
 $('fEv').onsubmit=e=>{e.preventDefault();saveEv()};
-$('fArch').onclick=()=>{if(evEdit&&confirmArch())saveEv({archiviato:'1'})};
-let archT=0;function confirmArch(){if(Date.now()-archT<3000)return true;archT=Date.now();toast('Tocca di nuovo Archivia per confermare');return false}
+function ask(t,x,ok){return new Promise(res=>{$('cfT').textContent=t;$('cfX').textContent=x;$('cfYes').textContent=ok||'Conferma';
+  $('cfNo').onclick=()=>{$('dConf').close();res(false)};$('fConf').onsubmit=e=>{e.preventDefault();$('dConf').close();res(true)};$('dConf').showModal()})}
+$('fArch').onclick=async()=>{const x=evEdit;if(!x)return;
+  if(x.archiviato){saveEv({archiviato:'0'});return}
+  if(await ask('Archiviare "'+x.nome+'"?','Finisce in fondo alla lista, in grigio. Iscritti e dati restano nel foglio e puoi ripristinarlo quando vuoi.','Archivia'))saveEv({archiviato:'1'})};
+$('fDel').onclick=async()=>{const x=evEdit;if(!x)return;
+  const n=x.iscritti!=null?x.iscritti+' iscritti':'gli iscritti';
+  const testo=x.schedaApp?'Si cancella anche la sua scheda nel foglio Google, con '+n+'. I link di questo evento smettono di funzionare. Non si può annullare.':'Si toglie dall\'app e i suoi link smettono di funzionare. La scheda "'+(x.foglio||'risposte')+'" con '+n+' resta nel foglio Google.';
+  if(!await ask('Eliminare "'+x.nome+'"?',testo,'Elimina'))return;
+  try{const j=await call({a:'elimina',id:x.id});if(!j.eventi||j.eventi.some(y=>y.id===x.id))throw new Error('campo');eventi=j.eventi;store.set('eventi',eventi);
+    if(x.id===ev){const alt=eventi.find(y=>!y.archiviato)||eventi[0];if(alt)selEv(alt.id);else{ev=null;store.set('ev',null);rows=[];lastSig='';render();refresh()}}
+    paintEv();formEv(curEv());toast('Evento eliminato')}
+  catch(e){toast(e.message==='campo'?'Per eliminare aggiorna lo script Google':'Non eliminato: '+e.message)}};
 
 if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname.endsWith('github.io'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 show();
