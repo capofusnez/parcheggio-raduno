@@ -176,7 +176,8 @@ let filter='tutti',lastUndo=null,busy=false,lastOk=0;
 function parseLink(t){
   t=String(t||'').trim().replace(/&amp;/g,'&');
   try{for(let i=0;i<2&&/%2[36]|%3D/i.test(t);i++)t=decodeURIComponent(t)}catch(e){}
-  const ms=t.match(/[#?&\s]s=([\w-]{10,})/),mk=t.match(/[#?&\s]k=(\w{6,})/);
+  t=t.replace(/[#?&\s]s=https?:\/\/script\.google\.com\/macros\/s\/([\w-]+)\/exec/,'#s=$1');
+  const ms=t.match(/[#?&\s]s=([\w-]{10,})(?=&|\s|$)/),mk=t.match(/[#?&\s]k=(\w{6,})/);
   const s=ms&&ms[1],k=mk&&mk[1];
   return s&&k&&/^[\w-]+$/.test(s)&&/^\w+$/.test(k)?{s,k}:null}
 const fromHash=parseLink(location.hash);
