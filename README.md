@@ -2,7 +2,7 @@
 
 App per l'ingresso al raduno: elenco iscritti dal modulo Google, e per ognuno **Entrato**, **Pagato**, **Gara scarichi**, **Foto con ragazze immagine**. Si aggiorna su tutti i telefoni ogni 5 secondi.
 
-- **App web:** https://capofusnez.github.io/parcheggio-raduno/
+- **App web:** https://revveduprebels.pages.dev/
 - **APK Android:** https://github.com/capofusnez/parcheggio-raduno/releases/latest/download/parcheggio-raduno.apk
 
 ## Pagine

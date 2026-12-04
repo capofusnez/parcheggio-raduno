@@ -19,7 +19,7 @@
  *  Il link per le iscrizioni si prende dall'app: menu → Condividi → Link iscrizione.
  */
 
-var APP_URL = 'https://capofusnez.github.io/parcheggio-raduno/';
+var APP_URL = 'https://revveduprebels.pages.dev/';
 
 // Se creaLink lo chiede: incolla qui tra gli apici l'"URL app web" (finisce con /exec),
 // da Esegui il deployment → Gestisci deployment.
