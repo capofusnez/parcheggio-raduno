@@ -1,4 +1,4 @@
-# Parcheggio Raduno
+# Parcheggio Raduno · Revved Up Rebels
 
 App per l'ingresso al raduno: elenco iscritti dal modulo Google, e per ognuno **Entrato**, **Pagato**, **Gara scarichi**, **Foto con ragazze immagine**. Si aggiorna su tutti i telefoni ogni 5 secondi.
 
