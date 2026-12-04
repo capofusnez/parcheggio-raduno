@@ -116,6 +116,8 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
 .sect{border-top:1px solid var(--line);margin-top:16px;padding-top:8px}
 .sect h3{font:800 21px "Barlow Condensed",sans-serif;margin:4px 0}
 @media(prefers-reduced-motion:no-preference){.row,.opt,.btn{transition:transform .08s}.row:active,.opt:active,.btn:active{transform:scale(.98)}}
+.upd{display:block;background:#2fc173;color:#06210f;text-decoration:none;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;font:600 14px Barlow,sans-serif;text-align:center}
+.upd b{display:block;font:800 18px 'Barlow Condensed',sans-serif}
 </style>
 </head>
 <body>
@@ -257,6 +259,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
 </form></dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="versione.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -565,6 +568,14 @@ $('fDel').onclick=async()=>{const x=evEdit;if(!x)return;
 applyRuolo();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname!=='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{});
 show();
+
+/* ---------- aggiornamenti APK ---------- */
+(function(){const v=window.APP_VER||0;if(!v)return;
+  fetch('https://api.github.com/repos/capofusnez/parcheggio-raduno/releases/latest').then(r=>r.json()).then(j=>{
+    const n=+(String(j.tag_name||'').match(/(\d+)$/)||[])[1];if(!(n>v))return;
+    const b=document.createElement('a');b.href='https://revveduprebels.pages.dev/app';b.className='upd';
+    b.innerHTML='<b>Nuova versione dell\'app</b><span>Tocca per scaricarla e installarla sopra quella vecchia</span>';
+    document.body.prepend(b)}).catch(()=>{})})();
 }
 </script>
 </body>
