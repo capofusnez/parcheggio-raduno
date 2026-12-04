@@ -39,6 +39,9 @@ h2{font-size:26px;margin:6px 0 12px}
 .empty,.err{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:center;color:var(--mut)}
 .empty b,.err b{display:block;color:var(--ink);font:800 24px "Barlow Condensed",sans-serif;margin-bottom:4px}
 .past{margin-top:22px}
+.avviso{border-left:4px solid var(--red);background:var(--card);border-radius:12px;padding:12px 14px;margin:18px 0 0;color:#d6d1cb;font-size:15px}
+.avviso b{display:block;color:var(--ink);font:800 20px 'Barlow Condensed',sans-serif;margin-bottom:2px}
+.avviso a{color:#fff;font-weight:700}
 .past summary{cursor:pointer;color:var(--mut);font-weight:700;min-height:44px;display:flex;align-items:center}
 .past .ev{opacity:.6}
 .poster{grid-column:1/-1;margin:-16px -16px 14px;max-height:420px;overflow:hidden;background:#000}
@@ -59,9 +62,10 @@ a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 <main>
   <h2>Prossimi eventi</h2>
   <div id="list"><div class="sk"></div><div class="sk"></div></div>
+  <div class="avviso"><b>Prima di venire</b>I nostri sono raduni statici, non gare. Si arriva e si riparte rispettando il Codice della Strada: niente sgommate, burnout o tirate, né dentro né fuori dall'evento. Ognuno è responsabile della propria guida e dei danni che causa; gli organizzatori non rispondono dei comportamenti dei partecipanti. <a href="regolamento" id="regLink">Leggi il regolamento completo →</a></div>
   <details class="past" id="pastBox" hidden><summary id="pastT">Eventi passati</summary><div id="past"></div></details>
 </main>
-<footer>#REVVEDUPREBELS · <a href="./?staff=1" id="staffLink">Area staff</a></footer>
+<footer>#REVVEDUPREBELS · <a href="regolamento" id="regLink2">Regolamento</a> · <a href="./?staff=1" id="staffLink">Area staff</a></footer>
 <script>
 {
 // indirizzo dello script Google (Gestisci deployment → URL app web, la parte tra /s/ e /exec)
@@ -93,7 +97,7 @@ async function load(){
     $('list').innerHTML=x instanceof TypeError?'<div class="err"><b>Eventi non disponibili</b>Controlla la connessione e ricarica la pagina.</div>':'<div class="err"><b>Eventi in aggiornamento</b>Riprova tra poco.</div>';
   }
 }
-if(location.hostname==='localhost')$('staffLink').href='index.html?staff=1';
+if(location.hostname==='localhost'){$('staffLink').href='index.html?staff=1';$('regLink').href=$('regLink2').href='regolamento.html'}
 load();
 }
 </script>

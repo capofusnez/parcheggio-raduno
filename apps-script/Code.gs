@@ -440,7 +440,7 @@ function iscrivi_(p) {
     put('nome', nome); put('insta', t('insta', 60)); put('email', t('email', 100)); put('gruppo', t('gruppo', 80));
     put('targa', targa); put('auto', auto); put('tel', t('tel', 30));
     if (fotoUrl) put('fotoAuto', fotoUrl);
-    put('regolamento', 'Accetto');
+    put('regolamento', 'Accetto regolamento e responsabilità (' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm') + ')');
     r[m.scarichi] = String(p.scarichi) === '1' ? 'SI' : 'NO';
     r[m.foto] = String(p.fotoRagazze) === '1' ? 'SI' : 'NO';
     var extra = [];
