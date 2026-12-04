@@ -104,6 +104,7 @@ async function load(){
 }
 if(location.hostname==='localhost'){$('appLink').remove();$('staffLink').href='index.html?staff=1';$('regLink').href=$('regLink2').href='regolamento.html'}
 if(!window.APP_VER&&/android/i.test(navigator.userAgent))$('getApp').hidden=false;
+try{if(localStorage.getItem('parcheggio-raduno.conn')){const a=$('staffLink');a.textContent='← Torna all\'app staff';a.style.fontWeight='700'}}catch(x){}
 load();
 
 /* ---------- aggiornamenti APK ---------- */

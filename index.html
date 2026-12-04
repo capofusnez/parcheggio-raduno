@@ -137,7 +137,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
 
 <div id="app" style="display:none">
 <header>
-  <div class="top"><img class="logo-rur" src="logo-rur.png" alt="Revved Up Rebels"><span style="flex:1"></span><button class="ico" id="menuBtn" aria-label="Menu">☰</button></div>
+  <div class="top"><img class="logo-rur" src="logo-rur.png" alt="Revved Up Rebels"><span style="flex:1"></span><a class="ico" id="homeBtn" href="home" aria-label="Home pubblica" title="Home pubblica" style="display:grid;place-items:center;text-decoration:none">🏠</a><button class="ico" id="menuBtn" aria-label="Menu">☰</button></div>
   <div><span class="mode" id="modeTag">INGRESSO</span> <span class="mode iscr" id="iscrTag"></span><button class="evbtn" id="evBtn" aria-label="Cambia evento"><h1 id="titolo">Rebels Xmas Meet</h1><span class="evsub" id="evSub"></span></button></div>
   <div class="sub"><span class="dot wait" id="dot"></span><span id="stato">Collegamento…</span></div>
   <div class="stats" id="stats"></div>
@@ -295,7 +295,7 @@ if(!conn&&!fromHash&&(location.protocol==='https:'||IN_APP)&&!/[?&]staff/.test(l
 const SITO='https://revveduprebels.pages.dev/';
 const BASE=(location.protocol==='https:'&&location.hostname!=='localhost')?location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,''):SITO;
 // nell'APK le pagine pubbliche non ci sono: si aprono dal sito
-$('backBtn').href=IN_APP?'home.html':BASE+'home';
+$('backBtn').href=$('homeBtn').href=IN_APP?'home.html':BASE+'home';
 const curEv=()=>eventi.find(x=>x.id===ev)||null;
 const appLink=m=>m==='iscrizione'?(curEv()&&curEv().r?BASE+'iscrizione#s='+conn.s+'&e='+ev+'&r='+curEv().r:''):(chiavi&&chiavi[m]?BASE+'#s='+conn.s+'&k='+chiavi[m]+'&m='+m+(ev?'&e='+ev:''):'');
 const imgUrl=v=>{v=String(v||'');return v.startsWith('drive:')?'https://drive.google.com/thumbnail?id='+v.slice(6)+'&sz=w1600':v?BASE+v.replace(/^\/+/,''):''};
