@@ -49,7 +49,7 @@ main{padding:10px max(4vw,14px) calc(110px + env(safe-area-inset-bottom));max-wi
 .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
 .tag{font:700 12px Barlow,sans-serif;border-radius:6px;padding:1px 7px}
 .tag.sc{background:var(--exh);color:#fff}.tag.ft{background:var(--pic);color:#04142a}.tag.np{border:1px solid var(--exh);color:var(--exh)}.tag.pg{background:var(--pay);color:#111}
-.go{min-width:96px;min-height:52px;border-radius:12px;border:0;font:800 18px "Barlow Condensed",sans-serif;padding:6px 12px;text-align:center;line-height:1.05;pointer-events:none}
+.go{min-width:104px;min-height:54px;border-radius:12px;border:0;font:800 19px "Barlow Condensed",sans-serif;padding:6px 12px;text-align:center;line-height:1.05;pointer-events:none;display:grid;place-content:center}
 .go.no{background:var(--yel);color:#111}
 .go.yes{background:transparent;border:2px solid var(--ok);color:var(--ok)}
 .go small{display:block;font:600 12px Barlow,sans-serif}
@@ -226,7 +226,7 @@ let mode=store.get('mode','ingresso');     // ingresso | gara
 let rows=store.get('rows',[]);
 let cfg=store.get('cfg',{prezzo:0,prezzoScarichi:0,nome:''});
 let queue=store.get('queue',[]);
-let filter=null,lastUndo=null,busy=false;
+let filter=null,lastUndo=null,busy=false,lastSig='';
 
 /* ---------- collegamento ---------- */
 function parseLink(t){
@@ -262,8 +262,9 @@ async function refresh(){
   if(busy||!conn)return;busy=true;
   try{const okQ=await flush();
     if(okQ!==false){const j=await call({a:'list'});
-      rows=j.rows;cfg=j.cfg||cfg;store.set('rows',rows);store.set('cfg',cfg);
-      setStato('ok','Collegato al foglio · '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));render();
+      const sig=JSON.stringify([j.rows,j.cfg]),changed=sig!==lastSig;lastSig=sig;
+      rows=j.rows;cfg=j.cfg||cfg;if(changed){store.set('rows',rows);store.set('cfg',cfg)}
+      setStato('ok','Collegato al foglio · '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));if(changed)render();
       busy=false;if(queue.length)setTimeout(refresh,200);return}
   }catch(e){if(e.message==='chiave')lost();else setStato('ko','Senza rete · riprovo'+(queue.length?` · ${queue.length} in attesa`:''))}
   busy=false}
