@@ -16,6 +16,10 @@
 
 var APP_URL = 'https://capofusnez.github.io/parcheggio-raduno/';
 
+// Se creaLink lo chiede: incolla qui tra gli apici l'"URL app web" (finisce con /exec),
+// da Esegui il deployment → Gestisci deployment.
+var URL_APP_WEB = '';
+
 // colonne aggiunte dall'app in fondo al foglio
 var APP_COLS = ['ID app', 'Entrato', 'Ora ingresso', 'Pagato', 'Scarichi', 'Foto', 'N° gara', 'dB gara', 'Note app'];
 var KEYS = { 'ID app': 'id', 'Entrato': 'entrato', 'Ora ingresso': 'ora', 'Pagato': 'pagato', 'Scarichi': 'scarichi', 'Foto': 'foto', 'N° gara': 'num', 'dB gara': 'db', 'Note app': 'note' };
@@ -34,9 +38,9 @@ var FIELDS = [
 function creaLink() {
   var chiave = Utilities.getUuid().replace(/-/g, '').slice(0, 20);
   PropertiesService.getScriptProperties().setProperty('CHIAVE', chiave);
-  var url = ScriptApp.getService().getUrl();
-  if (!url) throw new Error('Prima fai Esegui il deployment → Nuovo deployment → App web, poi esegui di nuovo creaLink.');
-  var id = (url.match(/\/s\/([^/]+)\/exec/) || [])[1] || url;
+  var url = URL_APP_WEB || ScriptApp.getService().getUrl() || '';
+  var id = (url.match(/\/s\/([\w-]+)\/exec/) || [])[1];
+  if (!id) throw new Error('Manca l\'indirizzo pubblico dello script. Vai su Esegui il deployment → Gestisci deployment, copia "URL app web" (finisce con /exec), incollalo in alto in URL_APP_WEB, salva ed esegui di nuovo creaLink.');
   var link = APP_URL + '#s=' + id + '&k=' + chiave;
   var ss = SpreadsheetApp.getActive();
   var sh = ss.getSheetByName('Link app') || ss.insertSheet('Link app');
