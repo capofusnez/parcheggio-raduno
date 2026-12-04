@@ -285,7 +285,7 @@ if(fromHash){if(!conn||conn.k!==fromHash.k){store.del('ruolo');store.del('chiavi
 // chi apre il sito senza link dello staff vede la pagina pubblica degli eventi
 if(!conn&&!fromHash&&location.protocol==='https:'&&location.hostname!=='localhost'&&!/[?&]staff/.test(location.search))location.replace('home');
 // indirizzo pubblico del sito: nel browser è quello da cui è aperta l'app, nell'APK quello qui sotto
-const SITO='https://capofusnez.github.io/parcheggio-raduno/';
+const SITO='https://revveduprebels.pages.dev/';
 const BASE=(location.protocol==='https:'&&location.hostname!=='localhost')?location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,''):SITO;
 const curEv=()=>eventi.find(x=>x.id===ev)||null;
 const appLink=m=>m==='iscrizione'?(curEv()&&curEv().r?BASE+'iscrizione#s='+conn.s+'&e='+ev+'&r='+curEv().r:''):(chiavi&&chiavi[m]?BASE+'#s='+conn.s+'&k='+chiavi[m]+'&m='+m+(ev?'&e='+ev:''):'');
