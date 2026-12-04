@@ -133,7 +133,6 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
   <input id="linkIn" placeholder="Incolla qui il link del raduno" autocomplete="off">
   <button class="btn w" id="linkGo">Entra</button>
   <p class="note" id="setupErr"></p>
-  <p class="note"><a href="home" id="homeLink" style="color:#bbb">← Eventi pubblici</a></p>
 </section>
 
 <div id="app" style="display:none">
@@ -296,7 +295,7 @@ if(!conn&&!fromHash&&(location.protocol==='https:'||IN_APP)&&!/[?&]staff/.test(l
 const SITO='https://revveduprebels.pages.dev/';
 const BASE=(location.protocol==='https:'&&location.hostname!=='localhost')?location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,''):SITO;
 // nell'APK le pagine pubbliche non ci sono: si aprono dal sito
-$('homeLink').href=$('backBtn').href=IN_APP?'home.html':BASE+'home';
+$('backBtn').href=IN_APP?'home.html':BASE+'home';
 const curEv=()=>eventi.find(x=>x.id===ev)||null;
 const appLink=m=>m==='iscrizione'?(curEv()&&curEv().r?BASE+'iscrizione#s='+conn.s+'&e='+ev+'&r='+curEv().r:''):(chiavi&&chiavi[m]?BASE+'#s='+conn.s+'&k='+chiavi[m]+'&m='+m+(ev?'&e='+ev:''):'');
 const imgUrl=v=>{v=String(v||'');return v.startsWith('drive:')?'https://drive.google.com/thumbnail?id='+v.slice(6)+'&sz=w1600':v?BASE+v.replace(/^\/+/,''):''};

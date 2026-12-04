@@ -1,6 +1,6 @@
 # Costruisce l'APK Android a ogni modifica su main (o a mano: Actions → Build APK → Run workflow)
 # e lo pubblica nelle Release: si scarica dal telefono con
-# https://github.com/capofusnez/parcheggio-raduno/releases/latest/download/parcheggio-raduno.apk
+# https://github.com/capofusnez/parcheggio-raduno/releases/latest/download/RevvedUpRebels.apk
 name: Build APK
 
 on:
@@ -43,7 +43,7 @@ jobs:
       - name: Crea il progetto Android
         working-directory: build
         run: |
-          npx cap init "Rebels Parcheggio" it.capofusnez.parcheggioraduno --web-dir=www
+          npx cap init "RevvedUpRebels" it.capofusnez.parcheggioraduno --web-dir=www
           npx cap add android
           npx cap sync android
 
@@ -89,16 +89,16 @@ jobs:
           GRADLE
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../../parcheggio-raduno.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../../RevvedUpRebels.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: parcheggio-raduno-apk
-          path: parcheggio-raduno.apk
+          name: RevvedUpRebels-apk
+          path: RevvedUpRebels.apk
 
       - name: Pubblica nelle Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="v1.${{ github.run_number }}"
-          gh release create "$TAG" parcheggio-raduno.apk --target "$GITHUB_SHA" --title "Parcheggio Raduno $TAG" --notes "APK Android. Installa sopra la versione precedente." --latest
+          gh release create "$TAG" RevvedUpRebels.apk --target "$GITHUB_SHA" --title "RevvedUpRebels $TAG" --notes "APK Android. Installa sopra la versione precedente." --latest
