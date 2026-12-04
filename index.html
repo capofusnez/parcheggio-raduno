@@ -174,8 +174,10 @@ let filter='tutti',lastUndo=null,busy=false,lastOk=0;
 
 /* ---------- collegamento ---------- */
 function parseLink(t){
-  t=String(t||'').trim();const h=t.includes('#')?t.slice(t.indexOf('#')+1):t;
-  const p=new URLSearchParams(h.replace(/^\?/,''));const s=p.get('s'),k=p.get('k');
+  t=String(t||'').trim().replace(/&amp;/g,'&');
+  try{for(let i=0;i<2&&/%2[36]|%3D/i.test(t);i++)t=decodeURIComponent(t)}catch(e){}
+  const ms=t.match(/[#?&\s]s=([\w-]{10,})/),mk=t.match(/[#?&\s]k=(\w{6,})/);
+  const s=ms&&ms[1],k=mk&&mk[1];
   return s&&k&&/^[\w-]+$/.test(s)&&/^\w+$/.test(k)?{s,k}:null}
 const fromHash=parseLink(location.hash);
 if(fromHash){conn=fromHash;store.set('conn',conn);history.replaceState(null,'',location.pathname)}
