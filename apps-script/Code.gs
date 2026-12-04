@@ -66,13 +66,28 @@ function creaLink() {
 // esegui una volta dopo aver incollato lo script: chiede il permesso per il Drive (foto delle auto)
 function autorizza() {
   cartellaFoto_();
+  Logger.log('Cartella "' + CARTELLA_FOTO + '" pronta nel tuo Drive.');
   Logger.log('Autorizzato. Ora: Gestisci deployment → matita → Nuova versione → Esegui il deployment.');
 }
 
+// Drive: "Foto raduni" / <nome evento> / "Nome Cognome - @instagram.jpg"
+var CARTELLA_FOTO = 'Foto raduni';
 function cartellaFoto_() {
-  var nome = 'Parcheggio Raduno – foto auto';
-  var it = DriveApp.getFoldersByName(nome);
-  return it.hasNext() ? it.next() : DriveApp.createFolder(nome);
+  var it = DriveApp.getFoldersByName(CARTELLA_FOTO);
+  return it.hasNext() ? it.next() : DriveApp.createFolder(CARTELLA_FOTO);
+}
+function nomeCartella_(s) { return String(s || 'Evento').replace(/[\/\\:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100) || 'Evento'; }
+function cartellaEvento_(ev) {
+  var root = cartellaFoto_(), nome = nomeCartella_(ev.nome), f = null;
+  if (ev.cartella) { try { f = DriveApp.getFolderById(ev.cartella); if (f.isTrashed()) f = null; } catch (x) { f = null; } }
+  if (!f) { var it = root.getFoldersByName(nome); f = it.hasNext() ? it.next() : root.createFolder(nome); }
+  if (f.getName() !== nome) f.setName(nome); // evento rinominato
+  if (ev.cartella !== f.getId()) {
+    var pr = PropertiesService.getScriptProperties(), t = eventi_();
+    if (t[ev.id]) { t[ev.id].cartella = f.getId(); pr.setProperty('EVENTI', JSON.stringify(t)); }
+    ev.cartella = f.getId();
+  }
+  return f;
 }
 
 function doGet(e) { return risposta_(gestisci_(e && e.parameter || {})); }
@@ -346,8 +361,13 @@ function iscrivi_(p) {
     if (b64.length > 4000000) return { ok: false, errore: 'Foto troppo grande' };
     // se il Drive non è autorizzato l'iscrizione passa lo stesso, senza foto
     try {
-      var blob = Utilities.newBlob(Utilities.base64Decode(b64), 'image/jpeg', (targa || 'auto') + ' - ' + nome + '.jpg');
-      var file = cartellaFoto_().createFile(blob);
+      var ig = t('insta', 60).replace(/^@+/, '');
+      var nomeFile = nomeCartella_(nome + (ig ? ' - @' + ig : ' - ' + targa)) + '.jpg';
+      var dir = cartellaEvento_(CUR_EV);
+      var vecchi = dir.getFilesByName(nomeFile); // stessa persona che rimanda la foto: sostituisce
+      while (vecchi.hasNext()) vecchi.next().setTrashed(true);
+      var blob = Utilities.newBlob(Utilities.base64Decode(b64), 'image/jpeg', nomeFile);
+      var file = dir.createFile(blob);
       file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
       fotoUrl = 'https://drive.google.com/open?id=' + file.getId();
     } catch (x) { fotoErr = true; }
