@@ -174,7 +174,7 @@ function scrivi_(p) {
     var riga = trovaRiga_(sh, m, p.id);
     if (riga < 0) return { ok: false, errore: 'non trovato' };
     var flags = { entrato: 1, pagato: 1, scarichi: 1, foto: 1 };
-    var campi = { nome: 1, cognome: 1, auto: 1, targa: 1, tel: 1, num: 1, db: 1, note: 1 };
+    var campi = { nome: 1, cognome: 1, insta: 1, auto: 1, targa: 1, tel: 1, num: 1, db: 1, note: 1 };
     var f = String(p.f || '');
     if (flags[f]) {
       var on = String(p.v) === '1';
@@ -182,6 +182,7 @@ function scrivi_(p) {
       if (f === 'entrato') sh.getRange(riga, m.ora + 1).setValue(on ? new Date() : '');
     } else if (campi[f]) {
       var col = m[f];
+      if (col < 0 && f === 'cognome') return { ok: true };
       if (col < 0) col = m.note;
       var v = String(p.v || '').slice(0, 200);
       if (f === 'db' && v !== '') { var n = parseFloat(v.replace(',', '.')); v = isNaN(n) ? '' : n; }
