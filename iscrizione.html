@@ -53,7 +53,7 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-of
 [hidden]{display:none!important}
 .backbtn{position:absolute;left:max(3vw,10px);top:calc(12px + env(safe-area-inset-top));z-index:5;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px 0 10px;border-radius:99px;background:#1f1f23cc;border:1px solid #3a3a42;color:#f3efe9;text-decoration:none;font:700 15px Barlow,sans-serif;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .backbtn:active{transform:scale(.96)}
-@media(max-width:520px){.backbtn span{display:none}.backbtn{padding:0 12px}}
+@media(max-width:520px){.backbtn span{display:none}.backbtn{padding:0 14px;font-size:22px}header:has(.backbtn),#setup{padding-top:calc(66px + env(safe-area-inset-top))!important}}
 </style>
 </head>
 <body>
