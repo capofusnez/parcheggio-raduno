@@ -179,7 +179,7 @@ function primoEvento_(tutti) {
   return l[0] || tutti[Object.keys(tutti)[0]];
 }
 function pubblico_(e) {
-  return { id: e.id, nome: e.nome, data: e.data || '', ora: e.ora || '', luogo: e.luogo || '', prezzo: +e.prezzo || 0, prezzoScarichi: +e.prezzoScarichi || 0, chiuse: !!e.chiuse };
+  return { id: e.id, nome: e.nome, data: e.data || '', ora: e.ora || '', luogo: e.luogo || '', prezzo: +e.prezzo || 0, prezzoScarichi: +e.prezzoScarichi || 0, chiuse: !!e.chiuse, locandina: e.locandina || '' };
 }
 function listaEventi_() {
   var t = eventi_();
@@ -214,6 +214,18 @@ function salvaEvento_(p) {
     if (p.chiuse !== undefined) e.chiuse = String(p.chiuse) === '1';
     if (p.archiviato !== undefined) e.archiviato = String(p.archiviato) === '1';
     if (String(p.nuovaChiave) === '1') e.chiave = nuovaChiave_(16);
+    // locandina: immagine caricata dall'app (salvata nella cartella dell'evento) oppure percorso di un file del sito
+    if (p.locandinaImg) {
+      var b64 = String(p.locandinaImg).replace(/^data:image\/\w+;base64,/, '');
+      if (b64.length > 6000000) return { ok: false, errore: 'Locandina troppo grande' };
+      pr.setProperty('EVENTI', JSON.stringify(t));
+      var dir = cartellaEvento_(e);
+      var vecchie = dir.getFilesByName('Locandina.jpg');
+      while (vecchie.hasNext()) vecchie.next().setTrashed(true);
+      var f = dir.createFile(Utilities.newBlob(Utilities.base64Decode(b64), 'image/jpeg', 'Locandina.jpg'));
+      f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      t = eventi_(); e = t[e.id]; e.locandina = 'drive:' + f.getId();
+    } else if (p.locandina !== undefined) e.locandina = String(p.locandina).slice(0, 200);
     pr.setProperty('EVENTI', JSON.stringify(t));
     return { ok: true, id: e.id, eventi: listaEventi_() };
   } finally { lock.releaseLock(); }
