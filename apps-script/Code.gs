@@ -103,6 +103,7 @@ function gestisci_(p) {
     var chiave = pr.getProperty('CHIAVE');
     if (!chiave || p.k !== chiave) return { ok: false, errore: 'chiave' };
     if (p.a === 'evento') return salvaEvento_(p);
+    if (p.a === 'elimina') return eliminaEvento_(p);
     var tutti = eventi_();
     CUR_EV = tutti[String(p.e || '')] || primoEvento_(tutti);
     if (p.a === 'set') return scrivi_(p);
@@ -134,6 +135,22 @@ function eventi_() {
   }
   return ev;
 }
+// elimina un evento dall'app; la sua scheda viene cancellata solo se l'ha creata l'app
+// (la scheda collegata al modulo Google resta sempre nel foglio)
+function eliminaEvento_(p) {
+  var lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    var pr = PropertiesService.getScriptProperties(), t = eventi_(), e = t[String(p.id || '')];
+    if (!e) return { ok: false, errore: 'evento non trovato' };
+    if (/^Evento - /.test(e.foglio || '')) {
+      var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(e.foglio);
+      if (sh && ss.getSheets().length > 1) ss.deleteSheet(sh);
+    }
+    delete t[e.id];
+    pr.setProperty('EVENTI', JSON.stringify(t));
+    return { ok: true, eventi: listaEventi_() };
+  } finally { lock.releaseLock(); }
+}
 function nuovaChiave_(n) { return Utilities.getUuid().replace(/-/g, '').slice(0, n); }
 function primoEvento_(tutti) {
   var l = Object.keys(tutti).map(function (k) { return tutti[k]; }).filter(function (e) { return !e.archiviato; });
@@ -145,7 +162,12 @@ function pubblico_(e) {
 }
 function listaEventi_() {
   var t = eventi_();
-  return Object.keys(t).map(function (k) { var e = t[k]; var o = pubblico_(e); o.r = e.chiave; o.archiviato = !!e.archiviato; o.creato = e.creato || 0; return o; })
+  var ss = SpreadsheetApp.getActive();
+  return Object.keys(t).map(function (k) {
+    var e = t[k]; var o = pubblico_(e); o.r = e.chiave; o.archiviato = !!e.archiviato; o.creato = e.creato || 0;
+    var sh = ss.getSheetByName(e.foglio); o.iscritti = sh ? Math.max(0, sh.getLastRow() - 1) : 0;
+    o.schedaApp = /^Evento - /.test(e.foglio || ''); o.foglio = e.foglio;
+    return o; })
     .sort(function (a, b) { return (b.creato || 0) - (a.creato || 0); });
 }
 // crea (senza id) o modifica un evento
