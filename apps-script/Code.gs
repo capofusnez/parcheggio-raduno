@@ -340,14 +340,17 @@ function iscrivi_(p) {
   if (!nome || !auto || !targa) return { ok: false, errore: 'Mancano nome, auto o targa' };
   if (String(p.regolamento) !== '1') return { ok: false, errore: 'Serve accettare il regolamento' };
   // foto (facoltativa): JPEG in base64, già rimpicciolita dal telefono
-  var fotoUrl = '';
+  var fotoUrl = '', fotoErr = false;
   if (p.foto) {
     var b64 = String(p.foto).replace(/^data:image\/\w+;base64,/, '');
     if (b64.length > 4000000) return { ok: false, errore: 'Foto troppo grande' };
-    var blob = Utilities.newBlob(Utilities.base64Decode(b64), 'image/jpeg', (targa || 'auto') + ' - ' + nome + '.jpg');
-    var file = cartellaFoto_().createFile(blob);
-    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    fotoUrl = 'https://drive.google.com/open?id=' + file.getId();
+    // se il Drive non è autorizzato l'iscrizione passa lo stesso, senza foto
+    try {
+      var blob = Utilities.newBlob(Utilities.base64Decode(b64), 'image/jpeg', (targa || 'auto') + ' - ' + nome + '.jpg');
+      var file = cartellaFoto_().createFile(blob);
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      fotoUrl = 'https://drive.google.com/open?id=' + file.getId();
+    } catch (x) { fotoErr = true; }
   }
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
@@ -372,6 +375,7 @@ function iscrivi_(p) {
     if (m.auto < 0) extra.push(auto);
     if (m.targa < 0) extra.push(targa);
     if (fotoUrl && m.fotoAuto < 0) extra.push('foto ' + fotoUrl);
+    if (fotoErr) extra.push('foto non salvata');
     var nota = ['iscritto dal telefono'].concat(extra).join(' · ');
     if (riga < 0) {
       r[m.id] = Utilities.getUuid().replace(/-/g, '').slice(0, 12);
@@ -381,7 +385,7 @@ function iscrivi_(p) {
       if (!String(r[m.note] || '')) r[m.note] = nota;
       sh.getRange(riga, 1, 1, head.length).setValues([r]);
     }
-    return { ok: true, aggiornata: riga > 0 };
+    return { ok: true, aggiornata: riga > 0, fotoNonSalvata: fotoErr };
   } finally { lock.releaseLock(); }
 }
 
