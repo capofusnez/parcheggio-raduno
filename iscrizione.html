@@ -36,6 +36,8 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-of
 .opt.on.ft{border-color:var(--pic)}.opt.on.ft .ck{background:var(--pic);border-color:var(--pic);color:#04142a}
 .opt.on.rg{border-color:var(--ok)}.opt.on.rg .ck{background:var(--ok);border-color:var(--ok);color:#06210f}
 .opt.rg b{font:600 14px/1.35 Barlow,sans-serif}
+.regbox{margin-top:14px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.regbox summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
 .photo{display:grid;place-items:center;gap:6px;border:2px dashed var(--line);border-radius:14px;min-height:140px;cursor:pointer;color:var(--mut);text-align:center;padding:12px;overflow:hidden;position:relative}
 .photo img{max-width:100%;max-height:260px;border-radius:10px;display:block}
 .photo b{font:700 19px "Barlow Condensed",sans-serif;color:var(--ink)}
@@ -95,7 +97,8 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-of
       <h2>Al raduno</h2>
       <button type="button" class="opt" data-o="scarichi"><span class="ck"></span><div><b>Partecipo alla gara scarichi</b><span id="scTxt">Misuriamo i dB: vince il più rumoroso</span></div></button>
       <button type="button" class="opt ft" data-o="fotoRagazze"><span class="ck"></span><div><b>Voglio le foto con le ragazze immagine</b><span>Ti chiamiamo noi durante la serata</span></div></button>
-      <button type="button" class="opt rg" data-o="regolamento"><span class="ck"></span><div><b>Dichiaro di accettare il regolamento dell'evento, di sollevare gli organizzatori da ogni responsabilità, di essere in possesso di regolare patente di guida e di polizza di assicurazione dell'autovettura. <i style="color:var(--red);font-style:normal">*</i></b></div></button>
+      <details class="regbox"><summary>📄 Leggi il regolamento e le responsabilità</summary><div id="regTxt" class="note">Caricamento…</div></details>
+      <button type="button" class="opt rg" data-o="regolamento"><span class="ck"></span><div><b>Ho letto e accetto il regolamento: rispetto il Codice della Strada e le regole dell'evento, ho patente, assicurazione e revisione in regola, e sollevo gli organizzatori da ogni responsabilità per il mio comportamento e per eventuali danni. <i style="color:var(--red);font-style:normal">*</i></b></div></button>
     </div>
     <div class="card" id="stTel" hidden style="border-color:#7a5a12;background:#2a2108">
       <h2 style="color:#ffd977">Da questo telefono c'è già un'iscrizione</h2>
@@ -217,6 +220,7 @@ function telView(g){const x=v=>String(v||'').replace(/[<>&"']/g,'');
 $('telSi').onclick=()=>{conferma=true;$('stTel').hidden=true;$('stForm').requestSubmit()};
 $('telNo').onclick=()=>{$('stTel').hidden=true;conferma=false};
 if(IN_APP)$('homeLink').href='home.html';
+fetch(IN_APP?'regolamento.html':'regolamento').then(r=>r.text()).then(t=>{const d=new DOMParser().parseFromString(t,'text/html').getElementById('regolamento');if(d){$('regTxt').className='';$('regTxt').replaceChildren(d)}}).catch(()=>{$('regTxt').textContent='Regolamento non disponibile offline.'});
 load();
 }
 </script>
