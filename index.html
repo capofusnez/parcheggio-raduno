@@ -33,6 +33,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;ba
 .ph{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin:0 0 12px;background:#000}
 .phno{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:10px;margin:0 0 12px;border:1px dashed #444;border-radius:12px;color:#999;font-size:14px;text-align:center}
 .phno a{color:inherit;text-decoration:underline}
+.phno[hidden]{display:none}
 .logo-rur{display:block;height:clamp(64px,16vw,96px);width:auto;margin:0 0 8px;filter:drop-shadow(0 0 1.5px rgba(243,230,204,.55)) drop-shadow(0 4px 14px rgba(0,0,0,.6));}
 .mode{font:800 13px Barlow,sans-serif;letter-spacing:.04em;color:#fff;background:var(--acc);border-radius:6px;padding:2px 8px;display:inline-block;margin-bottom:4px}
 h1{margin:0;font-size:clamp(28px,7vw,42px);line-height:1.05;font-weight:800;flex:1}
@@ -467,7 +468,7 @@ function showFoto(p){const fid=driveId(p.fotoAuto),im=$('inFoto'),no=$('inFotoNo
   const urls=['https://lh3.googleusercontent.com/d/'+fid+'=w800','https://drive.google.com/thumbnail?id='+fid+'&sz=w800','https://drive.google.com/uc?export=view&id='+fid];let i=0;
   const next=()=>{if(showFoto.t!==tok)return;if(i>=urls.length){im.style.display='none';no.innerHTML='📷 Foto non visibile (non condivisa con link) · <a href="https://drive.google.com/open?id='+fid+'" target="_blank" rel="noopener">apri</a>';no.hidden=false;return}im.src=urls[i++]};
   im.onload=()=>{if(showFoto.t!==tok)return;if(im.naturalWidth<2){next();return}im.style.display='';no.hidden=true};im.onerror=next;
-  no.textContent='📷 Carico la foto…';no.hidden=false;next()}
+  next()}
 function openIn(p){cur=p;const inn=val(p,'entrato');
   sel={scarichi:!!val(p,'scarichi'),foto:!!val(p,'foto'),pagato:!!val(p,'pagato')};
   $('inNome').textContent=name(p);$('inCar').textContent=[carTxt(p),ig(p),p.gruppo].filter(Boolean).join(' · ')||'—';
