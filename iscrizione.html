@@ -54,6 +54,48 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-of
 .backbtn{position:absolute;left:max(3vw,10px);top:calc(12px + env(safe-area-inset-top));z-index:5;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px 0 10px;border-radius:99px;background:#1f1f23cc;border:1px solid #3a3a42;color:#f3efe9;text-decoration:none;font:700 15px Barlow,sans-serif;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .backbtn:active{transform:scale(.96)}
 @media(max-width:520px){.backbtn span{display:none}.backbtn{padding:0 14px;font-size:22px}header:has(.backbtn),#setup{padding-top:calc(66px + env(safe-area-inset-top))!important}}
+
+.evbar{display:grid;gap:10px}
+.cd{display:flex;gap:8px;justify-content:center}
+.cd div{background:#0b0b0d;border:1px solid var(--line);border-radius:12px;min-width:64px;padding:8px 6px;text-align:center}
+.cd b{display:block;font:800 30px/1 "Barlow Condensed",sans-serif}
+.cd span{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.cdtxt{text-align:center;font:800 22px "Barlow Condensed",sans-serif}
+.acts2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);font:700 15px Barlow,sans-serif;text-decoration:none;cursor:pointer;padding:6px 10px;text-align:center}
+.pass{background:linear-gradient(160deg,#1f1f23,#141417);border:2px solid var(--red);border-radius:20px;padding:16px;margin-bottom:14px;text-align:center;position:relative;overflow:hidden}
+.pass::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:repeating-linear-gradient(90deg,var(--red) 0 30px,transparent 30px 46px)}
+.pass .ptag{font:800 13px Barlow,sans-serif;letter-spacing:.08em;color:var(--red);margin-top:6px}
+.pass h3{font:800 28px/1.05 "Barlow Condensed",sans-serif;margin:4px 0 2px}
+.pass .pcar{color:#d6d1cb;font-size:15px}
+.pass .qr{background:#fff;border-radius:16px;padding:12px;display:inline-block;margin:14px auto 8px;cursor:zoom-in}
+.pass .qr canvas{display:block;width:min(240px,62vw);height:auto}
+.pass .pills{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.pill{font:700 13px Barlow,sans-serif;border-radius:99px;padding:3px 10px;background:#2b2b31;color:#ddd}
+.pill.r{background:var(--red);color:#fff}.pill.b{background:var(--pic);color:#04142a}.pill.g{background:var(--ok);color:#06210f}
+.sec h2{display:flex;align-items:center;gap:8px}
+.live{font:800 12px Barlow,sans-serif;background:var(--red);color:#fff;border-radius:6px;padding:2px 7px;letter-spacing:.06em}
+@media(prefers-reduced-motion:no-preference){.live{animation:pul 1.4s infinite}@keyframes pul{50%{opacity:.45}}}
+.rk{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+.rk:last-child{border:0}
+.rk .n{font:800 22px "Barlow Condensed",sans-serif;color:var(--mut);text-align:center}
+.rk.top .n{color:var(--yel)}
+.rk b{display:block;font:700 17px Barlow,sans-serif}.rk small{color:var(--mut)}
+.rk .db{font:800 26px "Barlow Condensed",sans-serif;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.cand{background:var(--bg);border:2px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;color:var(--ink);font:inherit;text-align:left;padding:0}
+.cand.on{border-color:var(--yel)}
+.cand .ph{aspect-ratio:4/3;background:#000 center/cover no-repeat;display:grid;place-items:center;color:#555;font-size:34px}
+.cand .tx{padding:8px 10px}.cand b{display:block;font:700 15px/1.2 Barlow,sans-serif}.cand small{color:var(--mut)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px}
+.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;cursor:zoom-in;display:block;background:#000}
+.links{display:grid;gap:8px}
+.infotxt{white-space:pre-line;color:#d6d1cb}
+dialog.lb{border:0;padding:0;background:#000;max-width:100vw;max-height:100vh;width:100vw;height:100vh}
+dialog.lb::backdrop{background:#000}
+dialog.lb img,dialog.lb canvas{width:100%;height:100%;object-fit:contain;display:block}
+dialog.lb .x{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;width:48px;height:48px;border-radius:99px;border:0;background:#fff2;color:#fff;font-size:24px;cursor:pointer}
+.qrfull{background:#fff;display:grid;place-items:center}
 </style>
 </head>
 <body>
@@ -65,6 +107,11 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-of
   <span class="price" id="evPrice" hidden></span>
 </header>
 <main>
+  <div class="card evbar" id="evBar" hidden>
+    <div id="cdBox"></div>
+    <div class="acts2"><a class="mini" id="mapBtn" target="_blank" rel="noopener">📍 Portami lì</a><a class="mini" id="calBtn" target="_blank" rel="noopener">📅 Calendario</a></div>
+  </div>
+  <div id="passBox"></div>
   <div class="card" id="stLoad"><h2>Un attimo…</h2><div class="note">Carico i dati dell'evento.</div></div>
   <div class="card" id="stErr" hidden><h2 id="errT">Link non valido</h2><div class="note" id="errX">Chiedi il link giusto agli organizzatori.</div><button class="btn sec" id="retry" hidden>Riprova</button></div>
 
@@ -124,8 +171,14 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-of
     <button class="btn sec" id="doneAltra">Iscrivi un'altra auto</button>
   </div>
 
+  <div class="card sec" id="secClass" hidden><h2>Classifica gara scarichi <span class="live">LIVE</span></h2><div class="note" id="clsNote">Si aggiorna da sola.</div><div id="clsList"></div></div>
+  <div class="card sec" id="secVoto" hidden><h2>🏆 Contest: vota l'auto più bella</h2><div class="note" id="votoNote">Tocca l'auto che preferisci. Si vota una sola volta per telefono.</div><div class="grid" id="votoGrid" style="margin-top:10px"></div></div>
+  <div class="card sec" id="secInfo" hidden><h2>Info utili</h2><div class="infotxt" id="infoTxt"></div><a class="mini" id="igBtn" target="_blank" rel="noopener" style="margin-top:12px" hidden></a></div>
+  <div class="card sec" id="secFoto" hidden><h2>📸 Foto dell'evento</h2><div class="links" id="fotoLinks"></div><div class="gal" id="gal" style="margin-top:10px"></div></div>
   <img class="loc" alt="Locandina dell'evento" id="loc" hidden>
 </main>
+<dialog class="lb" id="lb"><button class="x" id="lbX" aria-label="Chiudi">✕</button><div id="lbIn" style="width:100%;height:100%"></div></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -159,10 +212,12 @@ async function load(){
   {const v=String(EV.locandina||''),u=v.startsWith('drive:')?'https://drive.google.com/thumbnail?id='+encodeURIComponent(v.slice(6))+'&sz=w1200':/^[\w.\/-]+$/.test(v)?v:'';if(u){$('loc').src=u;$('loc').onload=()=>$('loc').hidden=false}}
   if(EV.prezzo){$('evPrice').hidden=false;$('evPrice').textContent='Contributo '+eur(EV.prezzo)+' all\'ingresso'}
   if(EV.prezzoScarichi)$('scTxt').textContent='Misuriamo i dB: vince il più rumoroso · +'+eur(EV.prezzoScarichi);
-  if(EV.chiuse)return fail('Iscrizioni chiuse','Le iscrizioni per questo evento sono chiuse. Per informazioni scrivi agli organizzatori.');
-  const fatte=store.get('fatte',{});
+  extras();
+  const fatte=store.get('fatte',{});let tel=null;
+  try{const c=await get({a:'controlla',dev:DEV});tel=c.telefono;if(c.pass)renderPasses(c.pass)}catch(x){}
+  if(EV.chiuse&&!fatte[E]&&!tel)return fail('Iscrizioni chiuse','Le iscrizioni per questo evento sono chiuse. Per informazioni scrivi agli organizzatori.');
   if(fatte[E]){giaView(fatte[E]);return}
-  try{const c=await get({a:'controlla',dev:DEV});if(c.telefono){giaView({nome:c.telefono.nome,auto:c.telefono.auto,targa:c.telefono.targa,serv:true});return}}catch(x){}
+  if(tel){giaView({nome:tel.nome,auto:tel.auto,targa:tel.targa,serv:true});return}
   openForm(store.get('dati',null),false);
 }
 $('retry').onclick=load;
@@ -170,7 +225,7 @@ $('retry').onclick=load;
 function sumHtml(d){if(d.serv)return `<b>${String(d.nome||'').replace(/[<>&"']/g,'')}</b><br>${String(d.auto||'').replace(/[<>&"']/g,'')} · ${String(d.targa||'').replace(/[<>&"']/g,'')}<br><span style="color:#a7a3a0">Iscrizione fatta da questo telefono</span>`;const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   return `<b>${esc(d.nome)}</b><br>${esc(d.auto)} · ${esc(d.targa)}<br>${d.scarichi?'Gara scarichi ✓':'Niente gara scarichi'} · ${d.fotoRagazze?'Foto ✓':'Niente foto'}`}
 let lastGia=null;
-function giaView(d){lastGia=d;$('giaSum').innerHTML=sumHtml(d);show('stGia')}
+function giaView(d){lastGia=d;$('giaSum').innerHTML=sumHtml(d);show('stGia');$('giaMod').hidden=$('giaAltra').hidden=!!EV.chiuse}
 $('giaMod').onclick=()=>openForm(store.get('fatte',{})[E]||lastGia,true);
 $('giaAltra').onclick=()=>openForm({nome:(store.get('dati',{})||{}).nome,insta:(store.get('dati',{})||{}).insta,email:(store.get('dati',{})||{}).email,gruppo:(store.get('dati',{})||{}).gruppo},true);
 
@@ -209,7 +264,8 @@ $('stForm').onsubmit=async e=>{e.preventDefault();
     if(!j.ok)throw Object.assign(new Error(j.errore||'errore'),{srv:true});
     conferma=false;
     store.set('dati',{nome:d.nome,insta:d.insta,gruppo:d.gruppo,email:d.email,auto:d.auto,targa:d.targa});
-    const fatte=store.get('fatte',{});fatte[E]=Object.assign({quando:Date.now()},d);store.set('fatte',fatte);
+    const fatte=store.get('fatte',{});fatte[E]=Object.assign({quando:Date.now(),id:j.id||''},d);store.set('fatte',fatte);
+    if(j.pass)renderPasses([j.pass]);
     $('doneT').textContent=j.aggiornata?'Iscrizione aggiornata!':'Iscrizione ricevuta!';
     $('doneX').textContent=[EV.data||EV.luogo?'Ci vediamo '+[fmtData(EV.data),EV.ora].filter(Boolean).join(' '):'',EV.prezzo?'Il contributo di '+eur(EV.prezzo+(d.scarichi?+EV.prezzoScarichi||0:0))+' si paga all\'ingresso.':''].filter(Boolean).join('. ');
     $('doneSum').innerHTML=sumHtml(d);show('stDone');scrollTo({top:0})}
@@ -223,6 +279,69 @@ function telView(g){const x=v=>String(v||'').replace(/[<>&"']/g,'');
 $('telSi').onclick=()=>{conferma=true;$('stTel').hidden=true;$('stForm').requestSubmit()};
 $('telNo').onclick=()=>{$('stTel').hidden=true;conferma=false};
 fetch(IN_APP?'regolamento.html':'regolamento').then(r=>r.text()).then(t=>{const d=new DOMParser().parseFromString(t,'text/html').getElementById('regolamento');if(d){$('regTxt').className='';$('regTxt').replaceChildren(d)}}).catch(()=>{$('regTxt').textContent='Regolamento non disponibile offline.'});
+/* ---------- extra della pagina evento ---------- */
+const escH=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function quando(){const m=String(EV.data||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return null;
+  const o=String(EV.ora||'').match(/(\d{1,2})(?:[:.](\d{2}))?/);return new Date(+m[1],m[2]-1,+m[3],o?+o[1]:0,o&&o[2]?+o[2]:0)}
+function countdown(){const t=quando();if(!t){$('cdBox').innerHTML='';return}
+  const ms=t-Date.now();
+  if(ms<=0){$('cdBox').innerHTML=`<div class="cdtxt">${ms>-8*3600e3?'🔥 Evento in corso!':'Evento concluso — grazie a tutti!'}</div>`;return}
+  const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),mi=Math.floor(ms%36e5/6e4);
+  $('cdBox').innerHTML=`<div class="cd"><div><b>${d}</b><span>giorni</span></div><div><b>${h}</b><span>ore</span></div><div><b>${mi}</b><span>min</span></div></div>`}
+function extras(){
+  const t=quando();
+  if(t||EV.luogo){$('evBar').hidden=false;countdown();setInterval(countdown,30000)}
+  if(EV.luogo)$('mapBtn').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(EV.luogo);else $('mapBtn').hidden=true;
+  if(t){const f=x=>x.getFullYear()+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0')+'T'+String(x.getHours()).padStart(2,'0')+String(x.getMinutes()).padStart(2,'0')+'00';
+    const e=new Date(t.getTime()+5*36e5);
+    $('calBtn').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(EV.nome)+'&dates='+f(t)+'/'+f(e)+'&ctz=Europe/Rome&location='+encodeURIComponent(EV.luogo||'')+'&details='+encodeURIComponent('Revved Up Rebels · '+location.origin+'/home')}
+  else $('calBtn').hidden=true;
+  if(EV.info||EV.instagram){$('secInfo').hidden=false;$('infoTxt').textContent=EV.info||'';
+    if(EV.instagram){const ig=$('igBtn');ig.hidden=false;ig.href='https://instagram.com/'+encodeURIComponent(EV.instagram);ig.textContent='📷 Seguici su Instagram @'+EV.instagram}}
+  const fl=String(EV.fotografi||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const p=x.split('|').map(y=>y.trim());const u=p.find(y=>/^https:\/\//.test(y));return u?{n:p.find(y=>y!==u)||'Foto',u}:null}).filter(Boolean);
+  if(fl.length){$('secFoto').hidden=false;$('fotoLinks').innerHTML=fl.map(x=>`<a class="mini" href="${escH(x.u)}" target="_blank" rel="noopener">📸 ${escH(x.n)}</a>`).join('')}
+  get({a:'galleria'}).then(j=>{if(j.foto&&j.foto.length){$('secFoto').hidden=false;
+    $('gal').innerHTML=j.foto.map(id=>`<img loading="lazy" alt="Foto evento" data-id="${escH(id)}" src="https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w400">`).join('')}}).catch(()=>{});
+  if(EV.classificaLive){$('secClass').hidden=false;classifica();setInterval(()=>{if(document.visibilityState==='visible')classifica()},10000)}
+  if(EV.votoAttivo){$('secVoto').hidden=false;candidati()}
+}
+$('gal').onclick=e=>{const i=e.target.closest('img');if(!i)return;lb(`<img alt="" src="https://drive.google.com/thumbnail?id=${encodeURIComponent(i.dataset.id)}&sz=w2000">`)};
+function lb(html){$('lbIn').innerHTML=html;$('lb').showModal()}
+$('lbX').onclick=()=>$('lb').close();
+async function classifica(){try{const j=await get({a:'classifica'});const l=j.classifica||[];
+  if(!l.length){$('clsList').innerHTML='<div class="note">Ancora nessun iscritto alla gara.</div>';return}
+  let pos=0;$('clsList').innerHTML=l.map(x=>{const has=x.db!=null;if(has)pos++;return `<div class="rk${has&&pos<=3?' top':''}"><span class="n">${has?(pos<=3?['🥇','🥈','🥉'][pos-1]:pos+'°'):'–'}</span><div><b>${escH(x.chi)}</b><small>${escH(x.auto)}</small></div><span class="db">${has?escH(String(x.db).replace('.',','))+' dB':'<small>in attesa</small>'}</span></div>`}).join('');
+  $('clsNote').textContent='Aggiornata alle '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}catch(x){}}
+let mioVoto='';
+async function candidati(){try{const j=await get({a:'candidati',dev:DEV});mioVoto=j.mioVoto||'';const l=j.candidati||[];
+  if(!l.length){$('votoGrid').innerHTML='<div class="note">Le auto in gara compariranno qui.</div>';return}
+  $('votoNote').textContent=mioVoto?'Grazie, hai già votato! Il tuo voto è evidenziato.':'Tocca l\'auto che preferisci. Si vota una sola volta per telefono.';
+  $('votoGrid').innerHTML=l.map(x=>`<button type="button" class="cand${x.id===mioVoto?' on':''}" data-id="${escH(x.id)}" data-chi="${escH(x.chi)}"><div class="ph" ${x.foto?`style="background-image:url('https://drive.google.com/thumbnail?id=${encodeURIComponent(x.foto)}&sz=w500')"`:''}>${x.foto?'':'🚗'}</div><div class="tx"><b>${escH(x.chi)}</b><small>${escH(x.auto)}</small></div>${x.id===mioVoto?'<div class="pill g" style="margin:0 10px 10px;display:inline-block">Il tuo voto ✓</div>':''}</button>`).join('')}catch(x){}}
+let votoSel=null,votoT=0;
+$('votoGrid').onclick=async e=>{const b=e.target.closest('.cand');if(!b||mioVoto)return;
+  if(votoSel!==b.dataset.id||Date.now()-votoT>4000){votoSel=b.dataset.id;votoT=Date.now();document.querySelectorAll('.cand').forEach(c=>c.classList.toggle('on',c===b));$('votoNote').textContent='Tocca di nuovo '+b.dataset.chi+' per confermare il voto.';return}
+  try{const r=await fetch(API,{method:'POST',body:JSON.stringify({a:'vota',e:E,r:R,dev:DEV,id:votoSel})});const j=await r.json();
+    if(!j.ok&&j.errore!=='gia votato')throw new Error(j.errore);await candidati()}catch(x){$('votoNote').textContent='Voto non riuscito: riprova.'}};
+
+/* ---------- pass d'ingresso con QR ---------- */
+let logoImg=null;const logoP=new Promise(ok=>{const i=new Image();i.onload=()=>{logoImg=i;ok()};i.onerror=()=>ok();i.src=IN_APP?'logo-rur.png':'/logo-rur.png'});
+function qrCanvas(text,size){const tmp=document.createElement('div');
+  new QRCode(tmp,{text,width:size,height:size,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+  const src=tmp.querySelector('canvas'),c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');x.drawImage(src,0,0);
+  if(logoImg){const b=size*.27,o=(size-b)/2;x.fillStyle='#fff';x.beginPath();(x.roundRect?x.roundRect(o,o,b,b,b*.18):x.rect(o,o,b,b));x.fill();
+    const lw=b*.86,lh=lw*logoImg.height/logoImg.width;x.drawImage(logoImg,(size-lw)/2,(size-lh)/2,lw,lh)}
+  return c}
+let passi={};
+async function renderPasses(list){(list||[]).forEach(p=>{if(p&&p.id)passi[p.id]=p});const l=Object.values(passi);if(!l.length)return;
+  await logoP;if(!window.QRCode){$('passBox').innerHTML='';return}
+  $('passBox').innerHTML='';
+  l.forEach(p=>{const d=document.createElement('div');d.className='pass';
+    d.innerHTML=`<img src="${IN_APP?'logo-rur.png':'/logo-rur.png'}" alt="" style="width:74px;display:block;margin:6px auto 0"><div class="ptag">PASS D'INGRESSO · ${escH(EV.nome.toUpperCase())}</div><h3>${escH(p.nome)}</h3><div class="pcar">${escH(p.auto)} · ${escH(p.targa)}</div><div class="qr" title="Ingrandisci"></div><div class="pills">${p.entrato?'<span class="pill g">Ingresso fatto ✓</span>':''}${p.scarichi?'<span class="pill r">Gara scarichi</span>':''}${p.foto?'<span class="pill b">Foto</span>':''}</div><div class="note" style="margin-top:8px">Mostra questo QR allo staff all'ingresso. Fai uno screenshot per averlo anche senza campo.</div>`;
+    const cv=qrCanvas('RUR|'+p.ev+'|'+p.id,600);d.querySelector('.qr').appendChild(cv);
+    d.querySelector('.qr').onclick=()=>{lb('');const big=qrCanvas('RUR|'+p.ev+'|'+p.id,900);$('lbIn').className='qrfull';big.style.maxWidth='92vmin';big.style.height='auto';$('lbIn').appendChild(big)};
+    $('passBox').appendChild(d)})}
+$('lb').addEventListener('close',()=>{$('lbIn').className=''});
+
 load();
 }
 </script>

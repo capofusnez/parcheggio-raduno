@@ -62,7 +62,7 @@ jobs:
           done
           # schermo verticale
           sed -i 's#<activity#<activity android:screenOrientation="portrait"#' app/src/main/AndroidManifest.xml
-          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.VIBRATE" />\n</manifest>#' app/src/main/AndroidManifest.xml
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n</manifest>#' app/src/main/AndroidManifest.xml
 
       - name: Compila l'APK
         working-directory: build/android
