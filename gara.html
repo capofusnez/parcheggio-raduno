@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d">
+<title>Classifiche · Revved Up Rebels</title>
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#121214;--card:#1f1f23;--ink:#f3efe9;--mut:#a7a3a0;--line:#34333a;--red:#e3262f;--yel:#ffc21a;--ok:#2fc173;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+header{background:#0b0b0d;padding:calc(16px + env(safe-area-inset-top)) max(5vw,16px) 22px;position:relative;text-align:center}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:repeating-linear-gradient(90deg,var(--red) 0 46px,transparent 46px 70px)}
+.logo{width:min(150px,38vw);display:block;margin:0 auto 6px;filter:drop-shadow(0 0 1.5px rgba(243,230,204,.55)) drop-shadow(0 4px 14px rgba(0,0,0,.6))}
+h1{font:800 clamp(30px,8vw,44px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+.sub{color:#d8d3cd;margin-top:4px}
+.backbtn{position:absolute;left:max(3vw,10px);top:calc(12px + env(safe-area-inset-top));z-index:5;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px 0 10px;border-radius:99px;background:#1f1f23cc;border:1px solid #3a3a42;color:#f3efe9;text-decoration:none;font:700 15px Barlow,sans-serif}
+@media(max-width:520px){.backbtn span{display:none}.backbtn{padding:0 14px;font-size:22px}header{padding-top:calc(66px + env(safe-area-inset-top))}}
+main{max-width:640px;margin:0 auto;padding:16px max(5vw,16px) calc(40px + env(safe-area-inset-bottom))}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.tabs a{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;border:2px solid var(--line);color:var(--ink);text-decoration:none;font:800 18px "Barlow Condensed",sans-serif}
+.tabs a.on{background:var(--red);border-color:var(--red);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h2{font:800 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.note{color:var(--mut);font-size:14px}
+.live{font:800 12px Barlow,sans-serif;background:var(--red);color:#fff;border-radius:6px;padding:2px 7px;letter-spacing:.06em}
+.fin{font:800 12px Barlow,sans-serif;background:var(--yel);color:#111;border-radius:6px;padding:2px 7px;letter-spacing:.06em}
+@media(prefers-reduced-motion:no-preference){.live{animation:pul 1.4s infinite}@keyframes pul{50%{opacity:.45}}}
+.podio{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;align-items:end;margin:12px 0 6px;text-align:center}
+.podio div{background:#0b0b0d;border:1px solid var(--line);border-radius:14px;padding:10px 6px}
+.podio .p1{border-color:var(--yel);padding-top:16px}
+.podio .m{font-size:30px;line-height:1}
+.podio b{display:block;font:700 15px/1.2 Barlow,sans-serif;margin-top:4px;word-break:break-word}
+.podio small{display:block;color:var(--mut);font-size:12px}
+.podio .v{font:800 24px "Barlow Condensed",sans-serif;margin-top:4px}
+.podio .ph{aspect-ratio:4/3;border-radius:10px;background:#000 center/cover no-repeat;margin-bottom:6px}
+.rk{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+.rk:last-child{border:0}
+.rk .n{font:800 22px "Barlow Condensed",sans-serif;color:var(--mut);text-align:center}
+.rk b{display:block;font:700 17px Barlow,sans-serif}.rk small{color:var(--mut)}
+.rk .db{font:800 26px "Barlow Condensed",sans-serif;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:10px}
+.cand{background:var(--bg);border:2px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;color:var(--ink);font:inherit;text-align:left;padding:0}
+.cand.on{border-color:var(--yel)}
+.cand .ph{aspect-ratio:4/3;background:#000 center/cover no-repeat;display:grid;place-items:center;color:#555;font-size:34px}
+.cand .tx{padding:8px 10px}.cand b{display:block;font:700 15px/1.2 Barlow,sans-serif}.cand small{color:var(--mut)}
+.pill{display:inline-block;font:700 13px Barlow,sans-serif;border-radius:99px;padding:3px 10px;background:var(--ok);color:#06210f;margin:0 10px 10px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <a class="backbtn" id="backBtn" href="home" aria-label="Torna agli eventi">←<span> Eventi</span></a>
+  <img class="logo" src="logo-rur.png" alt="Revved Up Rebels">
+  <h1 id="evNome">Classifiche</h1>
+  <div class="sub" id="evSub"></div>
+</header>
+<main>
+  <nav class="tabs" id="tabs" hidden><a id="tabS">🔊 Gara scarichi</a><a id="tabC">🏆 Auto più bella</a></nav>
+  <div class="card" id="box"><h2>Un attimo…</h2><div class="note">Carico i risultati.</div></div>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IN_APP=location.hostname==='localhost';
+let raw=location.hash.slice(1);
+try{if(raw)sessionStorage.setItem('rur-gara',raw);else raw=sessionStorage.getItem('rur-gara')||''}catch(x){}
+const h=new URLSearchParams(raw);
+const S=(h.get('s')||'').replace(/[^\w-]/g,''),E=(h.get('e')||'').replace(/\W/g,''),R=(h.get('r')||'').replace(/\W/g,'');
+let T=h.get('t')==='contest'?'contest':'scarichi';
+if(location.hash)history.replaceState(null,'',IN_APP?location.pathname:location.pathname.replace(/gara\.html$/,'gara'));
+const API='https://script.google.com/macros/s/'+S+'/exec';
+let DEV='';try{DEV=JSON.parse(localStorage.getItem('rur-iscr.dev')||'""')}catch(x){}
+if(!DEV){DEV=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'');try{localStorage.setItem('rur-iscr.dev',JSON.stringify(DEV))}catch(x){}}
+async function get(p){const r=await fetch(API+'?'+new URLSearchParams(Object.assign({e:E,r:R},p)));return r.json()}
+const thumb=(id,w)=>'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w'+(w||500);
+const box=$('box');let EV=null,timer=null;
+const msg=(t,x)=>{box.innerHTML=`<h2>${esc(t)}</h2><div class="note">${esc(x)}</div>`};
+const ora=ts=>ts?new Date(ts).toLocaleString('it-IT',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'';
+const medaglia=i=>['🥇','🥈','🥉'][i]||(i+1)+'°';
+
+function tabs(){const mc=EV.classifica||'off',mv=EV.contest||'off';
+  $('tabs').hidden=!(mc!=='off'&&mv!=='off');
+  $('tabS').classList.toggle('on',T==='scarichi');$('tabC').classList.toggle('on',T==='contest');
+  $('tabS').onclick=()=>{T='scarichi';tabs();carica()};$('tabC').onclick=()=>{T='contest';tabs();carica()}}
+
+async function load(){
+  if(IN_APP)$('backBtn').href='home.html';
+  if(!S||!E||!R)return msg('Link incompleto','Apri le classifiche dalla pagina degli eventi.');
+  try{const j=await get({a:'info'});if(!j.ok)throw 0;EV=j.evento}catch(x){return msg('Non disponibile','Controlla la connessione e riprova.')}
+  $('evNome').textContent=EV.nome;document.title='Classifiche · '+EV.nome;
+  EV.classifica=EV.classifica||(EV.classificaLive?'live':'off');EV.contest=EV.contest||(EV.votoAttivo?'voto':'off');
+  if(T==='scarichi'&&EV.classifica==='off'&&EV.contest!=='off')T='contest';
+  if(T==='contest'&&EV.contest==='off'&&EV.classifica!=='off')T='scarichi';
+  tabs();carica()}
+
+function carica(){clearInterval(timer);timer=null;box.innerHTML='<h2>Un attimo…</h2>';
+  if(T==='scarichi')return scarichi();return contest()}
+
+/* ---------- gara scarichi ---------- */
+async function scarichi(){
+  if(EV.classifica==='off')return msg('Classifica non disponibile','La classifica della gara scarichi verrà pubblicata dagli organizzatori.');
+  const live=EV.classifica==='live';
+  const go=async()=>{try{const j=await get({a:'classifica'});if(!j.ok)throw 0;draw(j)}catch(x){}};
+  const draw=j=>{const l=(j.classifica||[]),mis=l.filter(x=>x.db!=null),att=l.filter(x=>x.db==null);
+    const fmt=v=>String(v).replace('.',',')+' dB';
+    let html=`<h2>Gara scarichi ${live?'<span class="live">LIVE</span>':'<span class="fin">RISULTATI FINALI</span>'}</h2>
+      <div class="note">${live?'Si aggiorna da sola · '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'Classifica ufficiale'+(j.quando?' · '+esc(ora(j.quando)):'')}</div>`;
+    if(!l.length){box.innerHTML=html+'<div class="note" style="margin-top:10px">Ancora nessun concorrente.</div>';return}
+    if(mis.length>=3){const p=[mis[1],mis[0],mis[2]];
+      html+=`<div class="podio">${p.map((x,k)=>{const i=[1,0,2][k];return `<div class="${i===0?'p1':''}"><div class="m">${medaglia(i)}</div><b>${esc(x.chi)}</b><small>${esc(x.auto)}</small><div class="v">${esc(fmt(x.db))}</div></div>`}).join('')}</div>`}
+    html+=mis.map((x,i)=>`<div class="rk"><span class="n">${medaglia(i)}</span><div><b>${esc(x.chi)}</b><small>${esc(x.auto)}</small></div><span class="db">${esc(fmt(x.db))}</span></div>`).join('');
+    if(live&&att.length)html+=`<div class="note" style="margin-top:12px">Da misurare: ${att.map(x=>esc(x.chi)).join(', ')}</div>`;
+    box.innerHTML=html};
+  await go();if(live)timer=setInterval(()=>{if(document.visibilityState==='visible')go()},10000)}
+
+/* ---------- contest ---------- */
+let mioVoto='',sel=null,selT=0;
+async function contest(){
+  if(EV.contest==='off')return msg('Contest non disponibile','Il voto per l’auto più bella non è ancora aperto.');
+  let j;try{j=await get({a:'candidati',dev:DEV});if(!j.ok)throw 0}catch(x){return msg('Non disponibile','Riprova tra poco.')}
+  if(j.modo==='fine'){const l=j.risultati||[];
+    let html=`<h2>Auto più bella <span class="fin">VINCITORI</span></h2><div class="note">Votata dal pubblico${j.quando?' · '+esc(ora(j.quando)):''}</div>`;
+    if(!l.length){box.innerHTML=html+'<div class="note" style="margin-top:10px">Nessun voto registrato.</div>';return}
+    const top=l.slice(0,3),ord=top.length===3?[top[1],top[0],top[2]]:top;
+    html+=`<div class="podio" style="${top.length<3?'grid-template-columns:repeat('+top.length+',1fr)':''}">${ord.map(x=>{const i=l.indexOf(x);return `<div class="${i===0?'p1':''}">${x.foto?`<div class="ph" style="background-image:url('${thumb(x.foto)}')"></div>`:''}<div class="m">${medaglia(i)}</div><b>${esc(x.chi)}</b><small>${esc(x.auto)}</small><div class="v">${x.voti} voti</div></div>`}).join('')}</div>`;
+    html+=l.slice(3).map((x,i)=>`<div class="rk"><span class="n">${i+4}°</span><div><b>${esc(x.chi)}</b><small>${esc(x.auto)}</small></div><span class="db" style="font-size:20px">${x.voti} voti</span></div>`).join('');
+    box.innerHTML=html;return}
+  mioVoto=j.mioVoto||'';const l=j.candidati||[];
+  box.innerHTML=`<h2>🏆 Vota l'auto più bella <span class="live">APERTO</span></h2><div class="note" id="vn">${mioVoto?'Grazie, hai già votato! Il tuo voto è evidenziato. I risultati arrivano a fine evento.':'Tocca l’auto che preferisci, poi toccala di nuovo per confermare. Un solo voto per telefono.'}</div>
+    <div class="grid" id="vg">${l.length?l.map(x=>`<button type="button" class="cand${x.id===mioVoto?' on':''}" data-id="${esc(x.id)}" data-chi="${esc(x.chi)}"><div class="ph" ${x.foto?`style="background-image:url('${thumb(x.foto)}')"`:''}>${x.foto?'':'🚗'}</div><div class="tx"><b>${esc(x.chi)}</b><small>${esc(x.auto)}</small></div>${x.id===mioVoto?'<span class="pill">Il tuo voto ✓</span>':''}</button>`).join(''):'<div class="note">Le auto compariranno qui.</div>'}</div>`;
+  $('vg').onclick=async e=>{const b=e.target.closest('.cand');if(!b||mioVoto)return;
+    if(sel!==b.dataset.id||Date.now()-selT>4000){sel=b.dataset.id;selT=Date.now();document.querySelectorAll('.cand').forEach(c=>c.classList.toggle('on',c===b));$('vn').textContent='Tocca di nuovo '+b.dataset.chi+' per confermare il voto.';return}
+    try{const r=await fetch(API,{method:'POST',body:JSON.stringify({a:'vota',e:E,r:R,dev:DEV,id:sel})});const k=await r.json();if(!k.ok&&k.errore!=='gia votato')throw 0;contest()}
+    catch(x){$('vn').textContent='Voto non riuscito: riprova.'}}}
+
+$('backBtn').addEventListener('click',e=>{let ref='';try{ref=document.referrer?new URL(document.referrer).origin:''}catch(x){}if(history.length>1&&ref===location.origin){e.preventDefault();history.back()}});
+load();
+}
+</script>
+</body>
+</html>

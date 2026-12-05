@@ -138,9 +138,19 @@ function gestisci_(p) {
       CUR_EV = ev;
       if (p.a === 'info') return { ok: true, evento: pubblico_(ev) };
       if (p.a === 'controlla') return controlla_(p);
-      if (p.a === 'classifica') return ev.classificaLive ? classificaPub_() : { ok: false, errore: 'non attiva' };
-      if (p.a === 'candidati') return ev.votoAttivo ? candidati_(p) : { ok: false, errore: 'non attivo' };
-      if (p.a === 'vota') return ev.votoAttivo ? vota_(p) : { ok: false, errore: 'non attivo' };
+      if (p.a === 'classifica') {
+        var mc = modoClass_(ev);
+        if (mc === 'live') { var cl = classificaPub_(); cl.modo = 'live'; return cl; }
+        if (mc === 'fine') { var f = finale_('CLASS', ev.id) || { classifica: [] }; return { ok: true, modo: 'fine', classifica: f.classifica, quando: f.quando || 0 }; }
+        return { ok: false, errore: 'non attiva' };
+      }
+      if (p.a === 'candidati') {
+        var mv = modoContest_(ev);
+        if (mv === 'voto') { var cc = candidati_(p); cc.modo = 'voto'; return cc; }
+        if (mv === 'fine') { var fc = finale_('CONTEST', ev.id) || { risultati: [] }; return { ok: true, modo: 'fine', risultati: fc.risultati, quando: fc.quando || 0 }; }
+        return { ok: false, errore: 'non attivo' };
+      }
+      if (p.a === 'vota') return modoContest_(ev) === 'voto' ? vota_(p) : { ok: false, errore: 'non attivo' };
       if (p.a === 'galleria') return galleria_();
       if (ev.chiuse) return { ok: false, errore: 'chiuse' };
       return iscrivi_(p);
@@ -212,7 +222,17 @@ function primoEvento_(tutti) {
 }
 function pubblico_(e) {
   return { id: e.id, nome: e.nome, data: e.data || '', ora: e.ora || '', luogo: e.luogo || '', prezzo: +e.prezzo || 0, prezzoScarichi: +e.prezzoScarichi || 0, chiuse: !!e.chiuse, locandina: e.locandina || '',
-    info: e.info || '', instagram: e.instagram || '', fotografi: e.fotografi || '', classificaLive: !!e.classificaLive, votoAttivo: !!e.votoAttivo };
+    info: e.info || '', instagram: e.instagram || '', fotografi: e.fotografi || '', classifica: modoClass_(e), contest: modoContest_(e),
+    classificaLive: modoClass_(e) === 'live', votoAttivo: modoContest_(e) === 'voto' };
+}
+// gara scarichi: off = nascosta, live = in tempo reale, fine = risultati finali salvati
+function modoClass_(e) { return e.classifica || (e.classificaLive ? 'live' : 'off'); }
+// contest: off = spento, voto = si vota, fine = risultati pubblicati e salvati
+function modoContest_(e) { return e.contest || (e.votoAttivo ? 'voto' : 'off'); }
+function finale_(tipo, id, val) {
+  var pr = PropertiesService.getScriptProperties(), k = 'FINALE_' + tipo + '_' + id;
+  if (val === undefined) { try { return JSON.parse(pr.getProperty(k) || 'null'); } catch (x) { return null; } }
+  pr.setProperty(k, JSON.stringify(val));
 }
 function listaEventi_() {
   var t = eventi_();
@@ -248,9 +268,9 @@ function salvaEvento_(p) {
     if (p.info !== undefined) e.info = String(p.info).slice(0, 2000);
     if (p.instagram !== undefined) e.instagram = String(p.instagram).replace(/^@+/, '').replace(/[^\w.]/g, '').slice(0, 40);
     if (p.fotografi !== undefined) e.fotografi = String(p.fotografi).slice(0, 2000);
-    if (p.classificaLive !== undefined) e.classificaLive = String(p.classificaLive) === '1';
-    var votoPrima = !!e.votoAttivo;
-    if (p.votoAttivo !== undefined) e.votoAttivo = String(p.votoAttivo) === '1';
+    var votoPrima = modoContest_(e) === 'voto', classPrima = modoClass_(e), contPrima = modoContest_(e);
+    if (p.classifica !== undefined && /^(off|live|fine)$/.test(p.classifica)) { e.classifica = p.classifica; e.classificaLive = p.classifica === 'live'; }
+    if (p.contest !== undefined && /^(off|voto|fine)$/.test(p.contest)) { e.contest = p.contest; e.votoAttivo = p.contest === 'voto'; }
     if (p.archiviato !== undefined) e.archiviato = String(p.archiviato) === '1';
     if (String(p.nuovaChiave) === '1') e.chiave = nuovaChiave_(16);
     // locandina: immagine caricata dall'app (salvata nella cartella dell'evento) oppure percorso di un file del sito
@@ -266,7 +286,11 @@ function salvaEvento_(p) {
       t = eventi_(); e = t[e.id]; e.locandina = 'drive:' + f.getId();
     } else if (p.locandina !== undefined) e.locandina = String(p.locandina).slice(0, 200);
     pr.setProperty('EVENTI', JSON.stringify(t));
-    if (e.votoAttivo && !votoPrima) { CUR_EV = e; try { condividiFotoAuto_(); } catch (x) {} }
+    CUR_EV = e;
+    if (modoContest_(e) !== 'off' && !votoPrima) { try { condividiFotoAuto_(); } catch (x) {} }
+    // pubblicando i risultati finali li salviamo: restano anche dopo, nell'archivio dell'evento
+    if (modoClass_(e) === 'fine' && (classPrima !== 'fine' || String(p.risalva) === '1')) finale_('CLASS', e.id, { quando: Date.now(), classifica: classificaPub_().classifica.slice(0, 60) });
+    if (modoContest_(e) === 'fine' && (contPrima !== 'fine' || String(p.risalva) === '1')) finale_('CONTEST', e.id, { quando: Date.now(), risultati: risultatiPub_().slice(0, 40) });
     return { ok: true, id: e.id, eventi: listaEventi_() };
   } finally { lock.releaseLock(); }
 }
@@ -587,7 +611,7 @@ function risultatiVoto_() {
   var d = righe_(), m = d.m, l = [];
   d.v.forEach(function (r) { var id = String(r[m.id] || ''); if (conta[id]) l.push({ id: id, chi: etichetta_(r, m), nome: String(m.nome >= 0 ? r[m.nome] : '').trim(), auto: String(m.auto >= 0 ? r[m.auto] : '').trim(), voti: conta[id] }); });
   l.sort(function (a, b) { return b.voti - a.voti; });
-  return { ok: true, risultati: l, totale: tot, attivo: !!CUR_EV.votoAttivo };
+  return { ok: true, risultati: l, totale: tot, attivo: modoContest_(CUR_EV) === 'voto', modo: modoContest_(CUR_EV) };
 }
 // foto dell'evento: le immagini messe nella cartella Drive "Foto raduni / <evento> / Galleria"
 function galleria_() {
@@ -602,4 +626,15 @@ function galleria_() {
   }
   l.sort(function (a, b) { return a.t - b.t; });
   return { ok: true, foto: l.map(function (x) { return x.id; }) };
+}
+
+// risultati del contest senza dati personali (per la pagina pubblica)
+function risultatiPub_() {
+  var voti = votiEvento_(), conta = {};
+  Object.keys(voti).forEach(function (k) { conta[voti[k]] = (conta[voti[k]] || 0) + 1; });
+  var d = righe_(), m = d.m, l = [];
+  d.v.forEach(function (r) { var id = String(r[m.id] || ''); if (conta[id]) l.push({ chi: etichetta_(r, m), auto: String(m.auto >= 0 ? r[m.auto] : '').trim(),
+    foto: m.fotoAuto >= 0 ? fotoId_(String(r[m.fotoAuto] || '').split(/[,\s]+/)[0]) : '', voti: conta[id] }); });
+  l.sort(function (a, b) { return b.voti - a.voti; });
+  return l;
 }

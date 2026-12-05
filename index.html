@@ -129,6 +129,9 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
 .scanTxt{position:absolute;left:0;right:0;top:calc(20px + env(safe-area-inset-top));text-align:center;color:#fff;font:800 22px "Barlow Condensed",sans-serif;text-shadow:0 2px 6px #000}
 .vr{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 .vr .n{font:800 20px "Barlow Condensed",sans-serif;color:var(--mut);text-align:center}.vr b{display:block}.vr small{color:var(--mut)}.vr .v{font:800 24px "Barlow Condensed",sans-serif}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg3 button{min-height:46px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 14px Barlow,sans-serif;cursor:pointer;padding:4px}
+.seg3 button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 </style>
 </head>
 <body>
@@ -229,8 +232,12 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
     <label for="fIg">Instagram dell'evento</label><input id="fIg" placeholder="@revveduprebels" autocapitalize="off">
     <label for="fFot">Link foto dei fotografi (uno per riga: Nome | link)</label><textarea id="fFot" rows="2" placeholder="Mario Foto | https://…"></textarea>
     <div class="note">Galleria: le foto che metti nella cartella Drive <b>Foto raduni → nome evento → Galleria</b> compaiono da sole nella pagina dell'evento.</div>
-    <button type="button" class="opt" id="fClass" style="margin-top:12px"><span class="ck"></span><div><b>Classifica live scarichi visibile al pubblico</b><span>I partecipanti vedono i dB in tempo reale</span></div></button>
-    <button type="button" class="opt" id="fVoto"><span class="ck"></span><div><b>Voto contest attivo</b><span>I partecipanti votano l'auto più bella, uno per telefono</span></div></button>
+    <label style="margin-top:14px">🔊 Classifica gara scarichi per il pubblico</label>
+    <div class="seg3" id="fClass"><button type="button" data-v="off">Nascosta</button><button type="button" data-v="live">Live</button><button type="button" data-v="fine">Risultati finali</button></div>
+    <div class="note" id="fClassN"></div>
+    <label style="margin-top:12px">🏆 Contest auto più bella</label>
+    <div class="seg3" id="fVoto"><button type="button" data-v="off">Spento</button><button type="button" data-v="voto">Voto aperto</button><button type="button" data-v="fine">Risultati</button></div>
+    <div class="note" id="fVotoN"></div>
     <label>Locandina (si vede nella home e nella pagina di iscrizione)</label>
     <label class="locbox" for="fLoc"><img id="fLocPrev" alt="" hidden><span id="fLocTxt">📷 Scegli la locandina</span></label>
     <input id="fLoc" type="file" accept="image/*" hidden>
@@ -551,10 +558,12 @@ function formEv(x){evEdit=x;$('evForm').style.display='';$('evFormT').textConten
   $('fNome').value=x?x.nome:'';$('fData').value=x&&/^\d{4}-/.test(x.data)?x.data:'';$('fOra').value=x?x.ora:'';$('fLuogo').value=x?x.luogo:'';
   $('fPrezzo').value=x?(x.prezzo||''):'';$('fPrezzoS').value=x?(x.prezzoScarichi||''):'';evChiuse=x?!!x.chiuse:false;locNew=null;locDel=false;paintLoc(x&&x.locandina);
   $('fArch').style.display=x?'':'none';$('fDel').style.display=x?'':'none';$('fArch').textContent=x&&x.archiviato?'Ripristina':'Archivia';paintChiuse();
-  $('fInfo').value=x?(x.info||''):'';$('fIg').value=x&&x.instagram?'@'+x.instagram:'';$('fFot').value=x?(x.fotografi||''):'';evClass=x?!!x.classificaLive:false;evVoto=x?!!x.votoAttivo:false;paintFlags()}
-let evClass=false,evVoto=false;
-function paintFlags(){[['fClass',evClass],['fVoto',evVoto]].forEach(([i,v])=>{$(i).classList.toggle('on',v);$(i).dataset.o='pagato';$(i).querySelector('.ck').textContent=v?'✓':''})}
-$('fClass').onclick=()=>{evClass=!evClass;paintFlags()};$('fVoto').onclick=()=>{evVoto=!evVoto;paintFlags()};
+  $('fInfo').value=x?(x.info||''):'';$('fIg').value=x&&x.instagram?'@'+x.instagram:'';$('fFot').value=x?(x.fotografi||''):'';evClass=x?(x.classifica||(x.classificaLive?'live':'off')):'off';evVoto=x?(x.contest||(x.votoAttivo?'voto':'off')):'off';paintFlags()}
+let evClass='off',evVoto='off';
+const NOTE_C={off:'Il pubblico non vede la classifica.',live:'Il pubblico vede i dB in tempo reale durante la gara.',fine:'Il pubblico vede la classifica finale. Viene salvata e resta nell\'archivio dell\'evento (si aggiorna ogni volta che salvi).'};
+const NOTE_V={off:'Contest non visibile.',voto:'Il pubblico vota dall\'app, un voto per telefono. I risultati li vedi solo tu (☰ → Risultati contest).',fine:'Voto chiuso: il pubblico vede il podio. I risultati vengono salvati nell\'archivio dell\'evento.'};
+function paintFlags(){[['fClass',evClass],['fVoto',evVoto]].forEach(([i,v])=>$(i).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)));$('fClassN').textContent=NOTE_C[evClass];$('fVotoN').textContent=NOTE_V[evVoto]}
+$('fClass').onclick=e=>{const b=e.target.closest('[data-v]');if(b){evClass=b.dataset.v;paintFlags()}};$('fVoto').onclick=e=>{const b=e.target.closest('[data-v]');if(b){evVoto=b.dataset.v;paintFlags()}};
 let locNew=null,locDel=false;
 function paintLoc(v){const u=locNew||(!locDel&&imgUrl(v)),im=$('fLocPrev');im.hidden=!u;if(u)im.src=u;$('fLocTxt').hidden=!!u;$('fLocDel').hidden=!u}
 function shrinkImg(file,max,q){return new Promise((ok,ko)=>{const url=URL.createObjectURL(file),im=new Image();
@@ -570,7 +579,7 @@ $('evNew').onclick=()=>formEv(null);
 $('fChiuse').onclick=()=>{evChiuse=!evChiuse;paintChiuse()};
 $('evList').onclick=e=>{const b=e.target.closest('[data-ev]');if(!b)return;if(b.dataset.ev!==ev){selEv(b.dataset.ev)}paintEv();if(ruolo==='admin')formEv(curEv());else $('dEv').close()};
 function selEv(id){ev=id;store.set('ev',ev);rows=[];lastSig='';const x=curEv();if(x)cfg=Object.assign({},cfg,x);render();refresh()}
-async function saveEv(extra){const d=Object.assign({a:'evento',id:evEdit?evEdit.id:'',nome:$('fNome').value.trim(),data:$('fData').value,ora:$('fOra').value.trim(),luogo:$('fLuogo').value.trim(),prezzo:+$('fPrezzo').value||0,prezzoScarichi:+$('fPrezzoS').value||0,chiuse:evChiuse?1:0,info:$('fInfo').value,instagram:$('fIg').value.trim(),fotografi:$('fFot').value,classificaLive:evClass?1:0,votoAttivo:evVoto?1:0},extra||{});
+async function saveEv(extra){const d=Object.assign({a:'evento',id:evEdit?evEdit.id:'',nome:$('fNome').value.trim(),data:$('fData').value,ora:$('fOra').value.trim(),luogo:$('fLuogo').value.trim(),prezzo:+$('fPrezzo').value||0,prezzoScarichi:+$('fPrezzoS').value||0,chiuse:evChiuse?1:0,info:$('fInfo').value,instagram:$('fIg').value.trim(),fotografi:$('fFot').value,classifica:evClass,contest:evVoto,risalva:1},extra||{});
   if(!evEdit&&!d.nome){toast('Scrivi il nome dell\'evento');return}
   if(locNew)d.locandinaImg=locNew;else if(locDel)d.locandina='';
   $('fSave').disabled=true;$('fSave').textContent=locNew?'Carico…':'Salva';
