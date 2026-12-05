@@ -129,14 +129,17 @@ function gestisci_(p) {
     // pagina pubblica "home": elenco degli eventi non archiviati con il loro link di iscrizione
     if (p.a === 'pubblici') {
       var tt = eventi_();
-      return { ok: true, eventi: Object.keys(tt).map(function (k) { return tt[k]; }).filter(function (e) { return !e.archiviato; })
-        .map(function (e) { var o = pubblico_(e); o.r = e.chiave; return o; }) };
+      // anche gli archiviati restano visibili al pubblico (tra gli eventi passati), ma chiusi
+      return { ok: true, eventi: Object.keys(tt).map(function (k) { return tt[k]; })
+        .map(function (e) { var o = pubblico_(e); o.r = e.chiave; if (e.archiviato) { o.archiviato = true; o.chiuse = true; } return o; }) };
     }
     if (['iscrivi', 'info', 'controlla', 'classifica', 'candidati', 'vota', 'galleria'].indexOf(p.a) >= 0) {
       var ev = eventi_()[String(p.e || '')];
-      if (!ev || !ev.chiave || p.r !== ev.chiave || ev.archiviato) return { ok: false, errore: 'chiave' };
+      if (!ev || !ev.chiave || p.r !== ev.chiave) return { ok: false, errore: 'chiave' };
+      // evento archiviato: si consulta (info, pass, risultati, galleria) ma non ci si iscrive e non si vota
+      if (ev.archiviato && (p.a === 'iscrivi' || p.a === 'vota')) return { ok: false, errore: 'chiuse' };
       CUR_EV = ev;
-      if (p.a === 'info') return { ok: true, evento: pubblico_(ev) };
+      if (p.a === 'info') { var pe = pubblico_(ev); if (ev.archiviato) { pe.archiviato = true; pe.chiuse = true; } return { ok: true, evento: pe }; }
       if (p.a === 'controlla') return controlla_(p);
       if (p.a === 'classifica') {
         var mc = modoClass_(ev);
@@ -166,6 +169,8 @@ function gestisci_(p) {
     if (p.a === 'chiavi') return admin ? chiaviStaff_(String(p.nuove) === '1') : { ok: false, errore: 'permesso' };
     var tutti = eventi_();
     CUR_EV = tutti[String(p.e || '')] || primoEvento_(tutti);
+    // parcheggiatori e gara: gli eventi archiviati non si vedono, si passa a quello attivo
+    if (!admin && CUR_EV && CUR_EV.archiviato) CUR_EV = primoEvento_(tutti);
     if (p.a === 'set') {
       if (ruolo === 'gara' && ['db', 'num'].indexOf(String(p.f)) < 0) return { ok: false, errore: 'permesso' };
       return scrivi_(p);
