@@ -373,6 +373,7 @@ function elenco_() {
       if (servono) sh.getRange(2, m.id + 1, nuoviId.length, 1).setValues(nuoviId);
     }
     var ev = CUR_EV || primoEvento_(eventi_());
+    condividiFotoOgniTanto_();
     var listaEv = listaEventi_();
     if (RUOLO !== 'admin') {
       listaEv = listaEv.filter(function (e) { return !e.archiviato; }).map(function (e) { return { id: e.id, nome: e.nome, data: e.data, ora: e.ora, luogo: e.luogo, prezzo: e.prezzo, prezzoScarichi: e.prezzoScarichi, chiuse: e.chiuse }; });
@@ -568,14 +569,31 @@ function classificaPub_() {
   return { ok: true, classifica: l, aggiornata: new Date().toISOString() };
 }
 function fotoId_(u) { var x = String(u || '').match(/(?:id=|\/d\/)([\w-]{20,})/); return x ? x[1] : ''; }
+// rende visibili (con il link) le foto delle auto, anche quelle caricate dal modulo Google:
+// senza questo si vedono solo da chi ha fatto l'accesso a Google (sul web sì, nell'APK no)
 function condividiFotoAuto_() {
   var d = righe_(), m = d.m; if (m.fotoAuto < 0) return;
+  var t0 = Date.now(), cartelle = {}, fatti = {};
   d.v.forEach(function (r) {
     String(r[m.fotoAuto] || '').split(/[,\s]+/).forEach(function (u) {
-      var id = fotoId_(u); if (!id) return;
-      try { var f = DriveApp.getFileById(id); if (f.getSharingAccess() !== DriveApp.Access.ANYONE_WITH_LINK) f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (x) {}
+      var id = fotoId_(u); if (!id || fatti[id] || Date.now() - t0 > 20000) return; fatti[id] = 1;
+      try {
+        var f = DriveApp.getFileById(id), par = f.getParents(), pid = par.hasNext() ? par.next() : null;
+        if (pid && cartelle[pid.getId()] === undefined) {
+          try { if (pid.getSharingAccess() !== DriveApp.Access.ANYONE_WITH_LINK) pid.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); cartelle[pid.getId()] = true; } catch (x) { cartelle[pid.getId()] = false; }
+        }
+        if (f.getSharingAccess() !== DriveApp.Access.ANYONE_WITH_LINK) f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      } catch (x) {}
     });
   });
+  return Date.now() - t0 <= 20000;
+}
+// una volta ogni 6 ore per evento, alla lettura della lista dello staff
+function condividiFotoOgniTanto_() {
+  var c = CacheService.getScriptCache(), k = 'CONDFOTO_' + (CUR_EV && CUR_EV.id);
+  if (c.get(k)) return;
+  var finito = false; try { finito = condividiFotoAuto_(); } catch (x) {}
+  c.put(k, '1', finito ? 21600 : 60);
 }
 function foglioVoti_() {
   var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName('Voti contest');
