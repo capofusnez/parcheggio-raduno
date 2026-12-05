@@ -627,12 +627,15 @@ function galleria_() {
   try { var dir = cartellaEvento_(CUR_EV), it = dir.getFoldersByName('Galleria'); cartelle.push(it.hasNext() ? it.next() : dir.createFolder('Galleria')); } catch (x) {}
   String(CUR_EV.fotografi || '').replace(/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([\w-]{10,})/g, function (m, id) {
     try { cartelle.push(DriveApp.getFolderById(id)); } catch (x) {} return m; });
+  // condivido la cartella una volta sola: i file la ereditano e non serve controllarli uno per uno (molto più veloce)
   function leggi(g, liv) {
+    var cond = false;
+    try { if (g.getSharingAccess() !== DriveApp.Access.ANYONE_WITH_LINK) g.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); cond = true; } catch (x) {}
     var files = g.getFiles();
     while (files.hasNext() && l.length < 400) {
       var f = files.next(), id = f.getId();
       if (visti[id] || !/^image\//.test(f.getMimeType())) continue; visti[id] = 1;
-      try { if (f.getSharingAccess() !== DriveApp.Access.ANYONE_WITH_LINK) f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (x) {}
+      if (!cond) { try { if (f.getSharingAccess() !== DriveApp.Access.ANYONE_WITH_LINK) f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (x) {} }
       l.push({ id: id, t: f.getDateCreated().getTime() });
     }
     if (liv < 1) { var sub = g.getFolders(); while (sub.hasNext() && l.length < 400) leggi(sub.next(), liv + 1); }
@@ -640,7 +643,7 @@ function galleria_() {
   cartelle.forEach(function (g) { try { leggi(g, 0); } catch (x) {} });
   l.sort(function (a, b) { return a.t - b.t; });
   var out = { ok: true, foto: l.map(function (x) { return x.id; }) };
-  try { cache.put(ck, JSON.stringify(out), 300); } catch (x) {}
+  try { cache.put(ck, JSON.stringify(out), 1800); } catch (x) {}
   return out;
 }
 
