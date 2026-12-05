@@ -33,6 +33,10 @@ h2{font-size:26px;margin:6px 0 12px}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
 .pill{font:700 13px Barlow,sans-serif;border-radius:99px;padding:3px 10px;background:#2b2b31;color:#ddd}
 .pill.open{background:var(--ok);color:#06210f}
+.btns{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btns .cta{flex:1 1 140px;justify-content:center;text-decoration:none}
+.cta.g2{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.cta i{font-style:normal;font:800 11px Barlow,sans-serif;background:var(--red);color:#fff;border-radius:5px;padding:1px 5px;margin-left:6px}
 .cta{margin-left:auto;background:var(--red);color:#fff;border-radius:12px;padding:10px 18px;font:800 19px "Barlow Condensed",sans-serif;min-height:46px;display:inline-flex;align-items:center}
 .ev.closed .cta{background:transparent;border:2px solid var(--line);color:var(--mut)}
 @media(max-width:420px){.cta{margin-left:0;width:100%;justify-content:center}}
@@ -45,7 +49,7 @@ h2{font-size:26px;margin:6px 0 12px}
 .avviso a{color:#fff;font-weight:700}
 .past summary{cursor:pointer;color:var(--mut);font-weight:700;min-height:44px;display:flex;align-items:center}
 .past .ev{opacity:.6}
-.poster{grid-column:1/-1;margin:-16px -16px 14px;max-height:420px;overflow:hidden;background:#000}
+.poster{display:block;grid-column:1/-1;margin:-16px -16px 14px;max-height:420px;overflow:hidden;background:#000}
 .poster img{display:block;width:100%;height:auto}
 footer{text-align:center;color:#6f6b68;font-size:13px;padding:10px 0 30px}
 footer a{color:#8f8a86}
@@ -80,15 +84,16 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const eur=n=>(+n||0).toLocaleString('it-IT',{style:'currency',currency:'EUR',maximumFractionDigits:2}).replace(',00','');
 const imgUrl=v=>{v=String(v||'');return v.startsWith('drive:')?'https://drive.google.com/thumbnail?id='+encodeURIComponent(v.slice(6))+'&sz=w1200':/^[\w.\/-]+$/.test(v)?v:''};
 const parse=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?new Date(+m[1],m[2]-1,+m[3]):null};
-function card(e){const d=parse(e.data),closed=!!e.chiuse;
-  const link='iscrizione'+(location.hostname==='localhost'?'.html':'')+'#s='+encodeURIComponent(SCRIPT_ID)+'&e='+encodeURIComponent(e.id)+'&r='+encodeURIComponent(e.r||'');
+function card(e){const d=parse(e.data),closed=!!e.chiuse,app=location.hostname==='localhost';
+  const q='#s='+encodeURIComponent(SCRIPT_ID)+'&e='+encodeURIComponent(e.id)+'&r='+encodeURIComponent(e.r||'');
+  const link='iscrizione'+(app?'.html':'')+q,gara=t=>'gara'+(app?'.html':'')+q+'&t='+t;
   const meta=[d?d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'',e.ora,e.luogo].filter(Boolean).join(' · ');
-  const img=imgUrl(e.locandina);
-  return `<a class="ev${closed?' closed':''}" href="${esc(link)}">${img?`<div class="poster"><img src="${esc(img)}" alt="Locandina ${esc(e.nome)}" loading="lazy" onerror="this.parentNode.remove()"></div>`:''}
+  const img=imgUrl(e.locandina),mc=e.classifica||(e.classificaLive?'live':'off'),mv=e.contest||(e.votoAttivo?'voto':'off');
+  return `<div class="ev${closed?' closed':''}">${img?`<a class="poster" href="${esc(link)}"><img src="${esc(img)}" alt="Locandina ${esc(e.nome)}" loading="lazy" onerror="this.parentNode.remove()"></a>`:''}
     <div class="date${d?'':' nd'}">${d?`<b>${d.getDate()}</b><span>${esc(d.toLocaleDateString('it-IT',{month:'short'}).replace('.',''))}</span>`:'<b>?</b><span>data</span>'}</div>
     <div><h3>${esc(e.nome)}</h3><div class="meta">${esc(meta||'Data e luogo in arrivo')}</div>
-    <div class="row">${(()=>{if(!d)return'';const g=Math.ceil((d-new Date(new Date().setHours(0,0,0,0)))/864e5);return g>1?`<span class="pill">⏳ tra ${g} giorni</span>`:g===1?'<span class="pill">⏳ domani</span>':g===0?'<span class="pill open">🔥 oggi</span>':''})()}<span class="pill${closed?'':' open'}">${closed?'Iscrizioni chiuse':'Iscrizioni aperte'}</span>${+e.prezzo?`<span class="pill">Contributo ${esc(eur(e.prezzo))}</span>`:''}
-    <span class="cta">${closed?'Dettagli':'Iscriviti →'}</span></div></div></a>`}
+    <div class="row">${(()=>{if(!d)return'';const g=Math.ceil((d-new Date(new Date().setHours(0,0,0,0)))/864e5);return g>1?`<span class="pill">⏳ tra ${g} giorni</span>`:g===1?'<span class="pill">⏳ domani</span>':g===0?'<span class="pill open">🔥 oggi</span>':''})()}<span class="pill${closed?'':' open'}">${closed?'Iscrizioni chiuse':'Iscrizioni aperte'}</span>${+e.prezzo?`<span class="pill">Contributo ${esc(eur(e.prezzo))}</span>`:''}</div></div>
+    <div class="btns"><a class="cta" href="${esc(link)}">${closed?'Dettagli':'Iscriviti →'}</a>${mc!=='off'?`<a class="cta g2" href="${esc(gara('scarichi'))}">🔊 Gara scarichi${mc==='live'?' <i>LIVE</i>':''}</a>`:''}${mv!=='off'?`<a class="cta g2" href="${esc(gara('contest'))}">🏆 Auto più bella${mv==='voto'?' <i>VOTA</i>':''}</a>`:''}</div></div>`}
 async function load(){
   try{
     const r=await fetch('https://script.google.com/macros/s/'+SCRIPT_ID+'/exec?a=pubblici');const j=await r.json();

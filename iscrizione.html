@@ -171,8 +171,6 @@ dialog.lb .x{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px
     <button class="btn sec" id="doneAltra">Iscrivi un'altra auto</button>
   </div>
 
-  <div class="card sec" id="secClass" hidden><h2>Classifica gara scarichi <span class="live">LIVE</span></h2><div class="note" id="clsNote">Si aggiorna da sola.</div><div id="clsList"></div></div>
-  <div class="card sec" id="secVoto" hidden><h2>🏆 Contest: vota l'auto più bella</h2><div class="note" id="votoNote">Tocca l'auto che preferisci. Si vota una sola volta per telefono.</div><div class="grid" id="votoGrid" style="margin-top:10px"></div></div>
   <div class="card sec" id="secInfo" hidden><h2>Info utili</h2><div class="infotxt" id="infoTxt"></div><a class="mini" id="igBtn" target="_blank" rel="noopener" style="margin-top:12px" hidden></a></div>
   <div class="card sec" id="secFoto" hidden><h2>📸 Foto dell'evento</h2><div class="links" id="fotoLinks"></div><div class="gal" id="gal" style="margin-top:10px"></div></div>
   <img class="loc" alt="Locandina dell'evento" id="loc" hidden>
@@ -302,26 +300,16 @@ function extras(){
   if(fl.length){$('secFoto').hidden=false;$('fotoLinks').innerHTML=fl.map(x=>`<a class="mini" href="${escH(x.u)}" target="_blank" rel="noopener">📸 ${escH(x.n)}</a>`).join('')}
   get({a:'galleria'}).then(j=>{if(j.foto&&j.foto.length){$('secFoto').hidden=false;
     $('gal').innerHTML=j.foto.map(id=>`<img loading="lazy" alt="Foto evento" data-id="${escH(id)}" src="https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w400">`).join('')}}).catch(()=>{});
-  if(EV.classificaLive){$('secClass').hidden=false;classifica();setInterval(()=>{if(document.visibilityState==='visible')classifica()},10000)}
-  if(EV.votoAttivo){$('secVoto').hidden=false;candidati()}
+  linksGara();
 }
 $('gal').onclick=e=>{const i=e.target.closest('img');if(!i)return;lb(`<img alt="" src="https://drive.google.com/thumbnail?id=${encodeURIComponent(i.dataset.id)}&sz=w2000">`)};
 function lb(html){$('lbIn').innerHTML=html;$('lb').showModal()}
 $('lbX').onclick=()=>$('lb').close();
-async function classifica(){try{const j=await get({a:'classifica'});const l=j.classifica||[];
-  if(!l.length){$('clsList').innerHTML='<div class="note">Ancora nessun iscritto alla gara.</div>';return}
-  let pos=0;$('clsList').innerHTML=l.map(x=>{const has=x.db!=null;if(has)pos++;return `<div class="rk${has&&pos<=3?' top':''}"><span class="n">${has?(pos<=3?['🥇','🥈','🥉'][pos-1]:pos+'°'):'–'}</span><div><b>${escH(x.chi)}</b><small>${escH(x.auto)}</small></div><span class="db">${has?escH(String(x.db).replace('.',','))+' dB':'<small>in attesa</small>'}</span></div>`}).join('');
-  $('clsNote').textContent='Aggiornata alle '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}catch(x){}}
-let mioVoto='';
-async function candidati(){try{const j=await get({a:'candidati',dev:DEV});mioVoto=j.mioVoto||'';const l=j.candidati||[];
-  if(!l.length){$('votoGrid').innerHTML='<div class="note">Le auto in gara compariranno qui.</div>';return}
-  $('votoNote').textContent=mioVoto?'Grazie, hai già votato! Il tuo voto è evidenziato.':'Tocca l\'auto che preferisci. Si vota una sola volta per telefono.';
-  $('votoGrid').innerHTML=l.map(x=>`<button type="button" class="cand${x.id===mioVoto?' on':''}" data-id="${escH(x.id)}" data-chi="${escH(x.chi)}"><div class="ph" ${x.foto?`style="background-image:url('https://drive.google.com/thumbnail?id=${encodeURIComponent(x.foto)}&sz=w500')"`:''}>${x.foto?'':'🚗'}</div><div class="tx"><b>${escH(x.chi)}</b><small>${escH(x.auto)}</small></div>${x.id===mioVoto?'<div class="pill g" style="margin:0 10px 10px;display:inline-block">Il tuo voto ✓</div>':''}</button>`).join('')}catch(x){}}
-let votoSel=null,votoT=0;
-$('votoGrid').onclick=async e=>{const b=e.target.closest('.cand');if(!b||mioVoto)return;
-  if(votoSel!==b.dataset.id||Date.now()-votoT>4000){votoSel=b.dataset.id;votoT=Date.now();document.querySelectorAll('.cand').forEach(c=>c.classList.toggle('on',c===b));$('votoNote').textContent='Tocca di nuovo '+b.dataset.chi+' per confermare il voto.';return}
-  try{const r=await fetch(API,{method:'POST',body:JSON.stringify({a:'vota',e:E,r:R,dev:DEV,id:votoSel})});const j=await r.json();
-    if(!j.ok&&j.errore!=='gia votato')throw new Error(j.errore);await candidati()}catch(x){$('votoNote').textContent='Voto non riuscito: riprova.'}};
+function linksGara(){const mc=EV.classifica||(EV.classificaLive?'live':'off'),mv=EV.contest||(EV.votoAttivo?'voto':'off');if(mc==='off'&&mv==='off')return;
+  const q='#s='+S+'&e='+E+'&r='+R,u=t=>'gara'+(IN_APP?'.html':'')+q+'&t='+t;
+  const box=document.createElement('div');box.className='acts2';box.style.marginTop='0';
+  box.innerHTML=(mc!=='off'?`<a class="mini" href="${u('scarichi')}">🔊 Gara scarichi${mc==='live'?' · LIVE':''}</a>`:'')+(mv!=='off'?`<a class="mini" href="${u('contest')}">🏆 Auto più bella${mv==='voto'?' · VOTA':''}</a>`:'');
+  $('evBar').hidden=false;$('evBar').appendChild(box)}
 
 /* ---------- pass d'ingresso con QR ---------- */
 let logoImg=null;const logoP=new Promise(ok=>{const i=new Image();i.onload=()=>{logoImg=i;ok()};i.onerror=()=>ok();i.src=IN_APP?'logo-rur.png':'/logo-rur.png'});
