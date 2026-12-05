@@ -364,7 +364,7 @@ async function refresh(){
       const r=j.ruolo||'admin';if(r!==ruolo){ruolo=r;store.set('ruolo',ruolo);applyRuolo()}
       const sig=JSON.stringify([j.rows,j.cfg,j.eventi]),changed=sig!==lastSig;lastSig=sig;
       rows=j.rows;cfg=j.cfg||cfg;if(changed){store.set('rows',rows);store.set('cfg',cfg)}
-      setStato('ok','Collegato al foglio · '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));if(changed)render();
+      setStato('ok','Online · aggiornato alle '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));if(changed)render();
       busy=false;if(queue.length)setTimeout(refresh,200);return}
   }catch(e){if(e.message==='chiave')lost();else setStato('ko','Senza rete · riprovo'+(queue.length?` · ${queue.length} in attesa`:''))}
   busy=false}
