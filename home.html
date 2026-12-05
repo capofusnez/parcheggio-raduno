@@ -103,7 +103,7 @@ function card(e){const d=parse(e.data),closed=!!e.chiuse,app=location.hostname==
     <div class="btns"><a class="cta" data-ev="${esc(e.id)}" data-cl="${closed?1:0}" href="${esc(link)}">${closed?'Dettagli':'Iscriviti →'}</a>${mc!=='off'?`<a class="cta g2" href="${esc(gara('scarichi'))}">🔊 Gara scarichi${mc==='live'?' <i>LIVE</i>':''}</a>`:''}${mv!=='off'?`<a class="cta g2" href="${esc(gara('contest'))}">🏆 Auto più bella${mv==='voto'?' <i>VOTA</i>':''}</a>`:''}${fotoBtn(e,link)}</div></div>`}
 function fotoBtn(e,link){const l=String(e.fotografi||'').split('\n').map(x=>x.split('|').map(y=>y.trim()).find(y=>/^(https?:\/\/|www\.|[\w-]+(\.[\w-]+)+\/)/i.test(y))).filter(Boolean);if(!l.length)return'';
   const ext=l.length===1&&!/drive\.google\.com\/drive\/(u\/\d+\/)?folders\//i.test(l[0]);
-  const u=ext?(/^https?:/i.test(l[0])?l[0].replace(/^http:/i,'https:'):'https://'+l[0]):link+'&foto=1';return `<a class="cta g2" href="${esc(u)}"${ext?' target="_blank" rel="noopener"':''}>📸 Foto</a>`}
+  const u=ext?(/^https?:/i.test(l[0])?l[0].replace(/^http:/i,'https:'):'https://'+l[0]):link.replace(/^iscrizione(\.html)?/,'foto$1');return `<a class="cta g2" href="${esc(u)}"${ext?' target="_blank" rel="noopener"':''}>📸 Foto</a>`}
 /* telefono gia iscritto: bottone "Gia iscritto - mostra pass" */
 function segna(id){document.querySelectorAll('.cta[data-ev="'+CSS.escape(id)+'"]').forEach(a=>{a.classList.add('ok');a.innerHTML='✓ Già iscritto<small>Mostra iscrizione e pass</small>'})}
 function giaIscritto(lista){let fatte={},dev='';

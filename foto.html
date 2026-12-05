@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d">
+<title>Foto · Revved Up Rebels</title>
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#121214;--card:#1f1f23;--ink:#f3efe9;--mut:#a7a3a0;--line:#34333a;--red:#e3262f;--yel:#ffc21a;--ok:#2fc173;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+header{background:#0b0b0d;padding:calc(16px + env(safe-area-inset-top)) max(5vw,16px) 22px;position:relative;text-align:center}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:repeating-linear-gradient(90deg,var(--red) 0 46px,transparent 46px 70px)}
+.logo{width:min(150px,38vw);display:block;margin:0 auto 6px;filter:drop-shadow(0 0 1.5px rgba(243,230,204,.55)) drop-shadow(0 4px 14px rgba(0,0,0,.6))}
+h1{font:800 clamp(30px,8vw,44px)/1.05 "Barlow Condensed",sans-serif;margin:0}
+.sub{color:#d8d3cd;margin-top:4px}
+.backbtn{position:absolute;left:max(3vw,10px);top:calc(12px + env(safe-area-inset-top));z-index:5;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px 0 10px;border-radius:99px;background:#1f1f23cc;border:1px solid #3a3a42;color:#f3efe9;text-decoration:none;font:700 15px Barlow,sans-serif}
+@media(max-width:520px){.backbtn span{display:none}.backbtn{padding:0 14px;font-size:22px}header{padding-top:calc(66px + env(safe-area-inset-top))}}
+main{max-width:640px;margin:0 auto;padding:16px max(5vw,16px) calc(40px + env(safe-area-inset-bottom))}
+.tabs[hidden]{display:none}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.tabs a{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;border:2px solid var(--line);color:var(--ink);text-decoration:none;font:800 18px "Barlow Condensed",sans-serif}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h2{font:800 26px/1.1 "Barlow Condensed",sans-serif;margin:0 0 4px}
+.note{color:var(--mut);font-size:14px}
+.cnt{color:var(--mut);font-weight:600;margin:0 0 10px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}
+.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;cursor:zoom-in;display:block;background:#000}
+.links{display:grid;gap:8px;margin-top:12px}
+.mini{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;border:2px solid var(--line);color:var(--ink);text-decoration:none;font:800 18px "Barlow Condensed",sans-serif}
+dialog.lb{border:0;padding:0;background:#000;max-width:100vw;max-height:100vh;width:100vw;height:100vh}
+dialog.lb::backdrop{background:#000}
+dialog.lb img{width:100%;height:100%;object-fit:contain;display:block}
+.lbN{position:fixed;top:calc(24px + env(safe-area-inset-top));left:16px;color:#fff;font:700 14px Barlow,sans-serif;background:#0008;border-radius:99px;padding:6px 12px}
+.lbA{position:fixed;top:50%;transform:translateY(-50%);width:52px;height:72px;border:0;border-radius:14px;background:#0007;color:#fff;font-size:44px;line-height:1;cursor:pointer}
+.lbA.p{left:8px}.lbA.n{right:8px}
+.lbX{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;width:48px;height:48px;border-radius:99px;border:0;background:#fff2;color:#fff;font-size:24px;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <a class="backbtn" id="backBtn" href="home" aria-label="Torna agli eventi">←<span> Eventi</span></a>
+  <img class="logo" src="logo-rur.png" alt="Revved Up Rebels">
+  <h1 id="evNome">📸 Foto</h1>
+  <div class="sub" id="evSub"></div>
+</header>
+<main>
+  <div class="card" id="box"><h2>Un attimo…</h2><div class="note">Carico le foto.</div></div>
+</main>
+<dialog class="lb" id="lb"><div id="lbIn" style="width:100%;height:100%"></div><button class="lbA p" id="lbP" aria-label="Precedente">‹</button><button class="lbA n" id="lbNx" aria-label="Successiva">›</button><div class="lbN" id="lbC"></div><button class="lbX" id="lbX" aria-label="Chiudi">✕</button></dialog>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IN_APP=location.hostname==='localhost';
+let raw=location.hash.slice(1);
+try{if(raw)sessionStorage.setItem('rur-foto',raw);else raw=sessionStorage.getItem('rur-foto')||''}catch(x){}
+const h=new URLSearchParams(raw);
+const S=(h.get('s')||'').replace(/[^\w-]/g,''),E=(h.get('e')||'').replace(/\W/g,''),R=(h.get('r')||'').replace(/\W/g,'');
+if(location.hash)history.replaceState(null,'',IN_APP?location.pathname:location.pathname.replace(/foto\.html$/,'foto'));
+if(IN_APP)$('backBtn').href='home.html';
+const API='https://script.google.com/macros/s/'+S+'/exec';
+async function get(p){const r=await fetch(API+'?'+new URLSearchParams(Object.assign({e:E,r:R},p)));const j=await r.json();if(!j.ok)throw new Error(j.errore||'errore');return j}
+const thumb=(id,w)=>'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w'+w;
+const box=$('box'),msg=(t,x)=>{box.innerHTML=`<h2>${esc(t)}</h2><div class="note">${esc(x)}</div>`};
+function linkFoto(t){return String(t||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const p=x.split('|').map(y=>y.trim());
+  let u=p.find(y=>/^(https?:\/\/|www\.|[\w-]+(\.[\w-]+)+\/)/i.test(y));if(!u)return null;const n=p.find(y=>y!==u)||(/photos|goo\.gl/i.test(u)?'Album Google Foto':/drive/i.test(u)?'Apri la cartella su Drive':'Foto');
+  u=/^https?:\/\//i.test(u)?u.replace(/^http:/i,'https:'):'https://'+u;return{n,u,drive:/drive\.google\.com\/drive\/(u\/\d+\/)?folders\//i.test(u)}}).filter(Boolean)}
+let GAL=[],GI=0;
+function show(){GI=(GI+GAL.length)%GAL.length;$('lbIn').innerHTML=`<img alt="Foto ${GI+1}" src="${thumb(GAL[GI],2000)}">`;$('lbC').textContent=(GI+1)+' / '+GAL.length;
+  $('lbP').hidden=$('lbNx').hidden=GAL.length<2;if(GAL.length>1)new Image().src=thumb(GAL[(GI+1)%GAL.length],2000)}
+$('lbP').onclick=()=>{GI--;show()};$('lbNx').onclick=()=>{GI++;show()};$('lbX').onclick=()=>$('lb').close();
+let x0=null;$('lb').addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+$('lb').addEventListener('touchend',e=>{if(x0==null)return;const d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>50){GI+=d<0?1:-1;show()}},{passive:true});
+document.addEventListener('keydown',e=>{if(!$('lb').open)return;if(e.key==='ArrowRight'){GI++;show()}if(e.key==='ArrowLeft'){GI--;show()}});
+async function load(){
+  if(!S||!E||!R)return msg('Link incompleto','Apri le foto dalla pagina degli eventi.');
+  let EV;try{EV=(await get({a:'info'})).evento}catch(x){return msg('Non disponibile','Controlla la connessione e riprova.')}
+  $('evNome').textContent='📸 '+EV.nome;document.title='Foto · '+EV.nome;
+  const fl=linkFoto(EV.fotografi);
+  let foto=[];try{foto=(await get({a:'galleria'})).foto||[]}catch(x){}
+  GAL=foto;
+  const altri=fl.filter(x=>!x.drive||!foto.length);
+  box.innerHTML=(foto.length?`<div class="cnt">${foto.length} foto · tocca per ingrandire</div><div class="gal" id="gal">${foto.map((id,i)=>`<img loading="lazy" alt="Foto ${i+1}" data-i="${i}" src="${thumb(id,400)}">`).join('')}</div>`
+    :`<h2>Foto in arrivo</h2><div class="note">${altri.length?'Le trovi qui sotto.':'Le foto verranno pubblicate dopo l\'evento.'}</div>`)
+    +(altri.length?`<div class="links">${altri.map(x=>`<a class="mini" href="${esc(x.u)}" target="_blank" rel="noopener">📸 ${esc(x.n)}</a>`).join('')}</div>`:'');
+  const g=$('gal');if(g)g.onclick=e=>{const i=e.target.closest('img');if(!i)return;GI=+i.dataset.i;show();$('lb').showModal()};
+}
+load();
+}
+</script>
+</body>
+</html>

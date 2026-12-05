@@ -322,10 +322,7 @@ $('lbX').onclick=()=>$('lb').close();
 function linkFoto(t){return String(t||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const p=x.split('|').map(y=>y.trim());
   let u=p.find(y=>/^(https?:\/\/|www\.|[\w-]+(\.[\w-]+)+\/)/i.test(y));if(!u)return null;const n=p.find(y=>y!==u)||(/photos|goo\.gl/i.test(u)?'Album Google Foto':/drive/i.test(u)?'Cartella foto':'Foto');
   u=/^https?:\/\//i.test(u)?u.replace(/^http:/i,'https:'):'https://'+u;return{n,u,drive:/drive\.google\.com\/drive\/(u\/\d+\/)?folders\//i.test(u)}}).filter(Boolean)}
-function linksGara(){const fl=linkFoto(EV.fotografi);if(fl.length){const b=document.createElement('div');b.className='acts2';b.style.marginTop='0';
-    b.innerHTML=fl.length===1&&!fl[0].drive?`<a class="mini" href="${escH(fl[0].u)}" target="_blank" rel="noopener">📸 Guarda le foto</a>`:`<a class="mini" href="#secFoto" onclick="$('secFoto').scrollIntoView({behavior:'smooth'});return false">📸 Guarda le foto</a>`;
-    $('evBar').hidden=false;$('evBar').appendChild(b)}
-const mc=EV.classifica||(EV.classificaLive?'live':'off'),mv=EV.contest||(EV.votoAttivo?'voto':'off');if(mc==='off'&&mv==='off')return;
+function linksGara(){const mc=EV.classifica||(EV.classificaLive?'live':'off'),mv=EV.contest||(EV.votoAttivo?'voto':'off');if(mc==='off'&&mv==='off')return;
   const q='#s='+S+'&e='+E+'&r='+R,u=t=>'gara'+(IN_APP?'.html':'')+q+'&t='+t;
   const box=document.createElement('div');box.className='acts2';box.style.marginTop='0';
   box.innerHTML=(mc!=='off'?`<a class="mini" href="${u('scarichi')}">🔊 Gara scarichi${mc==='live'?' · LIVE':''}</a>`:'')+(mv!=='off'?`<a class="mini" href="${u('contest')}">🏆 Auto più bella${mv==='voto'?' · VOTA':''}</a>`:'');
