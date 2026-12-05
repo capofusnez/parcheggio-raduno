@@ -87,7 +87,7 @@ function card(e){const d=parse(e.data),closed=!!e.chiuse;
   return `<a class="ev${closed?' closed':''}" href="${esc(link)}">${img?`<div class="poster"><img src="${esc(img)}" alt="Locandina ${esc(e.nome)}" loading="lazy" onerror="this.parentNode.remove()"></div>`:''}
     <div class="date${d?'':' nd'}">${d?`<b>${d.getDate()}</b><span>${esc(d.toLocaleDateString('it-IT',{month:'short'}).replace('.',''))}</span>`:'<b>?</b><span>data</span>'}</div>
     <div><h3>${esc(e.nome)}</h3><div class="meta">${esc(meta||'Data e luogo in arrivo')}</div>
-    <div class="row"><span class="pill${closed?'':' open'}">${closed?'Iscrizioni chiuse':'Iscrizioni aperte'}</span>${+e.prezzo?`<span class="pill">Contributo ${esc(eur(e.prezzo))}</span>`:''}
+    <div class="row">${(()=>{if(!d)return'';const g=Math.ceil((d-new Date(new Date().setHours(0,0,0,0)))/864e5);return g>1?`<span class="pill">⏳ tra ${g} giorni</span>`:g===1?'<span class="pill">⏳ domani</span>':g===0?'<span class="pill open">🔥 oggi</span>':''})()}<span class="pill${closed?'':' open'}">${closed?'Iscrizioni chiuse':'Iscrizioni aperte'}</span>${+e.prezzo?`<span class="pill">Contributo ${esc(eur(e.prezzo))}</span>`:''}
     <span class="cta">${closed?'Dettagli':'Iscriviti →'}</span></div></div></a>`}
 async function load(){
   try{

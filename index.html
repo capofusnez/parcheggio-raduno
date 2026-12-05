@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0d">
-<title>Rebels Xmas Meet · Parcheggio</title>
+<title>Revved Up Rebels · Staff</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -86,6 +86,7 @@ dialog::backdrop{background:#000c}
 .dl h2{margin:0;font-size:28px;line-height:1.1}
 .dl .car{margin:2px 0 14px}
 label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
+.dl textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:15px Barlow,sans-serif;resize:vertical}
 .dl input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);min-height:48px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;justify-content:flex-end}
@@ -121,6 +122,13 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
 .backbtn{position:fixed;left:max(3vw,10px);top:calc(12px + env(safe-area-inset-top));z-index:5;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px 0 10px;border-radius:99px;background:#1f1f23cc;border:1px solid #3a3a42;color:#f3efe9;text-decoration:none;font:700 15px Barlow,sans-serif;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .backbtn:active{transform:scale(.96)}
 @media(max-width:520px){.backbtn span{display:none}.backbtn{padding:0 14px;font-size:22px}header:has(.backbtn),#setup{padding-top:calc(66px + env(safe-area-inset-top))!important}}
+.scanD{width:100vw;height:100vh;max-width:100vw;max-height:100vh;padding:0;border:0;border-radius:0;background:#000}
+.scanWrap{position:relative;width:100%;height:100%}
+.scanWrap video{width:100%;height:100%;object-fit:cover}
+.scanBox{position:absolute;left:50%;top:45%;width:min(70vw,320px);aspect-ratio:1;transform:translate(-50%,-50%);border:4px solid var(--yel);border-radius:22px;box-shadow:0 0 0 100vmax #0008}
+.scanTxt{position:absolute;left:0;right:0;top:calc(20px + env(safe-area-inset-top));text-align:center;color:#fff;font:800 22px "Barlow Condensed",sans-serif;text-shadow:0 2px 6px #000}
+.vr{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.vr .n{font:800 20px "Barlow Condensed",sans-serif;color:var(--mut);text-align:center}.vr b{display:block}.vr small{color:var(--mut)}.vr .v{font:800 24px "Barlow Condensed",sans-serif}
 </style>
 </head>
 <body>
@@ -128,10 +136,12 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
 <section id="setup">
   <a class="backbtn" id="backBtn" href="home" aria-label="Torna agli eventi">←<span> Eventi</span></a>
   <img src="logo-rur.png" alt="Revved Up Rebels" style="width:min(220px,55vw);margin:0 auto 10px;display:block;filter:drop-shadow(0 0 1.5px rgba(243,230,204,.55)) drop-shadow(0 4px 14px rgba(0,0,0,.6));">
-  <h1>Parcheggio</h1>
-  <p>Per entrare serve il link del raduno che ti ha mandato l'organizzatore. Aprilo dal telefono oppure incollalo qui.</p>
-  <input id="linkIn" placeholder="Incolla qui il link del raduno" autocomplete="off">
-  <button class="btn w" id="linkGo">Entra</button>
+  <div style="text-align:center"><span class="mode">AREA STAFF</span></div>
+  <h1 style="text-align:center">Benvenuto nel box</h1>
+  <p style="text-align:center">Qui si gestiscono ingressi, gara scarichi ed eventi dei Revved Up Rebels.<br>Per entrare usa il link personale che ti ha dato l'organizzatore: aprilo dal telefono oppure incollalo qui sotto.</p>
+  <input id="linkIn" placeholder="Incolla qui il tuo link staff" autocomplete="off">
+  <button class="btn w" id="linkGo">Entra nel box</button>
+  <p class="note" style="text-align:center;margin-top:14px">Sei un partecipante? Torna agli <a href="home" style="color:#ddd">eventi</a> per iscriverti.</p>
   <p class="note" id="setupErr"></p>
 </section>
 
@@ -143,7 +153,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
   <div class="stats" id="stats"></div>
 </header>
 <div class="bar">
-  <input id="q" type="search" placeholder="Cerca nome, auto, targa o Instagram…" autocomplete="off">
+  <div style="display:flex;gap:8px"><input id="q" type="search" placeholder="Cerca targa, nome, auto o Instagram…" autocomplete="off" enterkeyhint="search" style="flex:1"><button class="btn" id="scanBtn" type="button" style="flex:none;padding:0 16px;font-size:15px" aria-label="Scansiona pass">📷 Pass</button></div>
   <div class="chips" id="chips"></div>
 </div>
 <main>
@@ -215,6 +225,12 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
     <div class="two"><div><label for="fData">Data</label><input id="fData" type="date"></div><div><label for="fOra">Ora</label><input id="fOra" placeholder="dalle 17:00"></div></div>
     <label for="fLuogo">Luogo</label><input id="fLuogo" placeholder="Stazione ENI Bertolo, Prata di Pordenone">
     <div class="two"><div><label for="fPrezzo">Ingresso (€)</label><input id="fPrezzo" type="number" min="0" step="0.5" inputmode="decimal"></div><div><label for="fPrezzoS">Extra scarichi (€)</label><input id="fPrezzoS" type="number" min="0" step="0.5" inputmode="decimal"></div></div>
+    <label for="fInfo">Info utili (food truck, sponsor, programma…)</label><textarea id="fInfo" rows="3" placeholder="Food truck: …&#10;Sponsor: …"></textarea>
+    <label for="fIg">Instagram dell'evento</label><input id="fIg" placeholder="@revveduprebels" autocapitalize="off">
+    <label for="fFot">Link foto dei fotografi (uno per riga: Nome | link)</label><textarea id="fFot" rows="2" placeholder="Mario Foto | https://…"></textarea>
+    <div class="note">Galleria: le foto che metti nella cartella Drive <b>Foto raduni → nome evento → Galleria</b> compaiono da sole nella pagina dell'evento.</div>
+    <button type="button" class="opt" id="fClass" style="margin-top:12px"><span class="ck"></span><div><b>Classifica live scarichi visibile al pubblico</b><span>I partecipanti vedono i dB in tempo reale</span></div></button>
+    <button type="button" class="opt" id="fVoto"><span class="ck"></span><div><b>Voto contest attivo</b><span>I partecipanti votano l'auto più bella, uno per telefono</span></div></button>
     <label>Locandina (si vede nella home e nella pagina di iscrizione)</label>
     <label class="locbox" for="fLoc"><img id="fLocPrev" alt="" hidden><span id="fLocTxt">📷 Scegli la locandina</span></label>
     <input id="fLoc" type="file" accept="image/*" hidden>
@@ -237,6 +253,12 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
   <div class="acts"><span id="lsBtns" style="display:contents"><button type="button" class="btn sec" id="lsCopy">Copia</button><button type="button" class="btn sec" id="lsShare">Invia</button></span><button type="button" class="btn" id="lsClose">Chiudi</button></div>
 </form></dialog>
 
+<dialog id="dScan" class="scanD"><div class="scanWrap"><video id="scanV" playsinline muted></video><div class="scanBox"></div>
+  <div class="scanTxt" id="scanTxt">Inquadra il QR del pass</div><button class="btn sec" id="scanX" style="position:absolute;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#000a">Chiudi</button></div></dialog>
+
+<dialog id="dVoti"><form class="dl" onsubmit="return false"><h2>🏆 Risultati contest</h2><div class="note" id="votiNote"></div><div id="votiList" style="margin-top:10px"></div>
+  <div class="acts"><button type="button" class="btn sec" id="votiCopy">Copia</button><button type="button" class="btn" id="votiClose">Chiudi</button></div></form></dialog>
+
 <dialog id="dMenu"><form class="dl" id="fMenu">
   <h2>Menu</h2>
   <div class="sect" style="border:0;margin-top:4px">
@@ -255,6 +277,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
   </div>
   <div class="sect">
     <h3>Liste</h3>
+    <div class="acts" style="justify-content:flex-start;margin-top:0"><button type="button" class="btn sec" id="votiBtn">🏆 Risultati contest</button></div>
     <div class="note">Aprono l'elenco dell'evento scelto, da leggere o mandare su WhatsApp.</div>
     <div class="acts" style="justify-content:flex-start"><button type="button" class="btn sec" id="copyScar">Classifica scarichi</button><button type="button" class="btn sec" id="copyFoto">Lista foto</button></div>
   </div>
@@ -496,7 +519,7 @@ $('rotate').onclick=async()=>{if(!await ask('Cambiare i link dello staff?','I li
   try{const j=await call({a:'chiavi',nuove:1});if(!j.chiavi)throw new Error('campo');chiavi=j.chiavi;store.set('chiavi',chiavi);paintMenu();toast('Link dello staff cambiati: mandali di nuovo')}catch(x){toast('Non riuscito: '+x.message)}};
 function applyRuolo(){const adm=ruolo==='admin';
   document.querySelectorAll('#fMenu .sect').forEach((x,i)=>{if(x.querySelector('#shareSeg'))x.hidden=!adm;if(x.querySelector('[data-m]'))x.hidden=ruolo==='gara'});
-  $('evNew').hidden=!adm;$('evForm').hidden=!adm;
+  $('evNew').hidden=!adm;$('evForm').hidden=!adm;$('scanBtn').hidden=ruolo==='gara';$('votiBtn').hidden=!adm;
   if(ruolo==='gara'&&mode!=='gara')setMode('gara');}
 $('fMenu').addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m){setMode(m.dataset.m);paintMenu();$('dMenu').close();return}
   const s=e.target.closest('[data-s]');if(s){shareM=s.dataset.s;paintMenu()}});
@@ -527,7 +550,11 @@ function paintEv(){const l=eventi.filter(x=>!x.archiviato).concat(eventi.filter(
 function formEv(x){evEdit=x;$('evForm').style.display='';$('evFormT').textContent=x?'Modifica evento':'Nuovo evento';
   $('fNome').value=x?x.nome:'';$('fData').value=x&&/^\d{4}-/.test(x.data)?x.data:'';$('fOra').value=x?x.ora:'';$('fLuogo').value=x?x.luogo:'';
   $('fPrezzo').value=x?(x.prezzo||''):'';$('fPrezzoS').value=x?(x.prezzoScarichi||''):'';evChiuse=x?!!x.chiuse:false;locNew=null;locDel=false;paintLoc(x&&x.locandina);
-  $('fArch').style.display=x?'':'none';$('fDel').style.display=x?'':'none';$('fArch').textContent=x&&x.archiviato?'Ripristina':'Archivia';paintChiuse()}
+  $('fArch').style.display=x?'':'none';$('fDel').style.display=x?'':'none';$('fArch').textContent=x&&x.archiviato?'Ripristina':'Archivia';paintChiuse();
+  $('fInfo').value=x?(x.info||''):'';$('fIg').value=x&&x.instagram?'@'+x.instagram:'';$('fFot').value=x?(x.fotografi||''):'';evClass=x?!!x.classificaLive:false;evVoto=x?!!x.votoAttivo:false;paintFlags()}
+let evClass=false,evVoto=false;
+function paintFlags(){[['fClass',evClass],['fVoto',evVoto]].forEach(([i,v])=>{$(i).classList.toggle('on',v);$(i).dataset.o='pagato';$(i).querySelector('.ck').textContent=v?'✓':''})}
+$('fClass').onclick=()=>{evClass=!evClass;paintFlags()};$('fVoto').onclick=()=>{evVoto=!evVoto;paintFlags()};
 let locNew=null,locDel=false;
 function paintLoc(v){const u=locNew||(!locDel&&imgUrl(v)),im=$('fLocPrev');im.hidden=!u;if(u)im.src=u;$('fLocTxt').hidden=!!u;$('fLocDel').hidden=!u}
 function shrinkImg(file,max,q){return new Promise((ok,ko)=>{const url=URL.createObjectURL(file),im=new Image();
@@ -543,11 +570,11 @@ $('evNew').onclick=()=>formEv(null);
 $('fChiuse').onclick=()=>{evChiuse=!evChiuse;paintChiuse()};
 $('evList').onclick=e=>{const b=e.target.closest('[data-ev]');if(!b)return;if(b.dataset.ev!==ev){selEv(b.dataset.ev)}paintEv();if(ruolo==='admin')formEv(curEv());else $('dEv').close()};
 function selEv(id){ev=id;store.set('ev',ev);rows=[];lastSig='';const x=curEv();if(x)cfg=Object.assign({},cfg,x);render();refresh()}
-async function saveEv(extra){const d=Object.assign({a:'evento',id:evEdit?evEdit.id:'',nome:$('fNome').value.trim(),data:$('fData').value,ora:$('fOra').value.trim(),luogo:$('fLuogo').value.trim(),prezzo:+$('fPrezzo').value||0,prezzoScarichi:+$('fPrezzoS').value||0,chiuse:evChiuse?1:0},extra||{});
+async function saveEv(extra){const d=Object.assign({a:'evento',id:evEdit?evEdit.id:'',nome:$('fNome').value.trim(),data:$('fData').value,ora:$('fOra').value.trim(),luogo:$('fLuogo').value.trim(),prezzo:+$('fPrezzo').value||0,prezzoScarichi:+$('fPrezzoS').value||0,chiuse:evChiuse?1:0,info:$('fInfo').value,instagram:$('fIg').value.trim(),fotografi:$('fFot').value,classificaLive:evClass?1:0,votoAttivo:evVoto?1:0},extra||{});
   if(!evEdit&&!d.nome){toast('Scrivi il nome dell\'evento');return}
   if(locNew)d.locandinaImg=locNew;else if(locDel)d.locandina='';
   $('fSave').disabled=true;$('fSave').textContent=locNew?'Carico…':'Salva';
-  try{const j=await (locNew?callPost(d):call(d));if(!j.eventi)throw new Error('campo');eventi=j.eventi;store.set('eventi',eventi);
+  try{const j=await (locNew||(d.info+d.fotografi).length>600?callPost(d):call(d));if(!j.eventi)throw new Error('campo');eventi=j.eventi;store.set('eventi',eventi);
     const arch=extra&&extra.archiviato==='1',alt=eventi.find(x=>!x.archiviato);
     if(!evEdit)selEv(j.id);else if(arch&&alt&&evEdit.id===ev)selEv(alt.id);else{const x=curEv();if(x){cfg=Object.assign({},cfg,x);render()}}
     paintEv();formEv(curEv());toast(!evEdit?'Evento creato':arch?'Evento archiviato':extra&&extra.archiviato==='0'?'Evento ripristinato':'Evento salvato')}
@@ -567,6 +594,45 @@ $('fDel').onclick=async()=>{const x=evEdit;if(!x)return;
     if(x.id===ev){const alt=eventi.find(y=>!y.archiviato)||eventi[0];if(alt)selEv(alt.id);else{ev=null;store.set('ev',null);rows=[];lastSig='';render();refresh()}}
     paintEv();formEv(curEv());toast('Evento eliminato')}
   catch(e){toast(e.message==='campo'?'Per eliminare aggiorna lo script Google':'Non eliminato: '+e.message)}};
+
+/* ---------- pass QR e ricerca rapida ---------- */
+$('q').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const v=$('q').value.trim();if(v.startsWith('RUR|')){e.preventDefault();apriPass(v);return}
+  const q=v.toLowerCase().replace(/\s+/g,'');if(!q)return;const m=rows.filter(p=>[name(p),ig(p),val(p,'auto'),val(p,'targa')].join(' ').toLowerCase().replace(/\s+/g,'').includes(q));
+  if(m.length===1){e.preventDefault();$('q').blur();mode==='gara'?openDb(m[0]):openIn(m[0])}});
+function apriPass(txt){const p3=String(txt).split('|');if(p3[0]!=='RUR'||p3.length<3){toast('QR non valido');return false}
+  if(ev&&p3[1]!==ev){const e2=eventi.find(x=>x.id===p3[1]);toast('Questo pass è per '+(e2?e2.nome:'un altro evento'));return false}
+  const p=rows.find(r=>r.id===p3[2]);if(!p){toast('Pass non trovato: aggiorna la lista e riprova');return false}
+  $('q').value='';render();
+  if(val(p,'entrato'))toast(name(p)+' ha già fatto il check-in alle '+(p.ora||'—'));
+  try{navigator.vibrate&&navigator.vibrate([40,40,40])}catch(x){}
+  mode==='gara'?openDb(p):openIn(p);return true}
+let scanStream=null,scanOn=false,detector=null;
+async function startScan(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Fotocamera non disponibile: usa la ricerca');return}
+  try{scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})}catch(x){toast('Permesso fotocamera negato: usa la ricerca');return}
+  $('scanV').srcObject=scanStream;await $('scanV').play().catch(()=>{});$('dScan').showModal();scanOn=true;$('scanTxt').textContent='Inquadra il QR del pass';
+  if('BarcodeDetector' in window){try{detector=new BarcodeDetector({formats:['qr_code']})}catch(x){detector=null}}
+  if(!detector&&!window.jsQR){await new Promise(ok=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';sc.onload=sc.onerror=ok;document.head.appendChild(sc)})}
+  const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+  const tick=async()=>{if(!scanOn)return;const v=$('scanV');
+    if(v.readyState>=2){let txt='';
+      try{if(detector){const r=await detector.detect(v);if(r[0])txt=r[0].rawValue}
+        else if(window.jsQR){const w=Math.min(640,v.videoWidth),h=Math.round(w*v.videoHeight/v.videoWidth);cv.width=w;cv.height=h;cx.drawImage(v,0,0,w,h);const r=jsQR(cx.getImageData(0,0,w,h).data,w,h);if(r)txt=r.data}}catch(x){}
+      if(txt){if(txt.startsWith('RUR|')){stopScan();apriPass(txt);return}$('scanTxt').textContent='Questo non è un pass Revved Up Rebels'}}
+    requestAnimationFrame(tick)};
+  tick()}
+function stopScan(){scanOn=false;try{scanStream&&scanStream.getTracks().forEach(t=>t.stop())}catch(x){}scanStream=null;if($('dScan').open)$('dScan').close()}
+$('scanBtn').onclick=startScan;$('scanX').onclick=stopScan;$('dScan').addEventListener('close',()=>{if(scanOn)stopScan()});
+
+/* ---------- risultati contest ---------- */
+let votiTxt='';
+$('votiBtn').onclick=async()=>{$('votiList').innerHTML='<div class="note">Carico…</div>';$('votiNote').textContent='';$('dVoti').showModal();
+  try{const j=await call({a:'voti'});const l=j.risultati||[];
+    $('votiNote').textContent=(j.attivo?'Voto aperto':'Voto non attivo per questo evento')+' · '+j.totale+' voti';
+    $('votiList').innerHTML=l.length?l.map((x,i)=>`<div class="vr"><span class="n">${i<3?['🥇','🥈','🥉'][i]:(i+1)+'°'}</span><div><b>${esc(x.nome||x.chi)}</b><small>${esc(x.auto)} · ${esc(x.chi)}</small></div><span class="v">${x.voti}</span></div>`).join(''):'<div class="note">Ancora nessun voto.</div>';
+    votiTxt='RISULTATI CONTEST – '+(cfg.nome||'')+'\n'+l.map((x,i)=>(i+1)+'° '+(x.nome||x.chi)+' – '+x.auto+' – '+x.voti+' voti').join('\n')}
+  catch(x){$('votiList').innerHTML='<div class="note">'+(x.message==='permesso'?'Solo chi ha il link da amministratore vede i risultati.':'Per i risultati aggiorna lo script Google.')+'</div>'}};
+$('votiClose').onclick=()=>$('dVoti').close();$('votiCopy').onclick=()=>votiTxt&&copy(votiTxt,'Risultati copiati');
 
 applyRuolo();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname!=='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{});
