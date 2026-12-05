@@ -39,6 +39,8 @@ h2{font-size:26px;margin:6px 0 12px}
 .cta i{font-style:normal;font:800 11px Barlow,sans-serif;background:var(--red);color:#fff;border-radius:5px;padding:1px 5px;margin-left:6px}
 .cta{margin-left:auto;background:var(--red);color:#fff;border-radius:12px;padding:10px 18px;font:800 19px "Barlow Condensed",sans-serif;min-height:46px;display:inline-flex;align-items:center}
 .ev.closed .cta{background:transparent;border:2px solid var(--line);color:var(--mut)}
+.cta.ok,.ev.closed .cta.ok{background:#1f9d55;border:0;color:#fff;flex-direction:column;line-height:1.05}
+.cta.ok small{font:600 12px Barlow,sans-serif;opacity:.9;margin-top:2px}
 @media(max-width:420px){.cta{margin-left:0;width:100%;justify-content:center}}
 .empty,.err{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:center;color:var(--mut)}
 .empty b,.err b{display:block;color:var(--ink);font:800 24px "Barlow Condensed",sans-serif;margin-bottom:4px}
@@ -93,7 +95,16 @@ function card(e){const d=parse(e.data),closed=!!e.chiuse,app=location.hostname==
     <div class="date${d?'':' nd'}">${d?`<b>${d.getDate()}</b><span>${esc(d.toLocaleDateString('it-IT',{month:'short'}).replace('.',''))}</span>`:'<b>?</b><span>data</span>'}</div>
     <div><h3>${esc(e.nome)}</h3><div class="meta">${esc(meta||'Data e luogo in arrivo')}</div>
     <div class="row">${(()=>{if(!d)return'';const g=Math.ceil((d-new Date(new Date().setHours(0,0,0,0)))/864e5);return g>1?`<span class="pill">⏳ tra ${g} giorni</span>`:g===1?'<span class="pill">⏳ domani</span>':g===0?'<span class="pill open">🔥 oggi</span>':''})()}<span class="pill${closed?'':' open'}">${closed?'Iscrizioni chiuse':'Iscrizioni aperte'}</span>${+e.prezzo?`<span class="pill">Contributo ${esc(eur(e.prezzo))}</span>`:''}</div></div>
-    <div class="btns"><a class="cta" href="${esc(link)}">${closed?'Dettagli':'Iscriviti →'}</a>${mc!=='off'?`<a class="cta g2" href="${esc(gara('scarichi'))}">🔊 Gara scarichi${mc==='live'?' <i>LIVE</i>':''}</a>`:''}${mv!=='off'?`<a class="cta g2" href="${esc(gara('contest'))}">🏆 Auto più bella${mv==='voto'?' <i>VOTA</i>':''}</a>`:''}</div></div>`}
+    <div class="btns"><a class="cta" data-ev="${esc(e.id)}" data-cl="${closed?1:0}" href="${esc(link)}">${closed?'Dettagli':'Iscriviti →'}</a>${mc!=='off'?`<a class="cta g2" href="${esc(gara('scarichi'))}">🔊 Gara scarichi${mc==='live'?' <i>LIVE</i>':''}</a>`:''}${mv!=='off'?`<a class="cta g2" href="${esc(gara('contest'))}">🏆 Auto più bella${mv==='voto'?' <i>VOTA</i>':''}</a>`:''}</div></div>`}
+/* telefono gia iscritto: bottone "Gia iscritto - mostra pass" */
+function segna(id){document.querySelectorAll('.cta[data-ev="'+CSS.escape(id)+'"]').forEach(a=>{a.classList.add('ok');a.innerHTML='✓ Già iscritto<small>Mostra iscrizione e pass</small>'})}
+function giaIscritto(lista){let fatte={},dev='';
+  try{fatte=JSON.parse(localStorage.getItem('rur-iscr.fatte')||'{}')||{};dev=JSON.parse(localStorage.getItem('rur-iscr.dev')||'""')||''}catch(x){}
+  Object.keys(fatte).forEach(segna);
+  if(!dev)return;
+  lista.slice(0,8).forEach(e=>{if(fatte[e.id])return;
+    fetch('https://script.google.com/macros/s/'+SCRIPT_ID+'/exec?'+new URLSearchParams({a:'controlla',e:e.id,r:e.r||'',dev}))
+      .then(r=>r.json()).then(j=>{if(j.ok&&j.pass&&j.pass.some(p=>p&&p.ev===e.id))segna(e.id)}).catch(()=>{})})}
 async function load(){
   try{
     const r=await fetch('https://script.google.com/macros/s/'+SCRIPT_ID+'/exec?a=pubblici');const j=await r.json();
@@ -103,6 +114,7 @@ async function load(){
     const futuri=ev.filter(e=>!parse(e.data)||parse(e.data)>=oggi),passati=ev.filter(e=>parse(e.data)&&parse(e.data)<oggi).reverse();
     $('list').innerHTML=futuri.length?futuri.map(card).join(''):'<div class="empty"><b>Nessun evento in programma</b>Seguici su Instagram per sapere quando apriamo le iscrizioni.</div>';
     if(passati.length){$('pastBox').hidden=false;$('pastT').textContent='Eventi passati ('+passati.length+')';$('past').innerHTML=passati.map(card).join('')}
+    giaIscritto(futuri);
   }catch(x){
     $('list').innerHTML=x instanceof TypeError?'<div class="err"><b>Eventi non disponibili</b>Controlla la connessione e ricarica la pagina.</div>':'<div class="err"><b>Eventi in aggiornamento</b>Riprova tra poco.</div>';
   }
