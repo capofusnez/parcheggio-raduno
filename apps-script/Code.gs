@@ -619,18 +619,29 @@ function risultatiVoto_() {
   return { ok: true, risultati: l, totale: tot, attivo: modoContest_(CUR_EV) === 'voto', modo: modoContest_(CUR_EV) };
 }
 // foto dell'evento: le immagini messe nella cartella Drive "Foto raduni / <evento> / Galleria"
+// galleria: cartella Drive "Galleria" dell'evento + le cartelle Drive incollate nel campo "Link alle foto"
 function galleria_() {
-  var dir = cartellaEvento_(CUR_EV), it = dir.getFoldersByName('Galleria');
-  var g = it.hasNext() ? it.next() : dir.createFolder('Galleria');
-  var files = g.getFiles(), l = [];
-  while (files.hasNext() && l.length < 300) {
-    var f = files.next();
-    if (!/^image\//.test(f.getMimeType())) continue;
-    try { if (f.getSharingAccess() !== DriveApp.Access.ANYONE_WITH_LINK) f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (x) {}
-    l.push({ id: f.getId(), t: f.getDateCreated().getTime() });
+  var ck = 'GAL_' + CUR_EV.id + '_' + Utilities.base64EncodeWebSafe(String(CUR_EV.fotografi || '')).slice(0, 60), cache = CacheService.getScriptCache();
+  var c = cache.get(ck); if (c) return JSON.parse(c);
+  var cartelle = [], l = [], visti = {};
+  try { var dir = cartellaEvento_(CUR_EV), it = dir.getFoldersByName('Galleria'); cartelle.push(it.hasNext() ? it.next() : dir.createFolder('Galleria')); } catch (x) {}
+  String(CUR_EV.fotografi || '').replace(/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([\w-]{10,})/g, function (m, id) {
+    try { cartelle.push(DriveApp.getFolderById(id)); } catch (x) {} return m; });
+  function leggi(g, liv) {
+    var files = g.getFiles();
+    while (files.hasNext() && l.length < 400) {
+      var f = files.next(), id = f.getId();
+      if (visti[id] || !/^image\//.test(f.getMimeType())) continue; visti[id] = 1;
+      try { if (f.getSharingAccess() !== DriveApp.Access.ANYONE_WITH_LINK) f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (x) {}
+      l.push({ id: id, t: f.getDateCreated().getTime() });
+    }
+    if (liv < 1) { var sub = g.getFolders(); while (sub.hasNext() && l.length < 400) leggi(sub.next(), liv + 1); }
   }
+  cartelle.forEach(function (g) { try { leggi(g, 0); } catch (x) {} });
   l.sort(function (a, b) { return a.t - b.t; });
-  return { ok: true, foto: l.map(function (x) { return x.id; }) };
+  var out = { ok: true, foto: l.map(function (x) { return x.id; }) };
+  try { cache.put(ck, JSON.stringify(out), 300); } catch (x) {}
+  return out;
 }
 
 // risultati del contest senza dati personali (per la pagina pubblica)

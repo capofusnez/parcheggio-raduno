@@ -94,7 +94,10 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-of
 dialog.lb{border:0;padding:0;background:#000;max-width:100vw;max-height:100vh;width:100vw;height:100vh}
 dialog.lb::backdrop{background:#000}
 dialog.lb img,dialog.lb canvas{width:100%;height:100%;object-fit:contain;display:block}
-dialog.lb .x{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;width:48px;height:48px;border-radius:99px;border:0;background:#fff2;color:#fff;font-size:24px;cursor:pointer}
+dialog.lb .lbN{position:fixed;top:calc(24px + env(safe-area-inset-top));left:16px;color:#fff;font:700 14px Barlow,sans-serif;background:#0008;border-radius:99px;padding:6px 12px}
+dialog.lb .lbA{position:fixed;top:50%;transform:translateY(-50%);width:52px;height:72px;border:0;border-radius:14px;background:#0007;color:#fff;font-size:44px;line-height:1;cursor:pointer}
+dialog.lb .lbA.p{left:8px}dialog.lb .lbA.n{right:8px}
+dialog.lb .x{z-index:2;position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;width:48px;height:48px;border-radius:99px;border:0;background:#fff2;color:#fff;font-size:24px;cursor:pointer}
 .qrfull{background:#fff;display:grid;place-items:center}
 </style>
 </head>
@@ -172,7 +175,7 @@ dialog.lb .x{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px
   </div>
 
   <div class="card sec" id="secInfo" hidden><h2>Info utili</h2><div class="infotxt" id="infoTxt"></div><a class="mini" id="igBtn" target="_blank" rel="noopener" style="margin-top:12px" hidden></a></div>
-  <div class="card sec" id="secFoto" hidden><h2>📸 Foto dell'evento</h2><div class="links" id="fotoLinks"></div><div class="gal" id="gal" style="margin-top:10px"></div></div>
+  <div class="card sec" id="secFoto" hidden><h2>📸 Foto dell'evento <small id="galN" style="font:600 14px Barlow,sans-serif;color:var(--mut)"></small></h2><div class="links" id="fotoLinks"></div><div class="gal" id="gal" style="margin-top:10px"></div></div>
   <img class="loc" alt="Locandina dell'evento" id="loc" hidden>
 </main>
 <dialog class="lb" id="lb"><button class="x" id="lbX" aria-label="Chiudi">✕</button><div id="lbIn" style="width:100%;height:100%"></div></dialog>
@@ -297,19 +300,30 @@ function extras(){
   if(EV.info||EV.instagram){$('secInfo').hidden=false;$('infoTxt').textContent=EV.info||'';
     if(EV.instagram){const ig=$('igBtn');ig.hidden=false;ig.href='https://instagram.com/'+encodeURIComponent(EV.instagram);ig.textContent='📷 Seguici su Instagram @'+EV.instagram}}
   const fl=linkFoto(EV.fotografi);
-  if(fl.length){$('secFoto').hidden=false;$('fotoLinks').innerHTML=fl.map(x=>`<a class="mini" href="${escH(x.u)}" target="_blank" rel="noopener">📸 ${escH(x.n)}</a>`).join('')}
-  get({a:'galleria'}).then(j=>{if(j.foto&&j.foto.length){$('secFoto').hidden=false;
-    $('gal').innerHTML=j.foto.map(id=>`<img loading="lazy" alt="Foto evento" data-id="${escH(id)}" src="https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w400">`).join('')}}).catch(()=>{});
+  const links=a=>$('fotoLinks').innerHTML=a.map(x=>`<a class="mini" href="${escH(x.u)}" target="_blank" rel="noopener">📸 ${escH(x.n)}</a>`).join('');
+  if(fl.length){$('secFoto').hidden=false;links(fl);if(fl.some(x=>x.drive))$('gal').innerHTML='<div class="note">Carico le foto…</div>'}
+  get({a:'galleria'}).then(j=>{if(j.foto&&j.foto.length){$('secFoto').hidden=false;GAL=j.foto;links(fl.filter(x=>!x.drive));
+    $('galN').textContent=j.foto.length+' foto';
+    $('gal').innerHTML=j.foto.map((id,i)=>`<img loading="lazy" alt="Foto evento" data-i="${i}" src="https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w400">`).join('');
+    if(h.get('foto'))setTimeout(()=>$('secFoto').scrollIntoView({behavior:'smooth'}),300)}
+    else if(fl.some(x=>x.drive))$('gal').innerHTML=''}).catch(()=>{if(fl.some(x=>x.drive))$('gal').innerHTML=''});
   linksGara();
 }
-$('gal').onclick=e=>{const i=e.target.closest('img');if(!i)return;lb(`<img alt="" src="https://drive.google.com/thumbnail?id=${encodeURIComponent(i.dataset.id)}&sz=w2000">`)};
+let GAL=[],GI=0;
+function galShow(){GI=(GI+GAL.length)%GAL.length;$('lbIn').innerHTML=`<img alt="" src="https://drive.google.com/thumbnail?id=${encodeURIComponent(GAL[GI])}&sz=w2000"><div class="lbN">${GI+1} / ${GAL.length}</div>${GAL.length>1?'<button class="lbA p" aria-label="Precedente">‹</button><button class="lbA n" aria-label="Successiva">›</button>':''}`;
+  const nx=GAL[(GI+1)%GAL.length];if(nx)new Image().src='https://drive.google.com/thumbnail?id='+encodeURIComponent(nx)+'&sz=w2000'}
+$('gal').onclick=e=>{const i=e.target.closest('img');if(!i)return;GI=+i.dataset.i;$('lbIn').className='';galShow();$('lb').showModal()};
+$('lbIn').onclick=e=>{const b=e.target.closest('.lbA');if(!b)return;GI+=b.classList.contains('n')?1:-1;galShow()};
+(()=>{let x0=null;$('lbIn').addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+  $('lbIn').addEventListener('touchend',e=>{if(x0==null||!GAL.length||!$('lbIn').querySelector('.lbN'))return;const d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>50){GI+=d<0?1:-1;galShow()}},{passive:true})})();
+document.addEventListener('keydown',e=>{if(!$('lb').open||!$('lbIn').querySelector('.lbN'))return;if(e.key==='ArrowRight'){GI++;galShow()}if(e.key==='ArrowLeft'){GI--;galShow()}});
 function lb(html){$('lbIn').innerHTML=html;$('lb').showModal()}
 $('lbX').onclick=()=>$('lb').close();
 function linkFoto(t){return String(t||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const p=x.split('|').map(y=>y.trim());
   let u=p.find(y=>/^(https?:\/\/|www\.|[\w-]+(\.[\w-]+)+\/)/i.test(y));if(!u)return null;const n=p.find(y=>y!==u)||(/photos|goo\.gl/i.test(u)?'Album Google Foto':/drive/i.test(u)?'Cartella foto':'Foto');
-  return{n,u:/^https?:\/\//i.test(u)?u.replace(/^http:/i,'https:'):'https://'+u}}).filter(Boolean)}
+  u=/^https?:\/\//i.test(u)?u.replace(/^http:/i,'https:'):'https://'+u;return{n,u,drive:/drive\.google\.com\/drive\/(u\/\d+\/)?folders\//i.test(u)}}).filter(Boolean)}
 function linksGara(){const fl=linkFoto(EV.fotografi);if(fl.length){const b=document.createElement('div');b.className='acts2';b.style.marginTop='0';
-    b.innerHTML=fl.length===1?`<a class="mini" href="${escH(fl[0].u)}" target="_blank" rel="noopener">📸 Guarda le foto</a>`:`<a class="mini" href="#secFoto">📸 Guarda le foto (${fl.length})</a>`;
+    b.innerHTML=fl.length===1&&!fl[0].drive?`<a class="mini" href="${escH(fl[0].u)}" target="_blank" rel="noopener">📸 Guarda le foto</a>`:`<a class="mini" href="#secFoto" onclick="$('secFoto').scrollIntoView({behavior:'smooth'});return false">📸 Guarda le foto</a>`;
     $('evBar').hidden=false;$('evBar').appendChild(b)}
 const mc=EV.classifica||(EV.classificaLive?'live':'off'),mv=EV.contest||(EV.votoAttivo?'voto':'off');if(mc==='off'&&mv==='off')return;
   const q='#s='+S+'&e='+E+'&r='+R,u=t=>'gara'+(IN_APP?'.html':'')+q+'&t='+t;
