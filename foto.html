@@ -36,6 +36,8 @@ dialog.lb img{width:100%;height:100%;object-fit:contain;display:block}
 .lbN{position:fixed;top:calc(24px + env(safe-area-inset-top));left:16px;color:#fff;font:700 14px Barlow,sans-serif;background:#0008;border-radius:99px;padding:6px 12px}
 .lbA{position:fixed;top:50%;transform:translateY(-50%);width:52px;height:72px;border:0;border-radius:14px;background:#0007;color:#fff;font-size:44px;line-height:1;cursor:pointer}
 .lbA.p{left:8px}.lbA.n{right:8px}
+.lbD{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));display:inline-flex;align-items:center;gap:8px;height:50px;padding:0 22px;border-radius:99px;background:var(--red);color:#fff;text-decoration:none;font:800 18px "Barlow Condensed",sans-serif}
+.dlall{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:12px;background:var(--red);color:#fff;text-decoration:none;font:800 18px "Barlow Condensed",sans-serif;margin-bottom:12px}
 .lbX{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;width:48px;height:48px;border-radius:99px;border:0;background:#fff2;color:#fff;font-size:24px;cursor:pointer}
 a:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 </style>
@@ -50,7 +52,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset
 <main>
   <div class="card" id="box"><h2>Un attimo…</h2><div class="note">Carico le foto.</div></div>
 </main>
-<dialog class="lb" id="lb"><div id="lbIn" style="width:100%;height:100%"></div><button class="lbA p" id="lbP" aria-label="Precedente">‹</button><button class="lbA n" id="lbNx" aria-label="Successiva">›</button><div class="lbN" id="lbC"></div><button class="lbX" id="lbX" aria-label="Chiudi">✕</button></dialog>
+<dialog class="lb" id="lb"><div id="lbIn" style="width:100%;height:100%"></div><button class="lbA p" id="lbP" aria-label="Precedente">‹</button><button class="lbA n" id="lbNx" aria-label="Successiva">›</button><div class="lbN" id="lbC"></div><a class="lbD" id="lbD" target="_blank" rel="noopener">⬇ Scarica</a><button class="lbX" id="lbX" aria-label="Chiudi">✕</button></dialog>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -70,7 +72,7 @@ function linkFoto(t){return String(t||'').split('\n').map(x=>x.trim()).filter(Bo
   let u=p.find(y=>/^(https?:\/\/|www\.|[\w-]+(\.[\w-]+)+\/)/i.test(y));if(!u)return null;const n=p.find(y=>y!==u)||(/photos|goo\.gl/i.test(u)?'Album Google Foto':/drive/i.test(u)?'Apri la cartella su Drive':'Foto');
   u=/^https?:\/\//i.test(u)?u.replace(/^http:/i,'https:'):'https://'+u;return{n,u,drive:/drive\.google\.com\/drive\/(u\/\d+\/)?folders\//i.test(u)}}).filter(Boolean)}
 let GAL=[],GI=0;
-function show(){GI=(GI+GAL.length)%GAL.length;$('lbIn').innerHTML=`<img alt="Foto ${GI+1}" src="${thumb(GAL[GI],2000)}">`;$('lbC').textContent=(GI+1)+' / '+GAL.length;
+function show(){GI=(GI+GAL.length)%GAL.length;$('lbIn').innerHTML=`<img alt="Foto ${GI+1}" src="${thumb(GAL[GI],2000)}">`;$('lbC').textContent=(GI+1)+' / '+GAL.length;$('lbD').href='https://drive.google.com/uc?export=download&id='+encodeURIComponent(GAL[GI]);
   $('lbP').hidden=$('lbNx').hidden=GAL.length<2;if(GAL.length>1)new Image().src=thumb(GAL[(GI+1)%GAL.length],2000)}
 $('lbP').onclick=()=>{GI--;show()};$('lbNx').onclick=()=>{GI++;show()};$('lbX').onclick=()=>$('lb').close();
 let x0=null;$('lb').addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
@@ -84,7 +86,8 @@ async function load(){
   let foto=[];try{foto=(await get({a:'galleria'})).foto||[]}catch(x){}
   GAL=foto;
   const altri=fl.filter(x=>!x.drive||!foto.length);
-  box.innerHTML=(foto.length?`<div class="cnt">${foto.length} foto · tocca per ingrandire</div><div class="gal" id="gal">${foto.map((id,i)=>`<img loading="lazy" alt="Foto ${i+1}" data-i="${i}" src="${thumb(id,400)}">`).join('')}</div>`
+  const cart=fl.find(x=>x.drive);
+  box.innerHTML=(foto.length?`${cart?`<a class="dlall" href="${esc(cart.u)}" target="_blank" rel="noopener">⬇ Scarica tutte le foto</a>`:''}<div class="cnt">${foto.length} foto · tocca per ingrandire e scaricare</div><div class="gal" id="gal">${foto.map((id,i)=>`<img loading="lazy" alt="Foto ${i+1}" data-i="${i}" src="${thumb(id,400)}">`).join('')}</div>`
     :`<h2>Foto in arrivo</h2><div class="note">${altri.length?'Le trovi qui sotto.':'Le foto verranno pubblicate dopo l\'evento.'}</div>`)
     +(altri.length?`<div class="links">${altri.map(x=>`<a class="mini" href="${esc(x.u)}" target="_blank" rel="noopener">📸 ${esc(x.n)}</a>`).join('')}</div>`:'');
   const g=$('gal');if(g)g.onclick=e=>{const i=e.target.closest('img');if(!i)return;GI=+i.dataset.i;show();$('lb').showModal()};
