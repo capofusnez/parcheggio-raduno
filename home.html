@@ -111,7 +111,8 @@ async function load(){
     if(!j.ok)throw new Error(j.errore||'errore');
     const oggi=new Date();oggi.setHours(0,0,0,0);
     const ev=j.eventi.slice().sort((a,b)=>(parse(a.data)||9e15)-(parse(b.data)||9e15));
-    const futuri=ev.filter(e=>!parse(e.data)||parse(e.data)>=oggi),passati=ev.filter(e=>parse(e.data)&&parse(e.data)<oggi).reverse();
+    const pass=e=>e.archiviato||(parse(e.data)&&parse(e.data)<oggi);
+    const futuri=ev.filter(e=>!pass(e)),passati=ev.filter(pass).reverse();
     $('list').innerHTML=futuri.length?futuri.map(card).join(''):'<div class="empty"><b>Nessun evento in programma</b>Seguici su Instagram per sapere quando apriamo le iscrizioni.</div>';
     if(passati.length){$('pastBox').hidden=false;$('pastT').textContent='Eventi passati ('+passati.length+')';$('past').innerHTML=passati.map(card).join('')}
     giaIscritto(futuri);
