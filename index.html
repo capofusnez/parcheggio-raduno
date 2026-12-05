@@ -279,8 +279,8 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
     <div id="qr"></div>
     <div class="linkbox" id="linkTxt" hidden></div>
     <div class="acts"><button type="button" class="btn sec" id="shareBtn">Invia link</button><button type="button" class="btn sec" id="copyBtn">Copia link</button></div>
-    <button type="button" class="btn sec w" id="rotate" style="margin-top:10px;font-size:15px">Cambia i link dello staff</button>
-    <div class="note">Usalo se un link di ingresso o gara è finito a chi non doveva: i vecchi smettono di funzionare.</div>
+    <div id="rotBox"><button type="button" class="btn sec w" id="rotate" style="margin-top:10px;font-size:15px">Cambia i link dello staff</button>
+    <div class="note">Usalo se un link di ingresso o gara è finito a chi non doveva: i vecchi smettono di funzionare.</div></div>
   </div>
   <div class="sect">
     <h3>Liste</h3>
@@ -515,6 +515,7 @@ $('fEdit').onsubmit=async e=>{e.preventDefault();
 let shareM='ingresso';
 function paintMenu(){document.querySelectorAll('#fMenu [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
   document.querySelectorAll('#shareSeg [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===shareM));
+  $('rotBox').hidden=shareM==='iscrizione';
   const l=appLink(shareM);
   $('rotate').hidden=shareM==='iscrizione';
   $('shareTxt').textContent=!l&&shareM!=='iscrizione'?'Per i link dello staff aggiorna lo script Google.':shareM==='iscrizione'?(l?'Pubblico: per i partecipanti. Si iscrivono con auto, targa e foto, e scelgono gara e foto. Non vedono la lista.':'Per il link di iscrizione aggiorna lo script Google (vedi istruzioni).'):shareM==='gara'?'Per chi misura i dB: vede solo i concorrenti in gara e può scrivere solo i dB. Non vede telefoni né email e non gestisce gli eventi.':'Per lo staff al cancello: check-in, pagamenti, gara e foto. Non può creare, modificare o eliminare eventi.';
