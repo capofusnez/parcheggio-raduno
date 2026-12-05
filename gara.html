@@ -19,6 +19,7 @@ h1{font:800 clamp(30px,8vw,44px)/1.05 "Barlow Condensed",sans-serif;margin:0}
 .backbtn{position:absolute;left:max(3vw,10px);top:calc(12px + env(safe-area-inset-top));z-index:5;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px 0 10px;border-radius:99px;background:#1f1f23cc;border:1px solid #3a3a42;color:#f3efe9;text-decoration:none;font:700 15px Barlow,sans-serif}
 @media(max-width:520px){.backbtn span{display:none}.backbtn{padding:0 14px;font-size:22px}header{padding-top:calc(66px + env(safe-area-inset-top))}}
 main{max-width:640px;margin:0 auto;padding:16px max(5vw,16px) calc(40px + env(safe-area-inset-bottom))}
+.tabs[hidden]{display:none}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
 .tabs a{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;border:2px solid var(--line);color:var(--ink);text-decoration:none;font:800 18px "Barlow Condensed",sans-serif}
 .tabs a.on{background:var(--red);border-color:var(--red);color:#fff}
