@@ -45,6 +45,14 @@ var FIELDS = [
   ['fotoForm', /ragazz|foto con|immagine|ombrell/i]
 ];
 
+// È la prima funzione del file, quindi è quella che parte se si preme "Esegui" per sbaglio: non fa niente.
+// Per aggiornare lo script basta Salva e poi Gestisci deployment → Nuova versione. NON serve premere Esegui.
+function nienteDaEseguire() {
+  Logger.log('Niente da eseguire: per aggiornare basta Salva e poi Gestisci deployment → Nuova versione.');
+}
+
+// ATTENZIONE: crea un NUOVO link da amministratore e quello vecchio smette di funzionare.
+// Il link nuovo si trova nel foglio, scheda "Link app".
 function creaLink() {
   var chiave = Utilities.getUuid().replace(/-/g, '').slice(0, 20);
   PropertiesService.getScriptProperties().setProperty('CHIAVE', chiave);
