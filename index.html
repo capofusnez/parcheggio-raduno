@@ -179,8 +179,8 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
   <div class="car" id="inCar"></div>
   <button type="button" class="opt" data-o="scarichi"><span class="ck"></span><div><b>Fa la gara scarichi?</b><span id="inScTxt">Entra nella lista della gara</span></div></button>
   <button type="button" class="opt" data-o="foto"><span class="ck"></span><div><b>Vuole le foto con le ragazze immagine?</b><span>Finisce nella lista foto</span></div></button>
-  <button type="button" class="opt" data-o="pagato"><span class="ck"></span><div><b>Ha pagato</b><span id="inPayTxt">Ingresso</span></div></button>
-  <div class="tot"><span class="note">Da incassare</span><b id="inTot">0 €</b></div>
+  <button type="button" class="opt" data-o="pagato"><span class="ck"></span><div><b>Ha fatto la donazione</b><span id="inPayTxt">Ingresso</span></div></button>
+  <div class="tot"><span class="note">Donazione</span><b id="inTot">0 €</b></div>
   <div class="acts">
     <button type="button" class="btn del" id="inOut" style="margin-right:auto">Annulla check-in</button>
     <button type="button" class="btn sec" id="inEdit">Dati</button>
@@ -231,7 +231,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
     <label for="fNome">Nome</label><input id="fNome" maxlength="80" placeholder="Rebels Xmas Meet">
     <div class="two"><div><label for="fData">Data</label><input id="fData" type="date"></div><div><label for="fOra">Ora</label><input id="fOra" placeholder="dalle 17:00"></div></div>
     <label for="fLuogo">Luogo</label><input id="fLuogo" placeholder="Stazione ENI Bertolo, Prata di Pordenone">
-    <div class="two"><div><label for="fPrezzo">Ingresso (€)</label><input id="fPrezzo" type="number" min="0" step="0.5" inputmode="decimal"></div><div><label for="fPrezzoS">Extra scarichi (€)</label><input id="fPrezzoS" type="number" min="0" step="0.5" inputmode="decimal"></div></div>
+    <div class="two"><div><label for="fPrezzo">Donazione ingresso (€)</label><input id="fPrezzo" type="number" min="0" step="0.5" inputmode="decimal"></div><div><label for="fPrezzoS">Donazione gara (€)</label><input id="fPrezzoS" type="number" min="0" step="0.5" inputmode="decimal"></div></div>
     <label for="fInfo">Info utili (food truck, sponsor, programma…)</label><textarea id="fInfo" rows="3" placeholder="Food truck: …&#10;Sponsor: …"></textarea>
     <label for="fIg">Instagram dell'evento</label><input id="fIg" placeholder="@revveduprebels" autocapitalize="off">
     <label for="fFot">📸 Link alle foto (Google Foto, Drive, fotografi)</label><textarea id="fFot" rows="2" placeholder="https://photos.app.goo.gl/…&#10;Mario Foto | https://…"></textarea>
@@ -393,7 +393,7 @@ const matchQ=p=>{const q=$('q').value.trim().toLowerCase();return !q||[name(p),i
 
 /* ---------- modalità ---------- */
 const FILT={
-  ingresso:{fuori:['Da fare check-in',p=>!val(p,'entrato')],dentro:['Check-in fatti',p=>val(p,'entrato')],nonpag:['Non pagati',p=>val(p,'entrato')&&!val(p,'pagato')],scarichi:['Gara scarichi',p=>val(p,'scarichi')],foto:['Foto',p=>val(p,'foto')],tutti:['Tutti',()=>true]},
+  ingresso:{fuori:['Da fare check-in',p=>!val(p,'entrato')],dentro:['Check-in fatti',p=>val(p,'entrato')],nonpag:['Senza donazione',p=>val(p,'entrato')&&!val(p,'pagato')],scarichi:['Gara scarichi',p=>val(p,'scarichi')],foto:['Foto',p=>val(p,'foto')],tutti:['Tutti',()=>true]},
   gara:{damisurare:['Da misurare',p=>dbv(p)==null],classifica:['Classifica',()=>true],tutti:['Tutti in gara',()=>true]}
 };
 function setMode(m){mode=m;store.set('mode',m);filter=m==='gara'?'damisurare':'fuori';
@@ -411,9 +411,9 @@ function render(){
 function renderIngresso(){
   const n=rows.length,c=k=>rows.filter(p=>val(p,k)).length;
   const inc=rows.reduce((s,p)=>s+(val(p,'pagato')?dovuto(val(p,'scarichi')):0),0);
-  const st=[['dentro',c('entrato')+'/'+n,'Check-in'],['nonpag',rows.filter(FILT.ingresso.nonpag[1]).length,'Non pagati'],['dentro',eur(inc),'Incassato'],['scarichi',c('scarichi'),'In gara'],['foto',c('foto'),'Foto']];
+  const st=[['dentro',c('entrato')+'/'+n,'Check-in'],['nonpag',rows.filter(FILT.ingresso.nonpag[1]).length,'Senza donazione'],['dentro',eur(inc),'Donazioni'],['scarichi',c('scarichi'),'In gara'],['foto',c('foto'),'Foto']];
   $('stats').style.setProperty('--n',5);
-  $('stats').innerHTML=st.map(([f,v,l])=>`<div class="st${filter===f&&l!=='Incassato'?' on':''}" data-f="${f}"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+  $('stats').innerHTML=st.map(([f,v,l])=>`<div class="st${filter===f&&l!=='Donazioni'?' on':''}" data-f="${f}"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
   chips();
   const list=rows.filter(FILT.ingresso[filter][1]).filter(matchQ).sort(byName);
   count(list.length,n);
@@ -422,7 +422,7 @@ function renderIngresso(){
   $('list').innerHTML=list.map(p=>{const inn=val(p,'entrato'),pay=val(p,'pagato');
     return `<button class="row${inn?' in':''}" data-id="${esc(p.id)}" style="grid-template-columns:minmax(0,1fr) auto">
     <div><div class="nm">${esc(name(p))}</div><div class="car">${esc([carTxt(p)||'—',ig(p)].filter(Boolean).join(' · '))}</div>
-    <div class="tags">${val(p,'scarichi')?'<span class="tag sc">Scarichi</span>':''}${val(p,'foto')?'<span class="tag ft">Foto</span>':''}${inn&&!pay?'<span class="tag np">Non pagato</span>':''}${inn&&pay?'<span class="tag pg">Pagato</span>':''}${/stesso telefono/.test(val(p,'note')||'')?`<span class="tag np" title="${esc(val(p,'note'))}">⚠ Stesso telefono</span>`:''}</div></div>
+    <div class="tags">${val(p,'scarichi')?'<span class="tag sc">Scarichi</span>':''}${val(p,'foto')?'<span class="tag ft">Foto</span>':''}${inn&&!pay?'<span class="tag np">Senza donazione</span>':''}${inn&&pay?'<span class="tag pg">Donazione ✓</span>':''}${/stesso telefono/.test(val(p,'note')||'')?`<span class="tag np" title="${esc(val(p,'note'))}">⚠ Stesso telefono</span>`:''}</div></div>
     <span class="go ${inn?'yes':'no'}">${inn?`Dentro ✓${p.ora&&!pendingFor(p.id,'entrato')?`<small>${esc(p.ora)}</small>`:''}`:'Check-in'}</span></button>`}).join('');
 }
 
@@ -478,13 +478,13 @@ function openIn(p){cur=p;const inn=val(p,'entrato');
 function paintIn(){document.querySelectorAll('#fIn .opt').forEach(b=>{const on=sel[b.dataset.o];b.classList.toggle('on',on);b.querySelector('.ck').textContent=on?'✓':''});
   $('inPayTxt').textContent='Ingresso '+eur(+cfg.prezzo||0)+(sel.scarichi&&+cfg.prezzoScarichi?' + gara '+eur(+cfg.prezzoScarichi):'');
   $('inScTxt').textContent='Entra nella lista della gara'+(+cfg.prezzoScarichi?' (+'+eur(+cfg.prezzoScarichi)+')':'');
-  $('inTot').textContent=sel.pagato?'Pagato ✓':eur(dovuto(sel.scarichi))}
+  $('inTot').textContent=sel.pagato?'Fatta ✓':eur(dovuto(sel.scarichi))}
 $('fIn').addEventListener('click',e=>{const o=e.target.closest('.opt');if(!o)return;sel[o.dataset.o]=!sel[o.dataset.o];buzz();paintIn()});
 $('fIn').onsubmit=e=>{e.preventDefault();const p=cur,was={entrato:!!val(p,'entrato'),scarichi:!!val(p,'scarichi'),foto:!!val(p,'foto'),pagato:!!val(p,'pagato')};
   const next={...sel,entrato:true};
   Object.keys(next).forEach(k=>{if(next[k]!==was[k])write(p.id,k,next[k]?1:0)});
   $('dIn').close();buzz();commit();
-  toast(was.entrato?`${name(p)}: salvato`:`${name(p)}: check-in fatto`+(next.pagato?'':' · da pagare'),()=>{Object.keys(was).forEach(k=>{if(next[k]!==was[k])write(p.id,k,was[k]?1:0)});commit()})};
+  toast(was.entrato?`${name(p)}: salvato`:`${name(p)}: check-in fatto`+(next.pagato?'':' · senza donazione'),()=>{Object.keys(was).forEach(k=>{if(next[k]!==was[k])write(p.id,k,was[k]?1:0)});commit()})};
 $('inOut').onclick=()=>{const p=cur;write(p.id,'entrato',0);$('dIn').close();commit();toast(`${name(p)}: check-in annullato`,()=>{write(p.id,'entrato',1);commit()})};
 $('inClose').onclick=()=>$('dIn').close();
 $('inEdit').onclick=()=>{$('dIn').close();openEdit(cur)};

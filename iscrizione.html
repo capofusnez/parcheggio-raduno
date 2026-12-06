@@ -211,7 +211,7 @@ async function load(){
   $('evNome').textContent=EV.nome;document.title='Iscrizione · '+EV.nome;
   $('evWhen').textContent=[fmtData(EV.data),EV.ora,EV.luogo].filter(Boolean).join(' · ');
   {const v=String(EV.locandina||''),u=v.startsWith('drive:')?'https://drive.google.com/thumbnail?id='+encodeURIComponent(v.slice(6))+'&sz=w1200':/^[\w.\/-]+$/.test(v)?v:'';if(u){$('loc').src=u;$('loc').onload=()=>$('loc').hidden=false}}
-  if(EV.prezzo){$('evPrice').hidden=false;$('evPrice').textContent='Contributo '+eur(EV.prezzo)+' all\'ingresso'}
+  if(EV.prezzo){$('evPrice').hidden=false;$('evPrice').textContent='Donazione '+eur(EV.prezzo)+' all\'ingresso'}
   if(EV.prezzoScarichi)$('scTxt').textContent='Misuriamo i dB: vince il più rumoroso · +'+eur(EV.prezzoScarichi);
   extras();
   const fatte=store.get('fatte',{});let tel=null;
@@ -268,7 +268,7 @@ $('stForm').onsubmit=async e=>{e.preventDefault();
     const fatte=store.get('fatte',{});fatte[E]=Object.assign({quando:Date.now(),id:j.id||''},d);store.set('fatte',fatte);
     if(j.pass)renderPasses([j.pass]);
     $('doneT').textContent=j.aggiornata?'Iscrizione aggiornata!':'Iscrizione ricevuta!';
-    $('doneX').textContent=[EV.data||EV.luogo?'Ci vediamo '+[fmtData(EV.data),EV.ora].filter(Boolean).join(' '):'',EV.prezzo?'Il contributo di '+eur(EV.prezzo+(d.scarichi?+EV.prezzoScarichi||0:0))+' si paga all\'ingresso.':''].filter(Boolean).join('. ');
+    $('doneX').textContent=[EV.data||EV.luogo?'Ci vediamo '+[fmtData(EV.data),EV.ora].filter(Boolean).join(' '):'',EV.prezzo?'La donazione di '+eur(EV.prezzo+(d.scarichi?+EV.prezzoScarichi||0:0))+' si lascia all\'ingresso.':''].filter(Boolean).join('. ');
     $('doneSum').innerHTML=sumHtml(d);show('stDone');scrollTo({top:0})}
   catch(x){$('formErr').textContent=x.srv?(x.message==='chiuse'?'Le iscrizioni sono appena state chiuse.':x.message==='chiave'?'Il link non è più valido.':'Errore: '+x.message):'Invio non riuscito: controlla la connessione e riprova.'}
   $('send').disabled=false;$('send').textContent='Iscriviti'};
