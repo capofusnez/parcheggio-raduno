@@ -37,7 +37,7 @@ jobs:
           cd build
           npm init -y > /dev/null
           npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          cp ../index.html ../versione.js ../home.html ../iscrizione.html ../gara.html ../foto.html ../regolamento.html ../privacy.html ../manifest.webmanifest ../icon-192.png ../icon-512.png ../logo-rur.png ../locandina.jpg www/
+          cp ../index.html ../versione.js ../home.html ../iscrizione.html ../gara.html ../foto.html ../regolamento.html ../privacy.html ../manifest.webmanifest ../icon-192.png ../icon-512.png ../logo-rur.png ../locandina.jpg ../demo.js www/ && cp -r ../demo www/
           echo "window.APP_VER=${{ github.run_number }};" > www/versione.js
 
       - name: Crea il progetto Android

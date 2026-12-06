@@ -298,6 +298,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="versione.js"></script>
+<script src="demo.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -334,12 +335,13 @@ $('backBtn').href=$('homeBtn').href=IN_APP?'home.html':BASE+'home';
 const curEv=()=>eventi.find(x=>x.id===ev)||null;
 const appLink=m=>m==='iscrizione'?(curEv()&&curEv().r?BASE+'iscrizione#s='+conn.s+'&e='+ev+'&r='+curEv().r:''):(chiavi&&chiavi[m]?BASE+'#s='+conn.s+'&k='+chiavi[m]+'&m='+m+(ev?'&e='+ev:''):'');
 const imgUrl=v=>{v=String(v||'');return v.startsWith('drive:')?'https://drive.google.com/thumbnail?id='+v.slice(6)+'&sz=w1600':v?BASE+v.replace(/^\/+/,''):''};
-async function callPost(p){const r=await fetch('https://script.google.com/macros/s/'+conn.s+'/exec',{method:'POST',body:JSON.stringify(Object.assign({k:conn.k},p))});const j=await r.json();if(!j.ok)throw Object.assign(new Error(j.errore||'errore'),{srv:true});return j}
+async function callPost(p){if(conn&&conn.s==='DEMO')return demoCall(p);const r=await fetch('https://script.google.com/macros/s/'+conn.s+'/exec',{method:'POST',body:JSON.stringify(Object.assign({k:conn.k},p))});const j=await r.json();if(!j.ok)throw Object.assign(new Error(j.errore||'errore'),{srv:true});return j}
 const api=p=>'https://script.google.com/macros/s/'+conn.s+'/exec?'+new URLSearchParams(Object.assign({k:conn.k},ev?{e:ev}:{},p));
-async function call(p){const r=await fetch(api(p),{redirect:'follow'});if(!r.ok)throw new Error('http '+r.status);const j=await r.json();if(!j.ok)throw Object.assign(new Error(j.errore||'errore'),{srv:true});return j}
+function demoCall(p){if(!window.DEMO)throw new Error('demo');p=Object.assign({},p);if(!p.e&&ev)p.e=ev;const j=window.DEMO.handle(p);if(!j.ok)throw Object.assign(new Error(j.errore||'errore'),{srv:true});return Promise.resolve(j)}
+async function call(p){if(conn&&conn.s==='DEMO')return demoCall(p);const r=await fetch(api(p),{redirect:'follow'});if(!r.ok)throw new Error('http '+r.status);const j=await r.json();if(!j.ok)throw Object.assign(new Error(j.errore||'errore'),{srv:true});return j}
 
 function show(){const ok=!!conn;$('setup').style.display=ok?'none':'flex';$('app').style.display=ok?'':'none';if(ok){setMode(mode);refresh()}}
-$('linkGo').onclick=async()=>{const c=parseLink($('linkIn').value);if(!c){$('setupErr').textContent='Link non valido: deve contenere #s=…&k=…';return}
+$('linkGo').onclick=async()=>{const c=/^\s*demo\s*$/i.test($('linkIn').value)?{s:'DEMO',k:'DEMOADMIN',m:'ingresso'}:parseLink($('linkIn').value);if(!c){$('setupErr').textContent='Link non valido: deve contenere #s=…&k=…';return}
   conn={s:c.s,k:c.k};$('setupErr').textContent='Controllo…';
   try{await call({a:'list'});store.set('conn',conn);if(c.m){mode=c.m;store.set('mode',mode)}if(c.e){ev=c.e;store.set('ev',ev)}$('setupErr').textContent='';show()}
   catch(e){conn=null;$('setupErr').textContent=e.message==='chiave'?'Il link non è più valido: chiedine uno nuovo.':'Non riesco a collegarmi. Controlla la rete e riprova.'}};
@@ -464,6 +466,7 @@ let cur=null,sel={};
 // foto dell'auto: prova più indirizzi di Google Drive; se non si vede lo dice invece di sparire
 function showFoto(p){const fid=driveId(p.fotoAuto),im=$('inFoto'),no=$('inFotoNo'),tok=Symbol();showFoto.t=tok;
   im.style.display='none';im.onload=im.onerror=null;im.removeAttribute('src');no.hidden=true;
+  if(/^demo\//.test(p.fotoAuto||'')){im.onload=()=>{if(showFoto.t===tok)im.style.display=''};im.src=p.fotoAuto;return}
   if(!fid){no.textContent=p.fotoAuto?'📷 Link della foto non valido':'📷 Nessuna foto dell\'auto';no.hidden=false;return}
   const urls=['https://lh3.googleusercontent.com/d/'+fid+'=w800','https://drive.google.com/thumbnail?id='+fid+'&sz=w800','https://drive.google.com/uc?export=view&id='+fid];let i=0;
   const next=()=>{if(showFoto.t!==tok)return;if(i>=urls.length){im.style.display='none';no.innerHTML='📷 Foto non visibile (non condivisa con link) · <a href="https://drive.google.com/open?id='+fid+'" target="_blank" rel="noopener">apri</a>';no.hidden=false;return}im.src=urls[i++]};
