@@ -1,6 +1,6 @@
 // Tiene l'app disponibile anche con poca rete. I dati del foglio non passano mai da qui.
 const CACHE = 'parcheggio-v29';
-const FILES = ['./', 'index.html', 'versione.js', 'iscrizione.html', 'home.html', 'gara.html', 'foto.html', 'regolamento.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo-rur.png', 'locandina.jpg'];
+const FILES = ['./', 'index.html', 'versione.js', 'iscrizione.html', 'home.html', 'gara.html', 'foto.html', 'regolamento.html', 'privacy.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo-rur.png', 'locandina.jpg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

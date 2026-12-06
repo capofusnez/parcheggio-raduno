@@ -81,7 +81,7 @@ a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
   <div id="past" class="past" hidden></div>
   <div class="avviso"><b>Regolamento</b>I nostri sono raduni statici, non gare. Si arriva e si riparte rispettando il Codice della Strada: niente sgommate, burnout o tirate, né dentro né fuori dall'evento. Ognuno è responsabile della propria guida e dei danni che causa; gli organizzatori non rispondono dei comportamenti dei partecipanti. <a href="regolamento" id="regLink">Leggi il regolamento completo →</a></div>
 </main>
-<footer>#REVVEDUPREBELS · <a href="regolamento" id="regLink2">Regolamento</a> · <a href="app" id="appLink">App Android</a> · <a href="./?staff=1" id="staffLink">Area staff</a></footer>
+<footer>#REVVEDUPREBELS · <a href="regolamento" id="regLink2">Regolamento</a> · <a href="privacy" id="privLink">Privacy</a> · <a href="app" id="appLink">App Android</a> · <a href="./?staff=1" id="staffLink">Area staff</a></footer>
 <script src="versione.js"></script>
 <script>
 {
@@ -130,7 +130,7 @@ async function load(){
     $('list').innerHTML=x instanceof TypeError?'<div class="err"><b>Eventi non disponibili</b>Controlla la connessione e ricarica la pagina.</div>':'<div class="err"><b>Eventi in aggiornamento</b>Riprova tra poco.</div>';
   }
 }
-if(location.hostname==='localhost'){$('appLink').remove();$('staffLink').href='index.html?staff=1';$('regLink').href=$('regLink2').href='regolamento.html'}
+if(location.hostname==='localhost'){$('appLink').remove();$('staffLink').href='index.html?staff=1';$('regLink').href=$('regLink2').href='regolamento.html';$('privLink').href='privacy.html'}
 if(!window.APP_VER&&/android/i.test(navigator.userAgent))$('getApp').hidden=false;
 try{if(localStorage.getItem('parcheggio-raduno.conn')){const a=$('staffLink');a.textContent='← Torna all\'app staff';a.style.fontWeight='700'}}catch(x){}
 function vista(p){$('vFut').classList.toggle('on',!p);$('vPas').classList.toggle('on',p);$('list').hidden=p;$('past').hidden=!p;try{sessionStorage.setItem('rur-vista',p?'1':'')}catch(x){}}
@@ -139,7 +139,7 @@ try{if(sessionStorage.getItem('rur-vista'))vista(true)}catch(x){}
 load();
 
 /* ---------- aggiornamenti APK ---------- */
-(function(){const v=window.APP_VER||0;if(!v)return;
+(function(){const v=window.APP_VER||0;if(!v||window.APP_STORE)return;
   fetch('https://api.github.com/repos/capofusnez/parcheggio-raduno/releases/latest').then(r=>r.json()).then(j=>{
     const n=+(String(j.tag_name||'').match(/(\d+)$/)||[])[1];if(!(n>v))return;
     const b=document.createElement('a');b.href='https://revveduprebels.pages.dev/app';b.className='upd';

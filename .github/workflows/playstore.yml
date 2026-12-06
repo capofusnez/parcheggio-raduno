@@ -1,0 +1,102 @@
+# Pacchetto per il Google Play Store (AAB firmato con la chiave di caricamento).
+# Si avvia a mano: Actions → Play Store (AAB) → Run workflow.
+# Serve che nei Secrets del repository ci siano PLAY_KEYSTORE_B64 e PLAY_KEYSTORE_PASS.
+name: Play Store (AAB)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Controlla la chiave
+        env:
+          KS: ${{ secrets.PLAY_KEYSTORE_B64 }}
+          PW: ${{ secrets.PLAY_KEYSTORE_PASS }}
+        run: |
+          if [ -z "$KS" ] || [ -z "$PW" ]; then echo "::error::Mancano i secrets PLAY_KEYSTORE_B64 / PLAY_KEYSTORE_PASS"; exit 1; fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Prepara i file dell'app
+        run: |
+          mkdir -p build/www
+          cd build
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8
+          cp ../index.html ../home.html ../iscrizione.html ../gara.html ../foto.html ../regolamento.html ../privacy.html ../manifest.webmanifest ../icon-192.png ../icon-512.png ../logo-rur.png ../locandina.jpg www/
+          # versione dello Store: niente avviso di aggiornamento via APK (gli aggiornamenti arrivano dal Play Store)
+          echo "window.APP_VER=${{ github.run_number }};window.APP_STORE='play';" > www/versione.js
+
+      - name: Crea il progetto Android
+        working-directory: build
+        run: |
+          npx cap init "Revved Up Rebels" it.capofusnez.revveduprebels --web-dir=www
+          npx cap add android
+          npx cap sync android
+
+      - name: Versione, icona e permessi
+        working-directory: build/android
+        run: |
+          sed -i "s/versionCode 1$/versionCode $((1000 + ${{ github.run_number }}))/; s/versionName \"1.0\"/versionName \"2.${{ github.run_number }}\"/" app/build.gradle
+          grep -n "versionCode\|versionName\|targetSdk" app/build.gradle variables.gradle || true
+          sudo apt-get install -y -qq imagemagick > /dev/null
+          rm -rf app/src/main/res/mipmap-anydpi-v26
+          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            dir=app/src/main/res/mipmap-${d%%:*}; size=${d##*:}
+            mkdir -p "$dir"
+            convert ../../icon-512.png -resize ${size}x${size} "$dir/ic_launcher.png"
+            cp "$dir/ic_launcher.png" "$dir/ic_launcher_round.png"
+            cp "$dir/ic_launcher.png" "$dir/ic_launcher_foreground.png"
+          done
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n</manifest>#' app/src/main/AndroidManifest.xml
+
+      - name: Compila e firma l'AAB
+        working-directory: build/android
+        env:
+          KS: ${{ secrets.PLAY_KEYSTORE_B64 }}
+          PW: ${{ secrets.PLAY_KEYSTORE_PASS }}
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          cat >> app/build.gradle <<'GRADLE'
+
+          android {
+              signingConfigs {
+                  upload {
+                      storeFile file(System.getenv("RUNNER_TEMP") + "/upload.jks")
+                      storePassword System.getenv("PW")
+                      keyAlias "upload"
+                      keyPassword System.getenv("PW")
+                  }
+              }
+              buildTypes {
+                  release { signingConfig signingConfigs.upload; minifyEnabled false }
+              }
+          }
+          GRADLE
+          chmod +x gradlew
+          ./gradlew bundleRelease --no-daemon
+          cp app/build/outputs/bundle/release/app-release.aab ../../RevvedUpRebels.aab
+          rm -f "$RUNNER_TEMP/upload.jks"
+
+      - name: Pubblica il file (release non "latest", per non toccare il link dell'APK)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="play-${{ github.run_number }}"
+          gh release create "$TAG" RevvedUpRebels.aab --target "$GITHUB_SHA" --title "Play Store $TAG" --notes "Pacchetto AAB da caricare nella Play Console." --latest=false --prerelease

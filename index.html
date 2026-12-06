@@ -662,7 +662,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&location.hostname
 show();
 
 /* ---------- aggiornamenti APK ---------- */
-(function(){const v=window.APP_VER||0;if(!v)return;
+(function(){const v=window.APP_VER||0;if(!v||window.APP_STORE)return;
   fetch('https://api.github.com/repos/capofusnez/parcheggio-raduno/releases/latest').then(r=>r.json()).then(j=>{
     const n=+(String(j.tag_name||'').match(/(\d+)$/)||[])[1];if(!(n>v))return;
     const b=document.createElement('a');b.href='https://revveduprebels.pages.dev/app';b.className='upd';
