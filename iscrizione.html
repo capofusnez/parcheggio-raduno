@@ -99,6 +99,23 @@ dialog.lb .lbA{position:fixed;top:50%;transform:translateY(-50%);width:52px;heig
 dialog.lb .lbA.p{left:8px}dialog.lb .lbA.n{right:8px}
 dialog.lb .x{z-index:2;position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;width:48px;height:48px;border-radius:99px;border:0;background:#fff2;color:#fff;font-size:24px;cursor:pointer}
 .qrfull{background:#fff;display:grid;place-items:center}
+.veloce{border-color:var(--ok)}
+.veloce .vrow{display:flex;gap:12px;align-items:center;background:var(--bg);border-radius:12px;padding:10px;margin-top:10px;text-align:left}
+.veloce .vrow img{width:86px;height:64px;object-fit:cover;border-radius:9px;flex:none;background:#000}
+.veloce .vrow b{font:700 18px/1.15 "Barlow Condensed",sans-serif;display:block}
+.veloce .vrow span{font-size:13px;color:var(--mut)}
+.linkbtn{background:none;border:0;color:var(--mut);text-decoration:underline;font:600 15px Barlow,sans-serif;margin-top:12px;cursor:pointer;min-height:44px;width:100%}
+.posti{font:700 14px Barlow,sans-serif;border-radius:10px;padding:9px 12px;margin-top:10px;text-align:center}
+.posti.ok{background:#12301f;color:#7ee2a6}.posti.pieno{background:#3a2a08;color:#ffd977}
+.pass.att{border-color:#c98d10}.pass.att .ptag{color:#ffb020}
+.pass.ann{border-color:#555;opacity:.75}.pass.ann .ptag{color:var(--mut)}
+.attbox{background:#2a2108;border:1px dashed #7a5a12;border-radius:14px;padding:18px 12px;margin:12px 0;color:#ffd977}
+.attbox b{display:block;font:800 30px/1 "Barlow Condensed",sans-serif;margin-bottom:6px}
+.pass .annBtn{background:none;border:0;color:var(--mut);text-decoration:underline;font:600 13px Barlow,sans-serif;margin-top:8px;cursor:pointer;min-height:40px}
+.spons{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:10px}
+.spons a,.spons div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#fff;border-radius:12px;padding:10px;min-height:88px;text-decoration:none;color:#111;font:700 14px Barlow,sans-serif;text-align:center}
+.spons img{max-width:100%;max-height:64px;object-fit:contain}
+.spons .nologo{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -108,6 +125,7 @@ dialog.lb .x{z-index:2;position:fixed;top:calc(12px + env(safe-area-inset-top));
   <h1 id="evNome">Iscrizione</h1>
   <div class="when" id="evWhen"></div>
   <span class="price" id="evPrice" hidden></span>
+  <div class="posti" id="evPosti" hidden></div>
 </header>
 <main>
   <div class="card evbar" id="evBar" hidden>
@@ -119,10 +137,22 @@ dialog.lb .x{z-index:2;position:fixed;top:calc(12px + env(safe-area-inset-top));
   <div class="card" id="stErr" hidden><h2 id="errT">Link non valido</h2><div class="note" id="errX">Chiedi il link giusto agli organizzatori.</div><button class="btn sec" id="retry" hidden>Riprova</button></div>
 
   <div class="card" id="stGia" hidden>
-    <h2>Sei già iscritto ✓</h2>
+    <h2 id="giaT">Sei già iscritto ✓</h2>
     <div class="sum" id="giaSum"></div>
     <button class="btn sec" id="giaMod">Modifica la mia iscrizione</button>
     <button class="btn sec" id="giaAltra">Iscrivi un'altra auto</button>
+  </div>
+
+  <div class="card veloce" id="stVeloce" hidden>
+    <h2>⚡ Iscrizione veloce</h2>
+    <div class="note">Bentornato! Ti iscriviamo con i dati e la foto dell'auto della tua ultima iscrizione.</div>
+    <div class="vrow"><img id="vFoto" alt="" hidden><div><b id="vNome"></b><span id="vAuto"></span></div></div>
+    <button type="button" class="opt" data-v="scarichi"><span class="ck"></span><div><b>Partecipo alla gara scarichi</b><span id="vScTxt">Misuriamo i dB</span></div></button>
+    <button type="button" class="opt ft" data-v="fotoRagazze"><span class="ck"></span><div><b>Voglio le foto con le ragazze immagine</b></div></button>
+    <button type="button" class="opt rg" data-v="regolamento"><span class="ck"></span><div><b>Accetto il regolamento e le responsabilità, come nell'iscrizione completa (patente, assicurazione e revisione in regola, rispetto del Codice della Strada). <i style="color:var(--red);font-style:normal">*</i></b></div></button>
+    <button type="button" class="btn" id="vGo">⚡ Iscriviti con un tocco</button>
+    <div class="err" id="vErr"></div>
+    <button type="button" class="linkbtn" id="vCambia">Cambia dati, auto o foto</button>
   </div>
 
   <form id="stForm" hidden autocomplete="on" novalidate>
@@ -176,6 +206,7 @@ dialog.lb .x{z-index:2;position:fixed;top:calc(12px + env(safe-area-inset-top));
 
   <div class="card sec" id="secInfo" hidden><h2>Info utili</h2><div class="infotxt" id="infoTxt"></div><a class="mini" id="igBtn" target="_blank" rel="noopener" style="margin-top:12px" hidden></a></div>
   <div class="card sec" id="secFoto" hidden><h2>📸 Foto dell'evento <small id="galN" style="font:600 14px Barlow,sans-serif;color:var(--mut)"></small></h2><div class="links" id="fotoLinks"></div><div class="gal" id="gal" style="margin-top:10px"></div></div>
+  <div class="card sec" id="secSpons" hidden><h2>🤝 Sponsor</h2><div class="note">Grazie a chi rende possibile il raduno.</div><div class="spons" id="spons"></div></div>
   <img class="loc" alt="Locandina dell'evento" id="loc" hidden>
 </main>
 <dialog class="lb" id="lb"><button class="x" id="lbX" aria-label="Chiudi">✕</button><div id="lbIn" style="width:100%;height:100%"></div></dialog>
@@ -193,7 +224,7 @@ if(location.hash)history.replaceState(null,'',IN_APP?location.pathname:location.
 const h=new URLSearchParams(raw);
 const S=(h.get('s')||'').replace(/[^\w-]/g,''),E=(h.get('e')||'').replace(/\W/g,''),R=(h.get('r')||'').replace(/\W/g,'');
 const API='https://script.google.com/macros/s/'+S+'/exec';
-const show=id=>['stLoad','stErr','stGia','stForm','stDone'].forEach(x=>$(x).hidden=x!==id);
+const show=id=>['stLoad','stErr','stGia','stForm','stDone','stVeloce'].forEach(x=>$(x).hidden=x!==id);
 const eur=n=>(+n||0).toLocaleString('it-IT',{style:'currency',currency:'EUR',maximumFractionDigits:2}).replace(',00','');
 const fmtData=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}):String(d||'')};
 // codice anonimo di questo telefono: serve a riconoscere chi prova a iscriversi due volte
@@ -213,20 +244,51 @@ async function load(){
   {const v=String(EV.locandina||''),u=v.startsWith('drive:')?'https://drive.google.com/thumbnail?id='+encodeURIComponent(v.slice(6))+'&sz=w1200':/^[\w.\/-]+$/.test(v)?v:'';if(u){$('loc').src=u;$('loc').onload=()=>$('loc').hidden=false}}
   if(EV.prezzo){$('evPrice').hidden=false;$('evPrice').textContent='Donazione '+eur(EV.prezzo)+' all\'ingresso'}
   if(EV.prezzoScarichi)$('scTxt').textContent='Misuriamo i dB: vince il più rumoroso · +'+eur(EV.prezzoScarichi);
-  extras();
+  extras();postiView();
   const fatte=store.get('fatte',{});let tel=null;
   try{const c=await get({a:'controlla',dev:DEV});tel=c.telefono;if(c.pass)renderPasses(c.pass)}catch(x){}
   if(EV.chiuse&&!fatte[E]&&!tel)return fail('Iscrizioni chiuse','Le iscrizioni per questo evento sono chiuse. Per informazioni scrivi agli organizzatori.');
   if(fatte[E]){giaView(fatte[E]);return}
   if(tel){giaView({nome:tel.nome,auto:tel.auto,targa:tel.targa,serv:true});return}
-  openForm(store.get('dati',null),false);
+  const dd=store.get('dati',null);
+  if(dd&&dd.nome&&dd.auto&&dd.targa)return veloceView(dd);
+  openForm(dd,false);
 }
 $('retry').onclick=load;
+
+/* posti limitati */
+function pieno(){return +EV.maxIscritti>0&&EV.occupati!=null&&EV.occupati>=+EV.maxIscritti}
+function postiView(){const b=$('evPosti'),max=+EV.maxIscritti||0;if(!max||EV.chiuse||EV.occupati==null){b.hidden=true;return}
+  const lib=Math.max(0,max-EV.occupati);b.hidden=false;b.className='posti '+(lib?'ok':'pieno');
+  b.textContent=lib?`Posti disponibili: ${lib} su ${max}`:'Posti esauriti · ti iscrivi in lista d\'attesa';
+  $('send').textContent=lib?'Iscriviti':'Iscriviti in lista d\'attesa';$('vGo').textContent=lib?'⚡ Iscriviti con un tocco':'⚡ Mettimi in lista d\'attesa'}
+
+/* iscrizione veloce */
+let vsel={};
+function veloceView(dd){vsel={scarichi:!!dd.scarichi,fotoRagazze:!!dd.fotoRagazze,regolamento:false};
+  $('vNome').textContent=dd.nome;$('vAuto').textContent=[dd.auto,dd.targa,dd.insta?(dd.insta.startsWith('@')?dd.insta:'@'+dd.insta):''].filter(Boolean).join(' · ');
+  if(dd.fotoId){$('vFoto').src='https://drive.google.com/thumbnail?id='+encodeURIComponent(dd.fotoId)+'&sz=w300';$('vFoto').onload=()=>$('vFoto').hidden=false;$('vFoto').onerror=()=>$('vFoto').hidden=true}else $('vFoto').hidden=true;
+  if(EV.prezzoScarichi)$('vScTxt').textContent='Misuriamo i dB · +'+eur(EV.prezzoScarichi);
+  $('vErr').textContent='';vpaint();show('stVeloce');postiView()}
+function vpaint(){document.querySelectorAll('#stVeloce .opt').forEach(b=>{const on=vsel[b.dataset.v];b.classList.toggle('on',on);b.querySelector('.ck').textContent=on?'✓':''})}
+$('stVeloce').addEventListener('click',e=>{const o=e.target.closest('.opt');if(!o)return;vsel[o.dataset.v]=!vsel[o.dataset.v];vpaint()});
+$('vCambia').onclick=()=>openForm(store.get('dati',null),false);
+$('vGo').onclick=async()=>{const dd=store.get('dati',{})||{};
+  if(!vsel.regolamento){$('vErr').textContent='Per iscriverti devi accettare il regolamento.';return}
+  $('vErr').textContent='';$('vGo').disabled=true;const tx=$('vGo').textContent;$('vGo').textContent='Invio…';
+  try{const d={nome:dd.nome,insta:dd.insta||'',gruppo:dd.gruppo||'',email:dd.email||'',auto:dd.auto,targa:dd.targa,scarichi:vsel.scarichi,fotoRagazze:vsel.fotoRagazze};
+    const body=Object.assign({a:'iscrivi',e:E,r:R,dev:DEV},d,{scarichi:d.scarichi?1:0,fotoRagazze:d.fotoRagazze?1:0,regolamento:1},dd.fotoId?{fotoPrec:dd.fotoId}:{});
+    const r=await fetch(API,{method:'POST',body:JSON.stringify(body)});const j=await r.json();
+    if(!j.ok&&j.errore==='telefono'){openForm(dd,false);return}
+    if(!j.ok)throw Object.assign(new Error(j.errore||'errore'),{srv:true});
+    fatto(d,j)}
+  catch(x){$('vErr').textContent=x.srv?(x.message==='chiuse'?'Le iscrizioni sono appena state chiuse.':'Errore: '+x.message):'Invio non riuscito: controlla la connessione e riprova.'}
+  $('vGo').disabled=false;$('vGo').textContent=tx};
 
 function sumHtml(d){if(d.serv)return `<b>${String(d.nome||'').replace(/[<>&"']/g,'')}</b><br>${String(d.auto||'').replace(/[<>&"']/g,'')} · ${String(d.targa||'').replace(/[<>&"']/g,'')}<br><span style="color:#a7a3a0">Iscrizione fatta da questo telefono</span>`;const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   return `<b>${esc(d.nome)}</b><br>${esc(d.auto)} · ${esc(d.targa)}<br>${d.scarichi?'Gara scarichi ✓':'Niente gara scarichi'} · ${d.fotoRagazze?'Foto ✓':'Niente foto'}`}
 let lastGia=null;
-function giaView(d){lastGia=d;$('giaSum').innerHTML=sumHtml(d);show('stGia');$('giaMod').hidden=$('giaAltra').hidden=!!EV.chiuse}
+function giaView(d){lastGia=d;$('giaT').textContent=Object.values(passi).some(p=>p.attesa)?'Sei in lista d\'attesa':'Sei già iscritto ✓';$('giaSum').innerHTML=sumHtml(d);show('stGia');$('giaMod').hidden=$('giaAltra').hidden=!!EV.chiuse}
 $('giaMod').onclick=()=>openForm(store.get('fatte',{})[E]||lastGia,true);
 $('giaAltra').onclick=()=>openForm({nome:(store.get('dati',{})||{}).nome,insta:(store.get('dati',{})||{}).insta,email:(store.get('dati',{})||{}).email,gruppo:(store.get('dati',{})||{}).gruppo},true);
 
@@ -263,15 +325,19 @@ $('stForm').onsubmit=async e=>{e.preventDefault();
     const r=await fetch(API,{method:'POST',body:JSON.stringify(body)});const j=await r.json();
     if(!j.ok&&j.errore==='telefono'&&j.gia){telView(j.gia);$('send').disabled=false;$('send').textContent='Iscriviti';return}
     if(!j.ok)throw Object.assign(new Error(j.errore||'errore'),{srv:true});
-    conferma=false;
-    store.set('dati',{nome:d.nome,insta:d.insta,gruppo:d.gruppo,email:d.email,auto:d.auto,targa:d.targa});
-    const fatte=store.get('fatte',{});fatte[E]=Object.assign({quando:Date.now(),id:j.id||''},d);store.set('fatte',fatte);
-    if(j.pass)renderPasses([j.pass]);
-    $('doneT').textContent=j.aggiornata?'Iscrizione aggiornata!':'Iscrizione ricevuta!';
-    $('doneX').textContent=[EV.data||EV.luogo?'Ci vediamo '+[fmtData(EV.data),EV.ora].filter(Boolean).join(' '):'',EV.prezzo?'La donazione di '+eur(EV.prezzo+(d.scarichi?+EV.prezzoScarichi||0:0))+' si lascia all\'ingresso.':''].filter(Boolean).join('. ');
-    $('doneSum').innerHTML=sumHtml(d);show('stDone');scrollTo({top:0})}
+    conferma=false;fatto(d,j)}
   catch(x){$('formErr').textContent=x.srv?(x.message==='chiuse'?'Le iscrizioni sono appena state chiuse.':x.message==='chiave'?'Il link non è più valido.':'Errore: '+x.message):'Invio non riuscito: controlla la connessione e riprova.'}
   $('send').disabled=false;$('send').textContent='Iscriviti'};
+function fatto(d,j){const prima=store.get('dati',{})||{};
+    // per l'iscrizione veloce della prossima volta: dati, scelte e foto dell'auto
+    store.set('dati',{nome:d.nome,insta:d.insta,gruppo:d.gruppo,email:d.email,auto:d.auto,targa:d.targa,scarichi:!!d.scarichi,fotoRagazze:!!d.fotoRagazze,
+      fotoId:j.fotoId||(prima.targa===d.targa?prima.fotoId:'')||''});
+    const fatte=store.get('fatte',{});fatte[E]=Object.assign({quando:Date.now(),id:j.id||''},d);store.set('fatte',fatte);
+    if(j.pass)renderPasses([j.pass]);
+    $('doneT').textContent=j.attesa?'Sei in lista d\'attesa':j.aggiornata?'Iscrizione aggiornata!':'Iscrizione ricevuta!';
+    $('doneX').textContent=j.attesa?`I posti sono esauriti: sei in lista d'attesa${j.pass&&j.pass.posizione?' (posizione '+j.pass.posizione+')':''}. Se si libera un posto entri in automatico e il pass diventa valido qui.`
+      :[EV.data||EV.luogo?'Ci vediamo '+[fmtData(EV.data),EV.ora].filter(Boolean).join(' '):'',EV.prezzo?'La donazione di '+eur(EV.prezzo+(d.scarichi?+EV.prezzoScarichi||0:0))+' si lascia all\'ingresso.':''].filter(Boolean).join('. ');
+    $('doneSum').innerHTML=sumHtml(d);show('stDone');scrollTo({top:0})}
 $('doneMod').onclick=()=>openForm(store.get('fatte',{})[E],true);
 $('doneAltra').onclick=$('giaAltra').onclick;
 
@@ -289,6 +355,10 @@ function countdown(){const t=quando();if(!t){$('cdBox').innerHTML='';return}
   if(ms<=0){$('cdBox').innerHTML=`<div class="cdtxt">${ms>-8*3600e3?'🔥 Evento in corso!':'Evento concluso — grazie a tutti!'}</div>`;return}
   const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),mi=Math.floor(ms%36e5/6e4);
   $('cdBox').innerHTML=`<div class="cd"><div><b>${d}</b><span>giorni</span></div><div><b>${h}</b><span>ore</span></div><div><b>${mi}</b><span>min</span></div></div>`}
+function logoUrl(v){v=String(v||'');return v.startsWith('drive:')?'https://drive.google.com/thumbnail?id='+encodeURIComponent(v.slice(6))+'&sz=w400':''}
+function sponsorView(){const l=(EV.sponsor||[]).filter(x=>x&&(x.n||x.logo));if(!l.length)return;$('secSpons').hidden=false;
+  $('spons').innerHTML=l.map(x=>{const inner=(x.logo?`<img src="${escH(logoUrl(x.logo))}" alt="${escH(x.n||'Sponsor')}" loading="lazy">`:'')+(x.n?`<span>${escH(x.n)}</span>`:'');
+    return x.u?`<a href="${escH(x.u)}" target="_blank" rel="noopener"${x.logo?'':' class="nologo"'}>${inner}</a>`:`<div${x.logo?'':' class="nologo"'}>${inner}</div>`}).join('')}
 function extras(){
   const t=quando();
   if(t||EV.luogo){$('evBar').hidden=false;countdown();setInterval(countdown,30000)}
@@ -299,6 +369,7 @@ function extras(){
   else $('calBtn').hidden=true;
   if(EV.info||EV.instagram){$('secInfo').hidden=false;$('infoTxt').textContent=EV.info||'';
     if(EV.instagram){const ig=$('igBtn');ig.hidden=false;ig.href='https://instagram.com/'+encodeURIComponent(EV.instagram);ig.textContent='📷 Seguici su Instagram @'+EV.instagram}}
+  sponsorView();
   const fl=linkFoto(EV.fotografi);
   const links=a=>$('fotoLinks').innerHTML=a.map(x=>`<a class="mini" href="${escH(x.u)}" target="_blank" rel="noopener">📸 ${escH(x.n)}</a>`).join('');
   if(fl.length){$('secFoto').hidden=false;links(fl);if(fl.some(x=>x.drive))$('gal').innerHTML='<div class="note">Carico le foto…</div>'}
@@ -337,13 +408,25 @@ function qrCanvas(text,size){const tmp=document.createElement('div');
     const lw=b*.86,lh=lw*logoImg.height/logoImg.width;x.drawImage(logoImg,(size-lw)/2,(size-lh)/2,lw,lh)}
   return c}
 let passi={};
-async function renderPasses(list){(list||[]).forEach(p=>{if(p&&p.id)passi[p.id]=p});const l=Object.values(passi);if(!l.length)return;
+async function renderPasses(list){(list||[]).forEach(p=>{if(p&&p.id)passi[p.id]=p});const l=Object.values(passi);if(!l.length){$('passBox').innerHTML='';return}
   await logoP;if(!window.QRCode){$('passBox').innerHTML='';return}
   $('passBox').innerHTML='';
-  l.forEach(p=>{const d=document.createElement('div');d.className='pass';
-    d.innerHTML=`<img src="${IN_APP?'logo-rur.png':'/logo-rur.png'}" alt="" style="width:74px;display:block;margin:6px auto 0"><div class="ptag">PASS D'INGRESSO · ${escH(EV.nome.toUpperCase())}</div><h3>${escH(p.nome)}</h3><div class="pcar">${escH(p.auto)} · ${escH(p.targa)}</div><div class="qr" title="Ingrandisci"></div><div class="pills">${p.entrato?'<span class="pill g">Ingresso fatto ✓</span>':''}${p.scarichi?'<span class="pill r">Gara scarichi</span>':''}${p.foto?'<span class="pill b">Foto</span>':''}</div><div class="note" style="margin-top:8px">Mostra questo QR allo staff all'ingresso. Fai uno screenshot per averlo anche senza campo.</div>`;
-    const cv=qrCanvas('RUR|'+p.ev+'|'+p.id,600);d.querySelector('.qr').appendChild(cv);
-    d.querySelector('.qr').onclick=()=>{lb('');const big=qrCanvas('RUR|'+p.ev+'|'+p.id,900);$('lbIn').className='qrfull';big.style.maxWidth='92vmin';big.style.height='auto';$('lbIn').appendChild(big)};
+  l.forEach(p=>{const d=document.createElement('div');d.className='pass'+(p.attesa?' att':p.annullato?' ann':'');
+    const testa=`<img src="${IN_APP?'logo-rur.png':'/logo-rur.png'}" alt="" style="width:74px;display:block;margin:6px auto 0"><div class="ptag">${p.attesa?'LISTA D\'ATTESA':p.annullato?'ISCRIZIONE ANNULLATA':'PASS D\'INGRESSO'} · ${escH(EV.nome.toUpperCase())}</div><h3>${escH(p.nome)}</h3><div class="pcar">${escH(p.auto)} · ${escH(p.targa)}</div>`;
+    const puoAnnullare=!p.entrato&&!p.annullato&&!EV.chiuse&&!EV.archiviato;
+    if(p.attesa)d.innerHTML=testa+`<div class="attbox"><b>${p.posizione?'Posizione '+p.posizione:'In attesa'}</b>I posti sono esauriti. Se si libera un posto entri in automatico e qui compare il pass con il QR.</div>`;
+    else if(p.annullato)d.innerHTML=testa+`<div class="note" style="margin:12px 0">Hai annullato questa iscrizione. Se cambi idea puoi iscriverti di nuovo${+EV.maxIscritti?' (se i posti sono finiti, in lista d\'attesa)':''}.</div>`;
+    else{d.innerHTML=testa+`<div class="qr" title="Ingrandisci"></div><div class="pills">${p.entrato?'<span class="pill g">Ingresso fatto ✓</span>':''}${p.scarichi?'<span class="pill r">Gara scarichi</span>':''}${p.foto?'<span class="pill b">Foto</span>':''}</div><div class="note" style="margin-top:8px">Mostra questo QR allo staff all'ingresso. Fai uno screenshot per averlo anche senza campo.</div>`;
+      const cv=qrCanvas('RUR|'+p.ev+'|'+p.id,600);d.querySelector('.qr').appendChild(cv);
+      d.querySelector('.qr').onclick=()=>{lb('');const big=qrCanvas('RUR|'+p.ev+'|'+p.id,900);$('lbIn').className='qrfull';big.style.maxWidth='92vmin';big.style.height='auto';$('lbIn').appendChild(big)}}
+    if(puoAnnullare){const b=document.createElement('button');b.className='annBtn';b.textContent='Non vengo più: annulla iscrizione';
+      b.onclick=async()=>{if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Tocca di nuovo per confermare l\'annullamento';return}
+        b.disabled=true;b.textContent='Annullo…';
+        try{const j=await get({a:'annulla',dev:DEV,id:p.id});passi={};const f=store.get('fatte',{});delete f[E];store.set('fatte',f);renderPasses(j.pass||[]);
+          try{const i=await get({a:'info'});EV=i.evento;postiView()}catch(x){}
+          const dd=store.get('dati',null);if(EV.chiuse)fail('Iscrizione annullata','Grazie per averci avvisato.');else if(dd&&dd.nome)veloceView(dd);else openForm(dd,false)}
+        catch(x){b.disabled=false;b.dataset.ok='';b.textContent=x.srv?'Errore: '+x.message:'Non riuscito: controlla la rete'}};
+      d.appendChild(b)}
     $('passBox').appendChild(d)})}
 $('lb').addEventListener('close',()=>{$('lbIn').className=''});
 

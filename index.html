@@ -64,6 +64,19 @@ main{padding:10px max(4vw,14px) calc(110px + env(safe-area-inset-bottom));max-wi
 .car{font-size:14px;color:var(--mut)}
 .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
 .tag{font:700 12px Barlow,sans-serif;border-radius:6px;padding:1px 7px}
+.tag.at{background:#5a3d06;color:#ffd977}.tag.an{border:1px solid #666;color:#999}
+.row.ann{opacity:.5}
+.attban{background:#2a2108;border:1px solid #7a5a12;color:#ffd977;border-radius:12px;padding:10px 12px;margin:10px 0 0;font:600 14px Barlow,sans-serif}
+.spl{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.spr{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px}
+.spr img,.spr .nl{width:56px;height:40px;object-fit:contain;background:#fff;border-radius:7px}
+.spr .nl{display:grid;place-items:center;background:var(--card);color:var(--mut);font-size:18px}
+.spr b{display:block;font:700 16px/1.2 Barlow,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.spr small{color:var(--mut);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spr button{border:0;background:none;color:var(--mut);font-size:20px;min-width:44px;min-height:44px;cursor:pointer}
+.spadd{background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:10px;margin-top:8px}
+.sttab{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.sttab th{text-align:left;color:var(--mut);font-weight:600;padding:6px 4px;border-bottom:1px solid var(--line)}
+.sttab td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}.sttab td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 34px;gap:8px;align-items:center;margin:5px 0;font-size:14px}.bar i{display:block;height:12px;border-radius:6px;background:var(--red)}
 .tag.sc{background:var(--exh);color:#fff}.tag.ft{background:var(--pic);color:#04142a}.tag.np{border:1px solid var(--exh);color:var(--exh)}.tag.pg{background:var(--pay);color:#111}
 .go{min-width:104px;min-height:54px;border-radius:12px;border:0;font:800 19px "Barlow Condensed",sans-serif;padding:6px 12px;text-align:center;line-height:1.05;pointer-events:none;display:grid;place-content:center}
 .go.no{background:var(--red);color:#fff}
@@ -177,12 +190,14 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
   <div class="phno" id="inFotoNo" hidden></div>
   <h2 id="inNome"></h2>
   <div class="car" id="inCar"></div>
+  <div class="attban" id="inAtt" hidden></div>
   <button type="button" class="opt" data-o="scarichi"><span class="ck"></span><div><b>Fa la gara scarichi?</b><span id="inScTxt">Entra nella lista della gara</span></div></button>
   <button type="button" class="opt" data-o="foto"><span class="ck"></span><div><b>Vuole le foto con le ragazze immagine?</b><span>Finisce nella lista foto</span></div></button>
   <button type="button" class="opt" data-o="pagato"><span class="ck"></span><div><b>Ha fatto la donazione</b><span id="inPayTxt">Ingresso</span></div></button>
   <div class="tot"><span class="note">Donazione</span><b id="inTot">0 €</b></div>
   <div class="acts">
     <button type="button" class="btn del" id="inOut" style="margin-right:auto">Annulla check-in</button>
+    <button type="button" class="btn del" id="inAnn" style="margin-right:auto">Annulla iscrizione</button>
     <button type="button" class="btn sec" id="inEdit">Dati</button>
     <button type="button" class="btn sec" id="inClose">Chiudi</button>
     <button type="submit" class="btn ok" id="inGo">Check-in</button>
@@ -232,11 +247,22 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
     <div class="two"><div><label for="fData">Data</label><input id="fData" type="date"></div><div><label for="fOra">Ora</label><input id="fOra" placeholder="dalle 17:00"></div></div>
     <label for="fLuogo">Luogo</label><input id="fLuogo" placeholder="Stazione ENI Bertolo, Prata di Pordenone">
     <div class="two"><div><label for="fPrezzo">Donazione ingresso (€)</label><input id="fPrezzo" type="number" min="0" step="0.5" inputmode="decimal"></div><div><label for="fPrezzoS">Donazione gara (€)</label><input id="fPrezzoS" type="number" min="0" step="0.5" inputmode="decimal"></div></div>
-    <label for="fInfo">Info utili (food truck, sponsor, programma…)</label><textarea id="fInfo" rows="3" placeholder="Food truck: …&#10;Sponsor: …"></textarea>
+    <label for="fMax">Posti massimi</label><input id="fMax" type="number" min="0" step="1" inputmode="numeric" placeholder="0 = senza limite">
+    <div class="note">Quando i posti finiscono, chi si iscrive va in <b>lista d'attesa</b> ed entra da solo se qualcuno annulla. Lascia vuoto o 0 per nessun limite.</div>
+    <label for="fInfo">Info utili (food truck, programma…)</label><textarea id="fInfo" rows="3" placeholder="Food truck: …&#10;Sponsor: …"></textarea>
     <label for="fIg">Instagram dell'evento</label><input id="fIg" placeholder="@revveduprebels" autocapitalize="off">
     <label for="fFot">📸 Link alle foto (Google Foto, Drive, fotografi)</label><textarea id="fFot" rows="2" placeholder="https://photos.app.goo.gl/…&#10;Mario Foto | https://…"></textarea>
     <div class="note">Incolla il link condiviso dell'album (Google Foto: Condividi → Crea link). Uno per riga; se vuoi un nome scrivi <b>Nome | link</b>. Compare come pulsante "📸 Foto" nella home e nella pagina dell'evento.</div>
     <div class="note">Galleria: le foto che metti nella cartella Drive <b>Foto raduni → nome evento → Galleria</b> compaiono da sole nella pagina dell'evento.</div>
+    <label style="margin-top:14px">🤝 Sponsor (loghi nella home e nella pagina dell'evento)</label>
+    <div class="spl" id="spList"></div>
+    <div class="spadd" id="spAdd">
+      <div class="two"><div><label for="spNome">Nome</label><input id="spNome" maxlength="60" placeholder="Officina Rossi"></div><div><label for="spLink">Link (facoltativo)</label><input id="spLink" maxlength="200" placeholder="instagram.com/…" autocapitalize="off" inputmode="url"></div></div>
+      <label class="locbox" for="spLogo" style="min-height:70px"><img id="spPrev" alt="" hidden style="max-height:60px"><span id="spTxt">🖼 Scegli il logo</span></label>
+      <input id="spLogo" type="file" accept="image/*" hidden>
+      <button type="button" class="btn sec w" id="spGo" style="margin-top:8px">+ Aggiungi sponsor</button>
+      <div class="note" id="spNote"></div>
+    </div>
     <label style="margin-top:14px">🔊 Classifica gara scarichi per il pubblico</label>
     <div class="seg3" id="fClass"><button type="button" data-v="off">Nascosta</button><button type="button" data-v="live">Live</button><button type="button" data-v="fine">Risultati finali</button></div>
     <div class="note" id="fClassN"></div>
@@ -271,6 +297,9 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
 <dialog id="dVoti"><form class="dl" onsubmit="return false"><h2>🏆 Risultati contest</h2><div class="note" id="votiNote"></div><div id="votiList" style="margin-top:10px"></div>
   <div class="acts"><button type="button" class="btn sec" id="votiCopy">Copia</button><button type="button" class="btn" id="votiClose">Chiudi</button></div></form></dialog>
 
+<dialog id="dStats"><form class="dl" onsubmit="return false"><h2>📊 Statistiche</h2><div class="note" id="statsNote">Tutti gli eventi, letti dal Foglio Google.</div><div id="statsBody" style="margin-top:8px"></div>
+  <div class="acts"><button type="button" class="btn sec" id="statsCopy">Copia</button><button type="button" class="btn" id="statsClose">Chiudi</button></div></form></dialog>
+
 <dialog id="dMenu"><form class="dl" id="fMenu">
   <h2>Menu</h2>
   <div class="sect" style="border:0;margin-top:4px">
@@ -289,7 +318,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
   </div>
   <div class="sect">
     <h3>Liste</h3>
-    <div class="acts" style="justify-content:flex-start;margin-top:0"><button type="button" class="btn sec" id="votiBtn">🏆 Risultati contest</button></div>
+    <div class="acts" style="justify-content:flex-start;margin-top:0"><button type="button" class="btn sec" id="votiBtn">🏆 Risultati contest</button><button type="button" class="btn sec" id="statsBtn">📊 Statistiche</button></div>
     <div class="note">Aprono l'elenco dell'evento scelto, da leggere o mandare su WhatsApp.</div>
     <div class="acts" style="justify-content:flex-start"><button type="button" class="btn sec" id="copyScar">Classifica scarichi</button><button type="button" class="btn sec" id="copyFoto">Lista foto</button></div>
   </div>
@@ -391,11 +420,12 @@ const fmtDb=n=>String(n).replace('.',',');
 const eur=n=>n.toLocaleString('it-IT',{style:'currency',currency:'EUR',maximumFractionDigits:2}).replace(',00','');
 const dovuto=(sc)=>(+cfg.prezzo||0)+(sc?(+cfg.prezzoScarichi||0):0);
 const byName=(a,b)=>name(a).localeCompare(name(b),'it');
+const stato=p=>String(val(p,'stato')||'');const attivo=p=>!stato(p);
 const matchQ=p=>{const q=$('q').value.trim().toLowerCase();return !q||[name(p),ig(p),val(p,'auto'),val(p,'targa'),val(p,'num')].join(' ').toLowerCase().includes(q)};
 
 /* ---------- modalità ---------- */
 const FILT={
-  ingresso:{fuori:['Da fare check-in',p=>!val(p,'entrato')],dentro:['Check-in fatti',p=>val(p,'entrato')],nonpag:['Senza donazione',p=>val(p,'entrato')&&!val(p,'pagato')],scarichi:['Gara scarichi',p=>val(p,'scarichi')],foto:['Foto',p=>val(p,'foto')],tutti:['Tutti',()=>true]},
+  ingresso:{fuori:['Da fare check-in',p=>attivo(p)&&!val(p,'entrato')],dentro:['Check-in fatti',p=>val(p,'entrato')],nonpag:['Senza donazione',p=>val(p,'entrato')&&!val(p,'pagato')],scarichi:['Gara scarichi',p=>attivo(p)&&val(p,'scarichi')],foto:['Foto',p=>attivo(p)&&val(p,'foto')],attesa:['Lista d\'attesa',p=>stato(p)==='ATTESA'],annullati:['Annullate',p=>stato(p)==='ANNULLATO'],tutti:['Tutti',()=>true]},
   gara:{damisurare:['Da misurare',p=>dbv(p)==null],classifica:['Classifica',()=>true],tutti:['Tutti in gara',()=>true]}
 };
 function setMode(m){mode=m;store.set('mode',m);filter=m==='gara'?'damisurare':'fuori';
@@ -411,25 +441,29 @@ function render(){
   return mode==='gara'?renderGara():renderIngresso()}
 
 function renderIngresso(){
-  const n=rows.length,c=k=>rows.filter(p=>val(p,k)).length;
-  const inc=rows.reduce((s,p)=>s+(val(p,'pagato')?dovuto(val(p,'scarichi')):0),0);
+  const att=rows.filter(attivo),n=att.length,c=k=>att.filter(p=>val(p,k)).length;
+  const nAtt=rows.filter(p=>stato(p)==='ATTESA').length;
+  const inc=att.reduce((s,p)=>s+(val(p,'pagato')?dovuto(val(p,'scarichi')):0),0);
   const st=[['dentro',c('entrato')+'/'+n,'Check-in'],['nonpag',rows.filter(FILT.ingresso.nonpag[1]).length,'Senza donazione'],['dentro',eur(inc),'Donazioni'],['scarichi',c('scarichi'),'In gara'],['foto',c('foto'),'Foto']];
   $('stats').style.setProperty('--n',5);
   $('stats').innerHTML=st.map(([f,v,l])=>`<div class="st${filter===f&&l!=='Donazioni'?' on':''}" data-f="${f}"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
   chips();
-  const list=rows.filter(FILT.ingresso[filter][1]).filter(matchQ).sort(byName);
-  count(list.length,n);
+  let list=rows.filter(FILT.ingresso[filter][1]).filter(matchQ);
+  list=filter==='attesa'?list.sort((a,b)=>(a.attesa||1e9)-(b.attesa||1e9)):list.sort(byName);
+
+  if(filter==='attesa'||filter==='annullati')$('count').textContent=`${list.length} · ${FILT.ingresso[filter][0]}`;else count(list.length,n);
+  if(cfg.maxIscritti||nAtt)$('count').textContent+=` · posti ${n}${cfg.maxIscritti?'/'+cfg.maxIscritti:''}${nAtt?' · '+nAtt+' in attesa':''}`;
   if(!n)return empty('Nessun iscritto per ora','Le iscrizioni del modulo compaiono qui da sole. Al cancello usa “+ Iscrivi”.');
   if(!list.length)return empty('',filter==='fuori'&&!$('q').value?'Check-in fatto per tutti':'Nessun risultato.');
-  $('list').innerHTML=list.map(p=>{const inn=val(p,'entrato'),pay=val(p,'pagato');
-    return `<button class="row${inn?' in':''}" data-id="${esc(p.id)}" style="grid-template-columns:minmax(0,1fr) auto">
+  $('list').innerHTML=list.map(p=>{const inn=val(p,'entrato'),pay=val(p,'pagato'),st=stato(p);
+    return `<button class="row${inn?' in':''}${st==='ANNULLATO'?' ann':''}" data-id="${esc(p.id)}" style="grid-template-columns:minmax(0,1fr) auto">
     <div><div class="nm">${esc(name(p))}</div><div class="car">${esc([carTxt(p)||'—',ig(p)].filter(Boolean).join(' · '))}</div>
-    <div class="tags">${val(p,'scarichi')?'<span class="tag sc">Scarichi</span>':''}${val(p,'foto')?'<span class="tag ft">Foto</span>':''}${inn&&!pay?'<span class="tag np">Senza donazione</span>':''}${inn&&pay?'<span class="tag pg">Donazione ✓</span>':''}${/stesso telefono/.test(val(p,'note')||'')?`<span class="tag np" title="${esc(val(p,'note'))}">⚠ Stesso telefono</span>`:''}</div></div>
-    <span class="go ${inn?'yes':'no'}">${inn?`Dentro ✓${p.ora&&!pendingFor(p.id,'entrato')?`<small>${esc(p.ora)}</small>`:''}`:'Check-in'}</span></button>`}).join('');
+    <div class="tags">${st==='ATTESA'?`<span class="tag at">In attesa${p.attesa?' #'+p.attesa:''}</span>`:''}${st==='ANNULLATO'?'<span class="tag an">Annullata</span>':''}${val(p,'scarichi')?'<span class="tag sc">Scarichi</span>':''}${val(p,'foto')?'<span class="tag ft">Foto</span>':''}${inn&&!pay?'<span class="tag np">Senza donazione</span>':''}${inn&&pay?'<span class="tag pg">Donazione ✓</span>':''}${/stesso telefono/.test(val(p,'note')||'')?`<span class="tag np" title="${esc(val(p,'note'))}">⚠ Stesso telefono</span>`:''}</div></div>
+    <span class="go ${inn?'yes':'no'}"${st?' style="opacity:.6"':''}>${st==='ATTESA'?'Attesa':st==='ANNULLATO'?'—':inn?`Dentro ✓${p.ora&&!pendingFor(p.id,'entrato')?`<small>${esc(p.ora)}</small>`:''}`:'Check-in'}</span></button>`}).join('');
 }
 
 function renderGara(){
-  const g=rows.filter(p=>val(p,'scarichi'));
+  const g=rows.filter(p=>attivo(p)&&val(p,'scarichi'));
   const mis=g.filter(p=>dbv(p)!=null);const max=mis.reduce((m,p)=>Math.max(m,dbv(p)),0);
   const st=[['tutti',g.length,'In gara'],['damisurare',g.length-mis.length,'Da misurare'],['classifica',mis.length,'Misurati'],['classifica',mis.length?fmtDb(max)+' dB':'—','Record']];
   $('stats').style.setProperty('--n',4);
@@ -449,7 +483,7 @@ function renderGara(){
     ${d!=null&&rank.get(p.id)<=3?`<div class="pos">${rank.get(p.id)}° posto</div>`:''}</div>
     <span class="dbv${d==null?' none':''}">${d==null?'—':esc(fmtDb(d))}<small>dB</small></span></button>`}).join('');
 }
-function chips(){$('chips').innerHTML=Object.entries(FILT[mode]).map(([k,[l]])=>`<button class="chip${filter===k?' on':''}" data-f="${k}">${l}</button>`).join('')}
+function chips(){$('chips').innerHTML=Object.entries(FILT[mode]).filter(([k,[l,f]])=>!(k==='attesa'||k==='annullati')||filter===k||rows.some(f)).map(([k,[l]])=>`<button class="chip${filter===k?' on':''}" data-f="${k}">${l}</button>`).join('')}
 function count(a,b){$('count').textContent=b?`${a} su ${b} · ${FILT[mode][filter][0]}`:''}
 function empty(t,x){$('list').innerHTML=`<div class="empty">${t?`<div class="big">${esc(t)}</div>`:''}${esc(x)}</div>`}
 
@@ -476,6 +510,9 @@ function openIn(p){cur=p;const inn=val(p,'entrato');
   sel={scarichi:!!val(p,'scarichi'),foto:!!val(p,'foto'),pagato:!!val(p,'pagato')};
   $('inNome').textContent=name(p);$('inCar').textContent=[carTxt(p),ig(p),p.gruppo].filter(Boolean).join(' · ')||'—';
   showFoto(p);
+  const st=stato(p);
+  $('inAtt').hidden=!st;$('inAtt').textContent=st==='ATTESA'?`In lista d'attesa${p.attesa?' (posizione '+p.attesa+')':''}: entra da solo se si libera un posto. Facendo il check-in gli dai il posto subito.`:st==='ANNULLATO'?'Iscrizione annullata. Con il check-in la riattivi.':'';
+  $('inAnn').style.display=!inn&&st!=='ANNULLATO'&&ruolo!=='gara'?'':'none';
   $('inGo').textContent=inn?'Salva':'Check-in';$('inOut').style.display=inn?'':'none';
   paintIn();$('dIn').showModal()}
 function paintIn(){document.querySelectorAll('#fIn .opt').forEach(b=>{const on=sel[b.dataset.o];b.classList.toggle('on',on);b.querySelector('.ck').textContent=on?'✓':''});
@@ -484,12 +521,14 @@ function paintIn(){document.querySelectorAll('#fIn .opt').forEach(b=>{const on=s
   $('inTot').textContent=sel.pagato?'Fatta ✓':eur(dovuto(sel.scarichi))}
 $('fIn').addEventListener('click',e=>{const o=e.target.closest('.opt');if(!o)return;sel[o.dataset.o]=!sel[o.dataset.o];buzz();paintIn()});
 $('fIn').onsubmit=e=>{e.preventDefault();const p=cur,was={entrato:!!val(p,'entrato'),scarichi:!!val(p,'scarichi'),foto:!!val(p,'foto'),pagato:!!val(p,'pagato')};
-  const next={...sel,entrato:true};
+  const next={...sel,entrato:true},stPrima=stato(p);
+  if(stPrima)write(p.id,'stato','');
   Object.keys(next).forEach(k=>{if(next[k]!==was[k])write(p.id,k,next[k]?1:0)});
   $('dIn').close();buzz();commit();
   toast(was.entrato?`${name(p)}: salvato`:`${name(p)}: check-in fatto`+(next.pagato?'':' · senza donazione'),()=>{Object.keys(was).forEach(k=>{if(next[k]!==was[k])write(p.id,k,was[k]?1:0)});commit()})};
 $('inOut').onclick=()=>{const p=cur;write(p.id,'entrato',0);$('dIn').close();commit();toast(`${name(p)}: check-in annullato`,()=>{write(p.id,'entrato',1);commit()})};
 $('inClose').onclick=()=>$('dIn').close();
+$('inAnn').onclick=()=>{const p=cur,prima=stato(p);$('dIn').close();ask('Annullare l\'iscrizione?',`${name(p)} esce dalla lista${cfg.maxIscritti?' e il posto passa al primo in lista d\'attesa':''}. Puoi riattivarla in seguito con il check-in.`,'Annulla iscrizione').then(y=>{if(!y)return;write(p.id,'stato','ANNULLATO');commit();toast(`${name(p)}: iscrizione annullata`,()=>{write(p.id,'stato',prima);commit()})})};
 $('inEdit').onclick=()=>{$('dIn').close();openEdit(cur)};
 
 /* ---------- gara ---------- */
@@ -543,7 +582,7 @@ $('rotate').onclick=async()=>{if(!await ask('Cambiare i link dello staff?','I li
   try{const j=await call({a:'chiavi',nuove:1});if(!j.chiavi)throw new Error('campo');chiavi=j.chiavi;store.set('chiavi',chiavi);paintMenu();toast('Link dello staff cambiati: mandali di nuovo')}catch(x){toast('Non riuscito: '+x.message)}};
 function applyRuolo(){const adm=ruolo==='admin';
   document.querySelectorAll('#fMenu .sect').forEach((x,i)=>{if(x.querySelector('#shareSeg'))x.hidden=!adm;if(x.querySelector('[data-m]'))x.hidden=ruolo==='gara'});
-  $('evNew').hidden=!adm;$('evForm').hidden=!adm;$('scanBtn').hidden=ruolo==='gara';$('votiBtn').hidden=!adm;
+  $('evNew').hidden=!adm;$('evForm').hidden=!adm;$('scanBtn').hidden=ruolo==='gara';$('votiBtn').hidden=!adm;$('statsBtn').hidden=!adm;
   if(ruolo==='gara'&&mode!=='gara')setMode('gara');}
 $('fMenu').addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m){setMode(m.dataset.m);paintMenu();$('dMenu').close();return}
   const s=e.target.closest('[data-s]');if(s){shareM=s.dataset.s;paintMenu()}});
@@ -573,6 +612,7 @@ function paintEv(){const l=eventi.filter(x=>!x.archiviato).concat(eventi.filter(
   $('evList').innerHTML=l.map(x=>`<button type="button" class="evl${x.id===ev?' on':''}" data-ev="${esc(x.id)}" style="${x.archiviato?'opacity:.55':''}"><div style="flex:1"><b>${esc(x.nome)}</b><span>${esc([fmtData(x.data),x.luogo,x.iscritti!=null?x.iscritti+' iscritti':''].filter(Boolean).join(' · ')||'—')}</span></div><span class="tag ${x.archiviato?'np':x.chiuse?'np':'pg'}">${x.archiviato?'Archiviato':x.chiuse?'Chiuse':'Aperte'}</span></button>`).join('')||'<div class="note">Nessun evento.</div>'}
 function formEv(x){evEdit=x;$('evForm').style.display='';$('evFormT').textContent=x?'Modifica evento':'Nuovo evento';
   $('fNome').value=x?x.nome:'';$('fData').value=x&&/^\d{4}-/.test(x.data)?x.data:'';$('fOra').value=x?x.ora:'';$('fLuogo').value=x?x.luogo:'';
+  $('fMax').value=x&&+x.maxIscritti?x.maxIscritti:'';spons=x&&Array.isArray(x.sponsor)?x.sponsor.map(y=>Object.assign({},y)):[];spLogo='';paintSpons();
   $('fPrezzo').value=x?(x.prezzo||''):'';$('fPrezzoS').value=x?(x.prezzoScarichi||''):'';evChiuse=x?!!x.chiuse:false;locNew=null;locDel=false;paintLoc(x&&x.locandina);
   $('fArch').style.display=x?'':'none';$('fDel').style.display=x?'':'none';$('fArch').textContent=x&&x.archiviato?'Ripristina':'Archivia';paintChiuse();
   $('fInfo').value=x?(x.info||''):'';$('fIg').value=x&&x.instagram?'@'+x.instagram:'';$('fFot').value=x?(x.fotografi||''):'';evClass=x?(x.classifica||(x.classificaLive?'live':'off')):'off';evVoto=x?(x.contest||(x.votoAttivo?'voto':'off')):'off';paintFlags()}
@@ -589,6 +629,44 @@ function shrinkImg(file,max,q){return new Promise((ok,ko)=>{const url=URL.create
   im.onerror=()=>{URL.revokeObjectURL(url);ko()};im.src=url})}
 $('fLoc').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{locNew=await shrinkImg(f,1600,.85);locDel=false;paintLoc()}catch(x){toast('Immagine non leggibile')}};
 $('fLocDel').onclick=()=>{locNew=null;locDel=true;paintLoc()};
+/* sponsor dell'evento: logo caricato subito su Drive, elenco salvato con "Salva" */
+let spons=[],spLogo='';
+// logo: ridotto a 600 px su fondo bianco (i loghi trasparenti restano leggibili)
+function logoImg(file){return new Promise((ok,ko)=>{const url=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const k=Math.min(1,600/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+    const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);URL.revokeObjectURL(url);ok(c.toDataURL('image/jpeg',.9))};
+  im.onerror=()=>{URL.revokeObjectURL(url);ko()};im.src=url})}
+function paintSpons(){const l=$('spList');
+  l.innerHTML=spons.map((x,i)=>`<div class="spr">${x.logo?`<img src="${esc(imgUrl(x.logo))}" alt="">`:'<span class="nl">🤝</span>'}<div><b>${esc(x.n||'(senza nome)')}</b><small>${esc(x.u||'senza link')}</small></div><button type="button" data-del="${i}" aria-label="Togli ${esc(x.n||'sponsor')}">✕</button></div>`).join('')||'<div class="note">Nessuno sponsor per questo evento.</div>';
+  $('spNote').textContent=evEdit?'Dopo aver aggiunto gli sponsor tocca “Salva” in fondo.':'Salva prima l\'evento, poi aggiungi gli sponsor.';$('spGo').disabled=!evEdit}
+$('spList').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;spons.splice(+b.dataset.del,1);paintSpons()};
+$('spLogo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{spLogo=await logoImg(f);$('spPrev').src=spLogo;$('spPrev').hidden=false;$('spTxt').hidden=true}catch(x){toast('Immagine non leggibile')}};
+$('spGo').onclick=async()=>{if(!evEdit)return;const n=$('spNome').value.trim(),u=$('spLink').value.trim();
+  if(!n&&!spLogo){toast('Scrivi il nome o scegli il logo');return}
+  let logo='';$('spGo').disabled=true;
+  if(spLogo){$('spGo').textContent='Carico il logo…';try{const j=await callPost({a:'sponsorLogo',e:evEdit.id,nome:n,img:spLogo});logo=j.logo||''}catch(x){$('spGo').disabled=false;$('spGo').textContent='+ Aggiungi sponsor';toast('Logo non caricato: '+x.message);return}}
+  spons.push({n,u,logo});spLogo='';$('spNome').value='';$('spLink').value='';$('spPrev').hidden=true;$('spTxt').hidden=false;
+  $('spGo').disabled=false;$('spGo').textContent='+ Aggiungi sponsor';paintSpons();toast('Sponsor aggiunto: ricordati di toccare Salva')};
+/* statistiche */
+let statsTxt='';
+$('statsBtn').onclick=async()=>{$('statsBody').innerHTML='<div class="note">Leggo tutti gli eventi…</div>';$('dStats').showModal();
+  try{const j=await call({a:'stats'});const E=j.eventi||[];
+    const tot=E.reduce((a,x)=>({i:a.i+x.iscritti,p:a.p+x.presenti,d:a.d+x.donazioni}),{i:0,p:0,d:0});
+    const mx=Math.max(1,...(j.marche||[]).map(x=>x.n));
+    $('statsBody').innerHTML=`<div class="stats" style="--n:3;margin:0"><div class="st"><b>${E.length}</b><span>Eventi</span></div><div class="st"><b>${tot.p}</b><span>Presenze totali</span></div><div class="st"><b>${esc(eur(tot.d))}</b><span>Donazioni</span></div></div>
+      <h3 style="margin-top:14px">Evento per evento</h3>
+      <table class="sttab"><tr><th>Evento</th><th class="n">Iscritti</th><th class="n">Presenti</th><th class="n">Gara</th><th class="n">Donazioni</th></tr>
+      ${E.map(x=>`<tr><td><b>${esc(x.nome)}</b><br><span class="note">${esc(fmtData(x.data)||'senza data')}${x.attesa?' · '+x.attesa+' in attesa':''}${x.annullati?' · '+x.annullati+' annullati':''}${x.record!=null?' · record '+esc(fmtDb(x.record))+' dB':''}</span></td><td class="n">${x.iscritti}${x.max?'/'+x.max:''}</td><td class="n">${x.presenti}${x.iscritti?'<br><span class="note">'+Math.round(x.presenti*100/x.iscritti)+'%</span>':''}</td><td class="n">${x.gara}</td><td class="n">${esc(eur(x.donazioni))}${x.senzaDonazione?'<br><span class="note">'+x.senzaDonazione+' senza</span>':''}</td></tr>`).join('')}</table>
+      <h3 style="margin-top:14px">Marche più presenti</h3>
+      ${(j.marche||[]).map(x=>`<div class="bar"><span>${esc(x.marca)}</span><i style="width:${Math.round(x.n*100/mx)}%"></i><b>${x.n}</b></div>`).join('')||'<div class="note">Ancora nessun dato.</div>'}
+      <h3 style="margin-top:14px">Partecipanti abituali</h3>
+      <div class="note">${j.totAbituali||0} persone su ${j.persone||0} sono venute ad almeno 2 eventi.</div>
+      ${(j.abituali||[]).slice(0,15).map(x=>`<div class="bar" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(x.chi)} <span class="note">${esc(x.auto)}</span></span><b>${x.n} eventi</b></div>`).join('')}`;
+    statsTxt=['📊 Statistiche Revved Up Rebels',...E.map(x=>`• ${x.nome}${x.data?' ('+fmtData(x.data)+')':''}: ${x.iscritti} iscritti, ${x.presenti} presenti, ${x.gara} in gara, ${eur(x.donazioni)} di donazioni`),'',
+      'Marche: '+(j.marche||[]).map(x=>x.marca+' '+x.n).join(', '),`Abituali (2+ eventi): ${j.totAbituali||0}`].join('\n')}
+  catch(x){$('statsBody').innerHTML=`<div class="note">${x.message==='errore'||x.message==='campo'?'Aggiorna lo script Google per vedere le statistiche.':'Non disponibile: '+esc(x.message)}</div>`}};
+$('statsClose').onclick=()=>$('dStats').close();
+$('statsCopy').onclick=()=>{if(!statsTxt)return;try{navigator.clipboard.writeText(statsTxt);toast('Statistiche copiate')}catch(x){}};
 function paintChiuse(){$('fChiuse').classList.toggle('on',!evChiuse);$('fChiuse').dataset.o='pagato';$('fChiuse').querySelector('.ck').textContent=evChiuse?'':'✓';$('fChiuseT').textContent=evChiuse?'Iscrizioni chiuse':'Iscrizioni aperte'}
 $('evBtn').onclick=()=>{paintEv();if(ruolo==='admin')formEv(curEv());$('dEv').showModal()};
 $('evClose').onclick=()=>$('dEv').close();
@@ -599,8 +677,9 @@ function selEv(id){ev=id;store.set('ev',ev);rows=[];lastSig='';const x=curEv();i
 async function saveEv(extra){const d=Object.assign({a:'evento',id:evEdit?evEdit.id:'',nome:$('fNome').value.trim(),data:$('fData').value,ora:$('fOra').value.trim(),luogo:$('fLuogo').value.trim(),prezzo:+$('fPrezzo').value||0,prezzoScarichi:+$('fPrezzoS').value||0,chiuse:evChiuse?1:0,info:$('fInfo').value,instagram:$('fIg').value.trim(),fotografi:$('fFot').value,classifica:evClass,contest:evVoto,risalva:1},extra||{});
   if(!evEdit&&!d.nome){toast('Scrivi il nome dell\'evento');return}
   if(locNew)d.locandinaImg=locNew;else if(locDel)d.locandina='';
+  d.maxIscritti=Math.max(0,Math.floor(+$('fMax').value||0));d.sponsor=JSON.stringify(spons);
   $('fSave').disabled=true;$('fSave').textContent=locNew?'Carico…':'Salva';
-  try{const j=await (locNew||(d.info+d.fotografi).length>600?callPost(d):call(d));if(!j.eventi)throw new Error('campo');eventi=j.eventi;store.set('eventi',eventi);
+  try{const j=await (locNew||(d.info+d.fotografi+d.sponsor).length>600?callPost(d):call(d));if(!j.eventi)throw new Error('campo');eventi=j.eventi;store.set('eventi',eventi);
     const arch=extra&&extra.archiviato==='1',alt=eventi.find(x=>!x.archiviato);
     if(!evEdit)selEv(j.id);else if(arch&&alt&&evEdit.id===ev)selEv(alt.id);else{const x=curEv();if(x){cfg=Object.assign({},cfg,x);render()}}
     paintEv();formEv(curEv());toast(!evEdit?'Evento creato':arch?'Evento archiviato':extra&&extra.archiviato==='0'?'Evento ripristinato':'Evento salvato')}

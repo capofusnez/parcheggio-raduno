@@ -26,8 +26,8 @@ var APP_URL = 'https://revveduprebels.pages.dev/';
 var URL_APP_WEB = '';
 
 // colonne aggiunte dall'app in fondo al foglio
-var APP_COLS = ['ID app', 'Entrato', 'Ora ingresso', 'Pagato', 'Scarichi', 'Foto', 'N° gara', 'dB gara', 'Note app', 'Telefono app'];
-var KEYS = { 'ID app': 'id', 'Entrato': 'entrato', 'Ora ingresso': 'ora', 'Pagato': 'pagato', 'Scarichi': 'scarichi', 'Foto': 'foto', 'N° gara': 'num', 'dB gara': 'db', 'Note app': 'note', 'Telefono app': 'dev' };
+var APP_COLS = ['ID app', 'Entrato', 'Ora ingresso', 'Pagato', 'Scarichi', 'Foto', 'N° gara', 'dB gara', 'Note app', 'Telefono app', 'Stato'];
+var KEYS = { 'ID app': 'id', 'Entrato': 'entrato', 'Ora ingresso': 'ora', 'Pagato': 'pagato', 'Scarichi': 'scarichi', 'Foto': 'foto', 'N° gara': 'num', 'dB gara': 'db', 'Note app': 'note', 'Telefono app': 'dev', 'Stato': 'stato' };
 
 // riconoscimento delle domande del modulo dal titolo della colonna
 var FIELDS = [
@@ -131,15 +131,19 @@ function gestisci_(p) {
       var tt = eventi_();
       // anche gli archiviati restano visibili al pubblico (tra gli eventi passati), ma chiusi
       return { ok: true, eventi: Object.keys(tt).map(function (k) { return tt[k]; })
-        .map(function (e) { var o = pubblico_(e); o.r = e.chiave; if (e.archiviato) { o.archiviato = true; o.chiuse = true; } return o; }) };
+        .map(function (e) { var o = pubblico_(e); o.r = e.chiave; if (e.archiviato) { o.archiviato = true; o.chiuse = true; }
+          // posti limitati: quanti sono già occupati (solo per gli eventi ancora aperti)
+          if (+e.maxIscritti > 0 && !e.archiviato && !e.chiuse) { try { CUR_EV = e; o.occupati = contaPosti_().confermati; } catch (x) {} }
+          return o; }) };
     }
-    if (['iscrivi', 'info', 'controlla', 'classifica', 'candidati', 'vota', 'galleria'].indexOf(p.a) >= 0) {
+    if (['iscrivi', 'info', 'controlla', 'classifica', 'candidati', 'vota', 'galleria', 'annulla'].indexOf(p.a) >= 0) {
       var ev = eventi_()[String(p.e || '')];
       if (!ev || !ev.chiave || p.r !== ev.chiave) return { ok: false, errore: 'chiave' };
       // evento archiviato: si consulta (info, pass, risultati, galleria) ma non ci si iscrive e non si vota
-      if (ev.archiviato && (p.a === 'iscrivi' || p.a === 'vota')) return { ok: false, errore: 'chiuse' };
+      if (ev.archiviato && (p.a === 'iscrivi' || p.a === 'vota' || p.a === 'annulla')) return { ok: false, errore: 'chiuse' };
       CUR_EV = ev;
-      if (p.a === 'info') { var pe = pubblico_(ev); if (ev.archiviato) { pe.archiviato = true; pe.chiuse = true; } return { ok: true, evento: pe }; }
+      if (p.a === 'info') { var pe = pubblico_(ev); if (ev.archiviato) { pe.archiviato = true; pe.chiuse = true; } if (+ev.maxIscritti > 0) pe.occupati = contaPosti_().confermati; return { ok: true, evento: pe }; }
+      if (p.a === 'annulla') return annullaPubblico_(p);
       if (p.a === 'controlla') return controlla_(p);
       if (p.a === 'classifica') {
         var mc = modoClass_(ev);
@@ -167,6 +171,8 @@ function gestisci_(p) {
     if (p.a === 'elimina') return admin ? eliminaEvento_(p) : { ok: false, errore: 'permesso' };
     if (p.a === 'voti') { var tv = eventi_(); CUR_EV = tv[String(p.e || '')] || primoEvento_(tv); return admin ? risultatiVoto_() : { ok: false, errore: 'permesso' }; }
     if (p.a === 'chiavi') return admin ? chiaviStaff_(String(p.nuove) === '1') : { ok: false, errore: 'permesso' };
+    if (p.a === 'stats') return admin ? statistiche_() : { ok: false, errore: 'permesso' };
+    if (p.a === 'sponsorLogo') return admin ? logoSponsor_(p) : { ok: false, errore: 'permesso' };
     var tutti = eventi_();
     CUR_EV = tutti[String(p.e || '')] || primoEvento_(tutti);
     // parcheggiatori e gara: gli eventi archiviati non si vedono, si passa a quello attivo
@@ -228,7 +234,8 @@ function primoEvento_(tutti) {
 function pubblico_(e) {
   return { id: e.id, nome: e.nome, data: e.data || '', ora: e.ora || '', luogo: e.luogo || '', prezzo: +e.prezzo || 0, prezzoScarichi: +e.prezzoScarichi || 0, chiuse: !!e.chiuse, locandina: e.locandina || '',
     info: e.info || '', instagram: e.instagram || '', fotografi: e.fotografi || '', classifica: modoClass_(e), contest: modoContest_(e),
-    classificaLive: modoClass_(e) === 'live', votoAttivo: modoContest_(e) === 'voto' };
+    classificaLive: modoClass_(e) === 'live', votoAttivo: modoContest_(e) === 'voto',
+    maxIscritti: +e.maxIscritti || 0, sponsor: Array.isArray(e.sponsor) ? e.sponsor : [] };
 }
 // gara scarichi: off = nascosta, live = in tempo reale, fine = risultati finali salvati
 function modoClass_(e) { return e.classifica || (e.classificaLive ? 'live' : 'off'); }
@@ -273,6 +280,8 @@ function salvaEvento_(p) {
     if (p.info !== undefined) e.info = String(p.info).slice(0, 2000);
     if (p.instagram !== undefined) e.instagram = String(p.instagram).replace(/^@+/, '').replace(/[^\w.]/g, '').slice(0, 40);
     if (p.fotografi !== undefined) e.fotografi = String(p.fotografi).slice(0, 2000);
+    if (p.maxIscritti !== undefined) e.maxIscritti = Math.max(0, Math.min(5000, Math.floor(+p.maxIscritti || 0)));
+    if (p.sponsor !== undefined) e.sponsor = pulisciSponsor_(p.sponsor);
     var votoPrima = modoContest_(e) === 'voto', classPrima = modoClass_(e), contPrima = modoContest_(e);
     if (p.classifica !== undefined && /^(off|live|fine)$/.test(p.classifica)) { e.classifica = p.classifica; e.classificaLive = p.classifica === 'live'; }
     if (p.contest !== undefined && /^(off|voto|fine)$/.test(p.contest)) { e.contest = p.contest; e.votoAttivo = p.contest === 'voto'; }
@@ -348,7 +357,8 @@ function elenco_() {
   var lock = LockService.getScriptLock(); lock.waitLock(15000);
   try {
     var sh = getSheet_(), head = preparaColonne_(), m = mappa_(head);
-    var last = sh.getLastRow(), rows = [];
+    promuovi_(sh, head, m);
+    var last = sh.getLastRow(), rows = [], posAtt = 0;
     if (last >= 2) {
       var vals = sh.getRange(2, 1, last - 1, head.length).getValues();
       var nuoviId = [], servono = false;
@@ -367,7 +377,8 @@ function elenco_() {
           entrato: flag('entrato'), pagato: flag('pagato'),
           scarichi: flag('scarichi', 'scarichiForm'), foto: flag('foto', 'fotoForm'),
           ora: ora instanceof Date ? Utilities.formatDate(ora, Session.getScriptTimeZone(), 'HH:mm') : String(ora),
-          num: String(g('num')), db: String(g('db')), note: String(g('note'))
+          num: String(g('num')), db: String(g('db')), note: String(g('note')),
+          stato: stato_(g('stato')), attesa: stato_(g('stato')) === 'ATTESA' ? ++posAtt : 0
         });
       });
       if (servono) sh.getRange(2, m.id + 1, nuoviId.length, 1).setValues(nuoviId);
@@ -381,7 +392,7 @@ function elenco_() {
     }
     return {
       ok: true, ruolo: RUOLO, rows: rows, foglio: RUOLO === 'admin' ? sh.getName() : '', evento: ev.id,
-      cfg: pubblico_(ev), eventi: listaEv,
+      cfg: pubblico_(ev), eventi: listaEv, maxIscritti: +ev.maxIscritti || 0,
       colonne: Object.keys(m).filter(function (k) { return m[k] >= 0; })
     };
   } finally { lock.releaseLock(); }
@@ -404,6 +415,12 @@ function scrivi_(p) {
     var flags = { entrato: 1, pagato: 1, scarichi: 1, foto: 1 };
     var campi = { nome: 1, cognome: 1, insta: 1, auto: 1, targa: 1, tel: 1, num: 1, db: 1, note: 1 };
     var f = String(p.f || '');
+    if (f === 'stato') {
+      var nuovo = stato_(p.v);
+      sh.getRange(riga, m.stato + 1).setValue(nuovo);
+      if (nuovo === 'ANNULLATO' || nuovo === '') promuovi_(sh, head, m);
+      return { ok: true };
+    }
     if (flags[f]) {
       var on = String(p.v) === '1';
       sh.getRange(riga, m[f] + 1).setValue(f === 'scarichi' || f === 'foto' ? (on ? 'SI' : 'NO') : (on ? 'SI' : ''));
@@ -452,6 +469,8 @@ function iscrivi_(p) {
   if (gia && String(p.conferma) !== '1') return { ok: false, errore: 'telefono', gia: gia };
   // foto (facoltativa): JPEG in base64, già rimpicciolita dal telefono
   var fotoUrl = '', fotoErr = false;
+  // iscrizione veloce: riusa la foto dell'auto di un'iscrizione precedente (solo se è nella cartella "Foto raduni")
+  if (!p.foto && p.fotoPrec) { try { fotoUrl = fotoPrecedente_(String(p.fotoPrec), nome, t('insta', 60), targa); } catch (x) { fotoUrl = ''; } }
   if (p.foto) {
     var b64 = String(p.foto).replace(/^data:image\/\w+;base64,/, '');
     if (b64.length > 4000000) return { ok: false, errore: 'Foto troppo grande' };
@@ -479,6 +498,11 @@ function iscrivi_(p) {
     }
     var r = riga > 0 ? sh.getRange(riga, 1, 1, head.length).getValues()[0] : head.map(function () { return ''; });
     if (riga < 0 && m.timestamp >= 0) r[m.timestamp] = new Date();
+    // posti limitati: se sono finiti si entra in lista d'attesa (chi aveva annullato e si riscrive rientra dal fondo)
+    var max = +CUR_EV.maxIscritti || 0, statoPrima = riga > 0 ? stato_(r[m.stato]) : 'NUOVO';
+    if (statoPrima === 'NUOVO' || statoPrima === 'ANNULLATO') {
+      r[m.stato] = max > 0 && contaPosti_().confermati >= max ? 'ATTESA' : '';
+    }
     var put = function (k, v) { if (m[k] >= 0 && v !== '') r[m[k]] = v; };
     put('nome', nome); put('insta', t('insta', 60)); put('email', t('email', 100)); put('gruppo', t('gruppo', 80));
     put('targa', targa); put('auto', auto); put('tel', t('tel', 30));
@@ -504,7 +528,10 @@ function iscrivi_(p) {
       else if (gia && String(r[m.note]).indexOf('stesso telefono') < 0) r[m.note] += ' · ⚠ stesso telefono di ' + gia.nome + ' (' + gia.targa + ')';
       sh.getRange(riga, 1, 1, head.length).setValues([r]);
     }
-    return { ok: true, aggiornata: riga > 0, fotoNonSalvata: fotoErr, id: String(r[m.id]), pass: passDi_(r, m) };
+    var ps = passDi_(r, m);
+    if (ps.attesa) ps.posizione = posizioneAttesa_(String(r[m.id]));
+    return { ok: true, aggiornata: riga > 0, fotoNonSalvata: fotoErr, id: String(r[m.id]), pass: ps, attesa: !!ps.attesa,
+      fotoId: fotoId_(fotoUrl || (m.fotoAuto >= 0 ? r[m.fotoAuto] : '')) };
   } finally { lock.releaseLock(); }
 }
 
@@ -518,6 +545,7 @@ function daTelefono_(dev, targa) {
   // sta modificando un'auto che ha già iscritto lui da questo telefono: nessun avviso
   if (v.some(function (r) { return String(r[m.dev]) === dev && tgOf(r) === targa; })) return null;
   for (var i = 0; i < v.length; i++) {
+    if (m.stato >= 0 && stato_(v[i][m.stato]) === 'ANNULLATO') continue;
     var tg = m.targa >= 0 ? String(v[i][m.targa]).toUpperCase().replace(/\s+/g, '') : '';
     if (String(v[i][m.dev]) === dev && tg !== targa)
       return { nome: String(m.nome >= 0 ? v[i][m.nome] : '').trim(), auto: String(m.auto >= 0 ? v[i][m.auto] : '').trim(), targa: tg };
@@ -551,17 +579,22 @@ function etichetta_(r, m) {
 function passDi_(r, m) {
   return { id: String(r[m.id] || ''), ev: CUR_EV.id, nome: String(m.nome >= 0 ? r[m.nome] : '').trim(),
     auto: String(m.auto >= 0 ? r[m.auto] : '').trim(), targa: String(m.targa >= 0 ? r[m.targa] : '').toUpperCase().replace(/\s+/g, ''),
-    scarichi: flag_(r, m, 'scarichi'), foto: flag_(r, m, 'foto'), entrato: flag_(r, m, 'entrato') };
+    scarichi: flag_(r, m, 'scarichi'), foto: flag_(r, m, 'foto'), entrato: flag_(r, m, 'entrato'),
+    attesa: stato_(m.stato >= 0 ? r[m.stato] : '') === 'ATTESA', annullato: stato_(m.stato >= 0 ? r[m.stato] : '') === 'ANNULLATO',
+    fotoId: fotoId_(m.fotoAuto >= 0 ? r[m.fotoAuto] : '') };
 }
 function passTelefono_(dev) {
   var d = righe_(), m = d.m;
   if (!dev || m.dev < 0) return [];
-  return d.v.filter(function (r) { return String(r[m.dev]) === dev && String(r[m.id] || ''); }).map(function (r) { return passDi_(r, m); });
+  var pos = {}, n = 0;
+  d.v.forEach(function (r) { if (m.stato >= 0 && stato_(r[m.stato]) === 'ATTESA') pos[String(r[m.id])] = ++n; });
+  return d.v.filter(function (r) { return String(r[m.dev]) === dev && String(r[m.id] || ''); })
+    .map(function (r) { var x = passDi_(r, m); if (x.attesa) x.posizione = pos[x.id] || 0; return x; });
 }
 function classificaPub_() {
   var d = righe_(), m = d.m, l = [];
   d.v.forEach(function (r) {
-    if (!flag_(r, m, 'scarichi')) return;
+    if (!flag_(r, m, 'scarichi') || (m.stato >= 0 && stato_(r[m.stato]))) return;
     var db = parseFloat(String(m.db >= 0 ? r[m.db] : '').replace(',', '.'));
     l.push({ chi: etichetta_(r, m), auto: String(m.auto >= 0 ? r[m.auto] : '').trim(), db: isNaN(db) ? null : db });
   });
@@ -674,4 +707,168 @@ function risultatiPub_() {
     foto: m.fotoAuto >= 0 ? fotoId_(String(r[m.fotoAuto] || '').split(/[,\s]+/)[0]) : '', voti: conta[id] }); });
   l.sort(function (a, b) { return b.voti - a.voti; });
   return l;
+}
+
+
+/* ---------- posti limitati e lista d'attesa ---------- */
+// stato dell'iscrizione nella colonna "Stato": vuoto = confermata, ATTESA, ANNULLATO
+function stato_(v) { v = String(v || '').trim().toUpperCase(); return v === 'ATTESA' || v === 'ANNULLATO' ? v : ''; }
+function contaPosti_() {
+  var d = righe_(), m = d.m, c = 0, a = 0;
+  d.v.forEach(function (r) {
+    if (!String(m.id >= 0 ? r[m.id] : '') && r.every(function (x) { return x === '' || x === null; })) return;
+    var st = m.stato >= 0 ? stato_(r[m.stato]) : '';
+    if (st === 'ATTESA') a++; else if (st !== 'ANNULLATO') c++;
+  });
+  return { confermati: c, attesa: a };
+}
+function posizioneAttesa_(id) {
+  var d = righe_(), m = d.m, n = 0;
+  for (var i = 0; i < d.v.length; i++) {
+    if (m.stato >= 0 && stato_(d.v[i][m.stato]) === 'ATTESA') { n++; if (String(d.v[i][m.id]) === id) return n; }
+  }
+  return 0;
+}
+// se si libera un posto (annullamento o più posti) entra il primo della lista d'attesa
+function promuovi_(sh, head, m) {
+  var max = +((CUR_EV || {}).maxIscritti) || 0, last = sh.getLastRow();
+  if (m.stato < 0 || last < 2) return 0;
+  var v = sh.getRange(2, 1, last - 1, head.length).getValues(), conf = 0, att = [];
+  v.forEach(function (r, i) {
+    if (r.every(function (x) { return x === '' || x === null; })) return;
+    var st = stato_(r[m.stato]);
+    if (st === 'ATTESA') att.push(i); else if (st !== 'ANNULLATO') conf++;
+  });
+  var liberi = max > 0 ? max - conf : att.length, fatti = 0;
+  for (var k = 0; k < att.length && fatti < liberi; k++, fatti++) {
+    var riga = att[k] + 2;
+    sh.getRange(riga, m.stato + 1).setValue('');
+    var nota = String(v[att[k]][m.note] || '');
+    sh.getRange(riga, m.note + 1).setValue((nota ? nota + ' · ' : '') + 'entrato dalla lista d\'attesa');
+  }
+  return fatti;
+}
+// il partecipante annulla la propria iscrizione dal telefono con cui l'ha fatta
+function annullaPubblico_(p) {
+  var dev = String(p.dev || '').replace(/[^\w-]/g, '').slice(0, 40), id = String(p.id || '');
+  if (!dev || !id) return { ok: false, errore: 'dati' };
+  var lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    var sh = getSheet_(), head = preparaColonne_(), m = mappa_(head), riga = trovaRiga_(sh, m, id);
+    if (riga < 0 || m.dev < 0) return { ok: false, errore: 'non trovato' };
+    var r = sh.getRange(riga, 1, 1, head.length).getValues()[0];
+    if (String(r[m.dev]) !== dev) return { ok: false, errore: 'permesso' };
+    if (flag_(r, m, 'entrato')) return { ok: false, errore: 'Sei già entrato: parla con lo staff' };
+    sh.getRange(riga, m.stato + 1).setValue('ANNULLATO');
+    var nota = String(r[m.note] || '');
+    sh.getRange(riga, m.note + 1).setValue((nota ? nota + ' · ' : '') + 'annullata dal partecipante');
+    promuovi_(sh, head, m);
+    return { ok: true, pass: passTelefono_(dev) };
+  } finally { lock.releaseLock(); }
+}
+
+/* ---------- iscrizione veloce: foto dell'auto già caricata in passato ---------- */
+// accetta solo file che stanno nella cartella "Foto raduni" (o in una sua sottocartella): niente altri file del Drive
+function fotoPrecedente_(id, nome, ig, targa) {
+  id = String(id).replace(/[^\w-]/g, '');
+  if (id.length < 20) return '';
+  var f = DriveApp.getFileById(id), root = cartellaFoto_().getId(), dentro = false;
+  if (!/^image\//.test(f.getMimeType())) return '';
+  var par = f.getParents();
+  while (par.hasNext() && !dentro) {
+    var c = par.next();
+    if (c.getId() === root) dentro = true;
+    else { var su = c.getParents(); while (su.hasNext()) if (su.next().getId() === root) dentro = true; }
+  }
+  if (!dentro) return '';
+  ig = String(ig || '').replace(/^@+/, '');
+  var nomeFile = nomeCartella_(nome + (ig ? ' - @' + ig : ' - ' + targa)) + '.jpg', dir = cartellaEvento_(CUR_EV);
+  var vecchi = dir.getFilesByName(nomeFile);
+  while (vecchi.hasNext()) { var v = vecchi.next(); if (v.getId() !== id) v.setTrashed(true); }
+  var copia = f.makeCopy(nomeFile, dir);
+  copia.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return 'https://drive.google.com/open?id=' + copia.getId();
+}
+
+/* ---------- sponsor ---------- */
+function pulisciSponsor_(raw) {
+  var l = [];
+  try { l = typeof raw === 'string' ? JSON.parse(raw || '[]') : raw; } catch (x) { l = []; }
+  if (!Array.isArray(l)) l = [];
+  return l.slice(0, 12).map(function (x) {
+    var u = String(x && x.u || '').trim().slice(0, 200);
+    if (/^[a-z][\w+.-]*:/i.test(u) && !/^https?:\/\//i.test(u)) u = ''; // niente javascript:, mailto: e simili
+    if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u.replace(/^\/+/, '');
+    var logo = String(x && x.logo || '');
+    return { n: String(x && x.n || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 60), u: /^https?:\/\/[^\s"'<>]+$/i.test(u) ? u : '',
+      logo: /^drive:[\w-]{20,}$/.test(logo) ? logo : '' };
+  }).filter(function (x) { return x.n || x.logo; });
+}
+// logo caricato dall'app: salvato nella cartella dell'evento, visibile con il link
+function logoSponsor_(p) {
+  var tt = eventi_(), e = tt[String(p.e || '')];
+  if (!e) return { ok: false, errore: 'evento non trovato' };
+  var b64 = String(p.img || '').replace(/^data:image\/\w+;base64,/, '');
+  if (!b64 || b64.length > 3000000) return { ok: false, errore: 'Logo troppo grande' };
+  var tipo = /^data:image\/png/.test(String(p.img)) ? 'image/png' : 'image/jpeg';
+  var nome = 'Sponsor - ' + nomeCartella_(p.nome || 'logo') + (tipo === 'image/png' ? '.png' : '.jpg');
+  var f = cartellaEvento_(e).createFile(Utilities.newBlob(Utilities.base64Decode(b64), tipo, nome));
+  f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return { ok: true, logo: 'drive:' + f.getId() };
+}
+
+/* ---------- statistiche (solo amministratore) ---------- */
+function marca_(auto) {
+  var a = String(auto || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  if (!a) return '';
+  var alias = { vw: 'Volkswagen', volkswagen: 'Volkswagen', bmw: 'BMW', mercedes: 'Mercedes', 'mercedes-benz': 'Mercedes', alfa: 'Alfa Romeo', 'alfa romeo': 'Alfa Romeo',
+    land: 'Land Rover', 'land rover': 'Land Rover', mini: 'Mini', ds: 'DS', mg: 'MG', vauxhall: 'Opel', seat: 'Seat', cupra: 'Cupra', skoda: 'Skoda', 'škoda': 'Skoda' };
+  if (/^alfa/.test(a)) return 'Alfa Romeo';
+  if (/^land rover/.test(a)) return 'Land Rover';
+  if (/^mercedes|^merc /.test(a)) return 'Mercedes';
+  var p = a.split(/[ \-]/)[0];
+  if (alias[p]) return alias[p];
+  return p.charAt(0).toUpperCase() + p.slice(1);
+}
+function statistiche_() {
+  var tutti = eventi_(), ss = SpreadsheetApp.getActive(), eventi = [], marche = {}, persone = {};
+  Object.keys(tutti).map(function (k) { return tutti[k]; })
+    .sort(function (a, b) { return String(b.data || '').localeCompare(String(a.data || '')) || (b.creato || 0) - (a.creato || 0); })
+    .forEach(function (e) {
+      var sh = ss.getSheetByName(e.foglio);
+      var o = { id: e.id, nome: e.nome, data: e.data || '', archiviato: !!e.archiviato, iscritti: 0, presenti: 0, attesa: 0, annullati: 0, gara: 0, foto: 0, donazioni: 0, senzaDonazione: 0, record: null, max: +e.maxIscritti || 0 };
+      if (sh && sh.getLastRow() >= 2) {
+        var head = intestazioni_(sh), m = mappa_(head), v = sh.getRange(2, 1, sh.getLastRow() - 1, head.length).getValues();
+        var fl = function (r, k, form) { var x = m[k] >= 0 ? String(r[m[k]]) : ''; if (x) return SI_.test(x); return form && m[form] >= 0 ? SI_.test(String(r[m[form]])) : false; };
+        v.forEach(function (r) {
+          if (r.every(function (x) { return x === '' || x === null; })) return;
+          var st = m.stato >= 0 ? stato_(r[m.stato]) : '';
+          if (st === 'ANNULLATO') { o.annullati++; return; }
+          if (st === 'ATTESA') { o.attesa++; return; }
+          o.iscritti++;
+          var dentro = fl(r, 'entrato'), sc = fl(r, 'scarichi', 'scarichiForm');
+          if (dentro) o.presenti++;
+          if (sc) o.gara++;
+          if (fl(r, 'foto', 'fotoForm')) o.foto++;
+          if (fl(r, 'pagato')) o.donazioni += (+e.prezzo || 0) + (sc ? +e.prezzoScarichi || 0 : 0);
+          else if (dentro) o.senzaDonazione++;
+          var db = parseFloat(String(m.db >= 0 ? r[m.db] : '').replace(',', '.'));
+          if (!isNaN(db) && (o.record == null || db > o.record)) o.record = db;
+          var mc = marca_(m.auto >= 0 ? r[m.auto] : '');
+          if (mc) marche[mc] = (marche[mc] || 0) + 1;
+          var tg = m.targa >= 0 ? String(r[m.targa]).toUpperCase().replace(/\s+/g, '') : '';
+          var ig = m.insta >= 0 ? String(r[m.insta]).trim().replace(/^@+/, '').toLowerCase() : '';
+          var key = ig ? '@' + ig : tg;
+          if (key) {
+            if (!persone[key]) persone[key] = { chi: ig ? '@' + ig : String(m.nome >= 0 ? r[m.nome] : '').trim() || tg, auto: String(m.auto >= 0 ? r[m.auto] : '').trim(), eventi: {} };
+            persone[key].eventi[e.id] = 1;
+          }
+        });
+      }
+      eventi.push(o);
+    });
+  var abituali = Object.keys(persone).map(function (k) { var x = persone[k]; return { chi: x.chi, auto: x.auto, n: Object.keys(x.eventi).length }; })
+    .filter(function (x) { return x.n >= 2; }).sort(function (a, b) { return b.n - a.n || a.chi.localeCompare(b.chi); });
+  var top = Object.keys(marche).map(function (k) { return { marca: k, n: marche[k] }; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 10);
+  return { ok: true, eventi: eventi, marche: top, abituali: abituali.slice(0, 30), totAbituali: abituali.length, persone: Object.keys(persone).length };
 }

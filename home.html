@@ -33,6 +33,10 @@ h2{font-size:26px;margin:6px 0 12px}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
 .pill{font:700 13px Barlow,sans-serif;border-radius:99px;padding:3px 10px;background:#2b2b31;color:#ddd}
 .pill.open{background:var(--ok);color:#06210f}
+.pill.warn{background:#5a3d06;color:#ffd977}
+.spons{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.spons span{font:700 11px Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-right:2px}
+.spons img{height:34px;max-width:90px;object-fit:contain;background:#fff;border-radius:7px;padding:3px 6px}
 .btns{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .btns .cta{flex:1 1 140px;justify-content:center;text-decoration:none}
 .cta.g2{background:transparent;border:2px solid var(--line);color:var(--ink)}
@@ -100,8 +104,12 @@ function card(e){const d=parse(e.data),closed=!!e.chiuse,app=location.hostname==
   return `<div class="ev${closed?' closed':''}">${img?`<a class="poster" href="${esc(link)}"><img src="${esc(img)}" alt="Locandina ${esc(e.nome)}" loading="lazy" onerror="this.parentNode.remove()"></a>`:''}
     <div class="date${d?'':' nd'}">${d?`<b>${d.getDate()}</b><span>${esc(d.toLocaleDateString('it-IT',{month:'short'}).replace('.',''))}</span>`:'<b>?</b><span>data</span>'}</div>
     <div><h3>${esc(e.nome)}</h3><div class="meta">${esc(meta||'Data e luogo in arrivo')}</div>
-    <div class="row">${(()=>{if(!d)return'';const g=Math.ceil((d-new Date(new Date().setHours(0,0,0,0)))/864e5);return g>1?`<span class="pill">⏳ tra ${g} giorni</span>`:g===1?'<span class="pill">⏳ domani</span>':g===0?'<span class="pill open">🔥 oggi</span>':''})()}<span class="pill${closed?'':' open'}">${closed?'Iscrizioni chiuse':'Iscrizioni aperte'}</span>${+e.prezzo?`<span class="pill">Donazione ${esc(eur(e.prezzo))}</span>`:''}</div></div>
-    <div class="btns"><a class="cta" data-ev="${esc(e.id)}" data-cl="${closed?1:0}" href="${esc(link)}">${closed?'Dettagli':'Iscriviti →'}</a>${mc!=='off'?`<a class="cta g2" href="${esc(gara('scarichi'))}">🔊 Gara scarichi${mc==='live'?' <i>LIVE</i>':''}</a>`:''}${mv!=='off'?`<a class="cta g2" href="${esc(gara('contest'))}">🏆 Auto più bella${mv==='voto'?' <i>VOTA</i>':''}</a>`:''}${fotoBtn(e,link)}</div></div>`}
+    <div class="row">${(()=>{if(!d)return'';const g=Math.ceil((d-new Date(new Date().setHours(0,0,0,0)))/864e5);return g>1?`<span class="pill">⏳ tra ${g} giorni</span>`:g===1?'<span class="pill">⏳ domani</span>':g===0?'<span class="pill open">🔥 oggi</span>':''})()}<span class="pill${closed?'':' open'}">${closed?'Iscrizioni chiuse':'Iscrizioni aperte'}</span>${+e.prezzo?`<span class="pill">Donazione ${esc(eur(e.prezzo))}</span>`:''}${postiPill(e,closed)}</div></div>
+    <div class="btns"><a class="cta" data-ev="${esc(e.id)}" data-cl="${closed?1:0}" href="${esc(link)}">${closed?'Dettagli':'Iscriviti →'}</a>${mc!=='off'?`<a class="cta g2" href="${esc(gara('scarichi'))}">🔊 Gara scarichi${mc==='live'?' <i>LIVE</i>':''}</a>`:''}${mv!=='off'?`<a class="cta g2" href="${esc(gara('contest'))}">🏆 Auto più bella${mv==='voto'?' <i>VOTA</i>':''}</a>`:''}${fotoBtn(e,link)}</div>${sponsorStrip(e)}</div>`}
+function postiPill(e,closed){const max=+e.maxIscritti||0;if(!max||closed||e.occupati==null)return'';const lib=Math.max(0,max-e.occupati);
+  return lib?`<span class="pill${lib<=Math.max(3,max*.1)?' warn':''}">${lib<=Math.max(3,max*.1)?'🔥 ':''}${lib} posti liberi</span>`:'<span class="pill warn">Posti esauriti · lista d\'attesa</span>'}
+function sponsorStrip(e){const l=(e.sponsor||[]).filter(x=>x&&x.logo).slice(0,6);if(!l.length)return'';
+  return `<div class="spons"><span>Sponsor</span>${l.map(x=>`<img src="https://drive.google.com/thumbnail?id=${encodeURIComponent(x.logo.slice(6))}&sz=w200" alt="${esc(x.n||'Sponsor')}" title="${esc(x.n||'')}" loading="lazy" onerror="this.remove()">`).join('')}</div>`}
 function fotoBtn(e,link){const l=String(e.fotografi||'').split('\n').map(x=>x.split('|').map(y=>y.trim()).find(y=>/^(https?:\/\/|www\.|[\w-]+(\.[\w-]+)+\/)/i.test(y))).filter(Boolean);if(!l.length)return'';
   const ext=l.length===1&&!/drive\.google\.com\/drive\/(u\/\d+\/)?folders\//i.test(l[0]);
   const u=ext?(/^https?:/i.test(l[0])?l[0].replace(/^http:/i,'https:'):'https://'+l[0]):link.replace(/^iscrizione(\.html)?/,'foto$1');return `<a class="cta g2" href="${esc(u)}"${ext?' target="_blank" rel="noopener"':''}>📸 Foto</a>`}
