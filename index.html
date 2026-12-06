@@ -378,7 +378,10 @@ function demoCall(p){if(!window.DEMO)throw new Error('demo');p=Object.assign({},
 async function call(p){if(conn&&conn.s==='DEMO')return demoCall(p);const r=await fetch(api(p),{redirect:'follow'});if(!r.ok)throw new Error('http '+r.status);const j=await r.json();if(!j.ok)throw Object.assign(new Error(j.errore||'errore'),{srv:true});return j}
 
 function show(){const ok=!!conn;$('setup').style.display=ok?'none':'flex';$('app').style.display=ok?'':'none';if(ok){setMode(mode);refresh()}}
-$('linkGo').onclick=async()=>{const c=/^\s*demo\s*$/i.test($('linkIn').value)?{s:'DEMO',k:'DEMOADMIN',m:'ingresso'}:parseLink($('linkIn').value);if(!c){$('setupErr').textContent='Link non valido: deve contenere #s=…&k=…';return}
+const SCRIPT_PRINC='AKfycbz-Q4GlKzT-QYmIGru35uSHpVuMGJeiG0xIyWWU_o-a_0ZrF9yahoI6KRzVVliZexwD';
+$('linkGo').onclick=async()=>{const v=$('linkIn').value.trim();
+  // si può incollare anche solo la chiave (es. il valore CHIAVE preso dalle Proprietà dello script)
+  const c=/^demo$/i.test(v)?{s:'DEMO',k:'DEMOADMIN',m:'ingresso'}:/^\w{12,40}$/.test(v)?{s:SCRIPT_PRINC,k:v}:parseLink(v);if(!c){$('setupErr').textContent='Link non valido: incolla il link completo (con #s=…&k=…) oppure solo la chiave';return}
   conn={s:c.s,k:c.k};$('setupErr').textContent='Controllo…';
   try{await call({a:'list'});store.set('conn',conn);if(c.m){mode=c.m;store.set('mode',mode)}if(c.e){ev=c.e;store.set('ev',ev)}$('setupErr').textContent='';show()}
   catch(e){conn=null;$('setupErr').textContent=e.message==='chiave'?'Il link non è più valido: chiedine uno nuovo.':'Non riesco a collegarmi. Controlla la rete e riprova.'}};
