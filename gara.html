@@ -29,6 +29,8 @@ main{max-width:640px;margin:0 auto;padding:16px max(5vw,16px) calc(40px + env(sa
 .live{font:800 12px Barlow,sans-serif;background:var(--red);color:#fff;border-radius:6px;padding:2px 7px;letter-spacing:.06em}
 .fin{font:800 12px Barlow,sans-serif;background:var(--yel);color:#111;border-radius:6px;padding:2px 7px;letter-spacing:.06em}
 @media(prefers-reduced-motion:no-preference){.live{animation:pul 1.4s infinite}@keyframes pul{50%{opacity:.45}}}
+h3.cat{font:800 24px "Barlow Condensed",sans-serif;margin:18px 0 4px;padding-top:12px;border-top:1px solid var(--line)}
+h3.cat:first-of-type{border-top:0;padding-top:0}
 .podio{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;align-items:end;margin:12px 0 6px;text-align:center}
 .podio div{background:#0b0b0d;border:1px solid var(--line);border-radius:14px;padding:10px 6px}
 .podio .p1{border-color:var(--yel);padding-top:16px}
@@ -111,10 +113,15 @@ async function scarichi(){
     let html=`<h2>Gara scarichi ${live?'<span class="live">LIVE</span>':'<span class="fin">RISULTATI FINALI</span>'}</h2>
       <div class="note">${live?'Si aggiorna da sola · '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'Classifica ufficiale'+(j.quando?' · '+esc(ora(j.quando)):'')}</div>`;
     if(!l.length){box.innerHTML=html+'<div class="note" style="margin-top:10px">Ancora nessun concorrente.</div>';return}
-    if(mis.length>=3){const p=[mis[1],mis[0],mis[2]];
-      html+=`<div class="podio">${p.map((x,k)=>{const i=[1,0,2][k];return `<div class="${i===0?'p1':''}"><div class="m">${medaglia(i)}</div><b>${esc(x.chi)}</b><small>${esc(x.auto)}</small><div class="v">${esc(fmt(x.db))}</div></div>`}).join('')}</div>`}
-    html+=mis.map((x,i)=>`<div class="rk"><span class="n">${medaglia(i)}</span><div><b>${esc(x.chi)}</b><small>${esc(x.auto)}</small></div><span class="db">${esc(fmt(x.db))}</span></div>`).join('');
-    if(live&&att.length)html+=`<div class="note" style="margin-top:12px">Da misurare: ${att.map(x=>esc(x.chi)).join(', ')}</div>`;
+    // due podi: benzina e diesel (chi non ha la categoria finisce in fondo)
+    const cats=[['Benzina','⛽ Benzina'],['Diesel','🛢 Diesel'],['','Senza categoria']];
+    cats.forEach(([c,t])=>{const m=mis.filter(x=>(x.cat||'')===c),a=att.filter(x=>(x.cat||'')===c);if(!m.length&&!a.length)return;
+      html+=`<h3 class="cat">${t}</h3>`;
+      if(m.length>=3){const p=[m[1],m[0],m[2]];
+        html+=`<div class="podio">${p.map((x,k)=>{const i=[1,0,2][k];return `<div class="${i===0?'p1':''}"><div class="m">${medaglia(i)}</div><b>${esc(x.chi)}</b><small>${esc(x.auto)}</small><div class="v">${esc(fmt(x.db))}</div></div>`}).join('')}</div>`}
+      html+=m.map((x,i)=>`<div class="rk"><span class="n">${medaglia(i)}</span><div><b>${esc(x.chi)}</b><small>${esc(x.auto)}</small></div><span class="db">${esc(fmt(x.db))}</span></div>`).join('');
+      if(!m.length)html+='<div class="note">Ancora nessuna misura.</div>';
+      if(live&&a.length)html+=`<div class="note" style="margin-top:8px">Da misurare: ${a.map(x=>esc(x.chi)).join(', ')}</div>`});
     box.innerHTML=html};
   await go();if(live)timer=setInterval(()=>{if(document.visibilityState==='visible')go()},10000)}
 

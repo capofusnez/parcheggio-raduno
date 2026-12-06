@@ -26,8 +26,8 @@ var APP_URL = 'https://revveduprebels.pages.dev/';
 var URL_APP_WEB = '';
 
 // colonne aggiunte dall'app in fondo al foglio
-var APP_COLS = ['ID app', 'Entrato', 'Ora ingresso', 'Pagato', 'Scarichi', 'Foto', 'N° gara', 'dB gara', 'Note app', 'Telefono app', 'Stato'];
-var KEYS = { 'ID app': 'id', 'Entrato': 'entrato', 'Ora ingresso': 'ora', 'Pagato': 'pagato', 'Scarichi': 'scarichi', 'Foto': 'foto', 'N° gara': 'num', 'dB gara': 'db', 'Note app': 'note', 'Telefono app': 'dev', 'Stato': 'stato' };
+var APP_COLS = ['ID app', 'Entrato', 'Ora ingresso', 'Pagato', 'Scarichi', 'Foto', 'N° gara', 'dB gara', 'Note app', 'Telefono app', 'Stato', 'Alimentazione'];
+var KEYS = { 'ID app': 'id', 'Entrato': 'entrato', 'Ora ingresso': 'ora', 'Pagato': 'pagato', 'Scarichi': 'scarichi', 'Foto': 'foto', 'N° gara': 'num', 'dB gara': 'db', 'Note app': 'note', 'Telefono app': 'dev', 'Stato': 'stato', 'Alimentazione': 'alim' };
 
 // riconoscimento delle domande del modulo dal titolo della colonna
 var FIELDS = [
@@ -178,7 +178,7 @@ function gestisci_(p) {
     // parcheggiatori e gara: gli eventi archiviati non si vedono, si passa a quello attivo
     if (!admin && CUR_EV && CUR_EV.archiviato) CUR_EV = primoEvento_(tutti);
     if (p.a === 'set') {
-      if (ruolo === 'gara' && ['db', 'num'].indexOf(String(p.f)) < 0) return { ok: false, errore: 'permesso' };
+      if (ruolo === 'gara' && ['db', 'num', 'alim'].indexOf(String(p.f)) < 0) return { ok: false, errore: 'permesso' };
       return scrivi_(p);
     }
     if (p.a === 'add') return ruolo === 'gara' ? { ok: false, errore: 'permesso' } : aggiungi_(p);
@@ -378,7 +378,7 @@ function elenco_() {
           scarichi: flag('scarichi', 'scarichiForm'), foto: flag('foto', 'fotoForm'),
           ora: ora instanceof Date ? Utilities.formatDate(ora, Session.getScriptTimeZone(), 'HH:mm') : String(ora),
           num: String(g('num')), db: String(g('db')), note: String(g('note')),
-          stato: stato_(g('stato')), attesa: stato_(g('stato')) === 'ATTESA' ? ++posAtt : 0
+          alim: alim_(g('alim')), stato: stato_(g('stato')), attesa: stato_(g('stato')) === 'ATTESA' ? ++posAtt : 0
         });
       });
       if (servono) sh.getRange(2, m.id + 1, nuoviId.length, 1).setValues(nuoviId);
@@ -388,7 +388,7 @@ function elenco_() {
     var listaEv = listaEventi_();
     if (RUOLO !== 'admin') {
       listaEv = listaEv.filter(function (e) { return !e.archiviato; }).map(function (e) { return { id: e.id, nome: e.nome, data: e.data, ora: e.ora, luogo: e.luogo, prezzo: e.prezzo, prezzoScarichi: e.prezzoScarichi, chiuse: e.chiuse }; });
-      if (RUOLO === 'gara') rows = rows.filter(function (r) { return r.scarichi; }).map(function (r) { return { id: r.id, nome: r.nome, cognome: r.cognome, auto: r.auto, targa: r.targa, insta: r.insta, entrato: r.entrato, scarichi: true, num: r.num, db: r.db }; });
+      if (RUOLO === 'gara') rows = rows.filter(function (r) { return r.scarichi; }).map(function (r) { return { id: r.id, nome: r.nome, cognome: r.cognome, auto: r.auto, targa: r.targa, insta: r.insta, entrato: r.entrato, scarichi: true, num: r.num, db: r.db, alim: r.alim }; });
     }
     return {
       ok: true, ruolo: RUOLO, rows: rows, foglio: RUOLO === 'admin' ? sh.getName() : '', evento: ev.id,
@@ -415,6 +415,7 @@ function scrivi_(p) {
     var flags = { entrato: 1, pagato: 1, scarichi: 1, foto: 1 };
     var campi = { nome: 1, cognome: 1, insta: 1, auto: 1, targa: 1, tel: 1, num: 1, db: 1, note: 1 };
     var f = String(p.f || '');
+    if (f === 'alim') { sh.getRange(riga, m.alim + 1).setValue(alim_(p.v)); return { ok: true }; }
     if (f === 'stato') {
       var nuovo = stato_(p.v);
       sh.getRange(riga, m.stato + 1).setValue(nuovo);
@@ -510,6 +511,7 @@ function iscrivi_(p) {
     put('regolamento', 'Accetto regolamento e responsabilità (' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm') + ')');
     r[m.scarichi] = String(p.scarichi) === '1' ? 'SI' : 'NO';
     r[m.foto] = String(p.fotoRagazze) === '1' ? 'SI' : 'NO';
+    if (p.alim !== undefined && m.alim >= 0) r[m.alim] = alim_(p.alim);
     var extra = [];
     if (m.nome < 0) extra.push(nome);
     if (m.auto < 0) extra.push(auto);
@@ -580,7 +582,7 @@ function passDi_(r, m) {
   return { id: String(r[m.id] || ''), ev: CUR_EV.id, nome: String(m.nome >= 0 ? r[m.nome] : '').trim(),
     auto: String(m.auto >= 0 ? r[m.auto] : '').trim(), targa: String(m.targa >= 0 ? r[m.targa] : '').toUpperCase().replace(/\s+/g, ''),
     scarichi: flag_(r, m, 'scarichi'), foto: flag_(r, m, 'foto'), entrato: flag_(r, m, 'entrato'),
-    attesa: stato_(m.stato >= 0 ? r[m.stato] : '') === 'ATTESA', annullato: stato_(m.stato >= 0 ? r[m.stato] : '') === 'ANNULLATO',
+    alim: alim_(m.alim >= 0 ? r[m.alim] : ''), attesa: stato_(m.stato >= 0 ? r[m.stato] : '') === 'ATTESA', annullato: stato_(m.stato >= 0 ? r[m.stato] : '') === 'ANNULLATO',
     fotoId: fotoId_(m.fotoAuto >= 0 ? r[m.fotoAuto] : '') };
 }
 function passTelefono_(dev) {
@@ -596,7 +598,7 @@ function classificaPub_() {
   d.v.forEach(function (r) {
     if (!flag_(r, m, 'scarichi') || (m.stato >= 0 && stato_(r[m.stato]))) return;
     var db = parseFloat(String(m.db >= 0 ? r[m.db] : '').replace(',', '.'));
-    l.push({ chi: etichetta_(r, m), auto: String(m.auto >= 0 ? r[m.auto] : '').trim(), db: isNaN(db) ? null : db });
+    l.push({ chi: etichetta_(r, m), auto: String(m.auto >= 0 ? r[m.auto] : '').trim(), db: isNaN(db) ? null : db, cat: alim_(m.alim >= 0 ? r[m.alim] : '') });
   });
   l.sort(function (a, b) { return (b.db == null ? -1 : b.db) - (a.db == null ? -1 : a.db); });
   return { ok: true, classifica: l, aggiornata: new Date().toISOString() };
@@ -872,3 +874,6 @@ function statistiche_() {
   var top = Object.keys(marche).map(function (k) { return { marca: k, n: marche[k] }; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 10);
   return { ok: true, eventi: eventi, marche: top, abituali: abituali.slice(0, 30), totAbituali: abituali.length, persone: Object.keys(persone).length };
 }
+
+// gara scarichi: categoria di alimentazione (podio separato)
+function alim_(v) { v = String(v || '').trim().toLowerCase(); if (/^d|gasol/.test(v)) return 'Diesel'; if (/^b|benz/.test(v)) return 'Benzina'; return ''; }

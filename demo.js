@@ -33,6 +33,7 @@ const rows = persone.map((p, i) => {
   return { id: 'r' + i, nome: p[0], cognome: p[1], auto: p[2], targa: p[3], insta: p[4], gruppo: p[5],
     entrato: !!s[0], pagato: !!s[1], scarichi: !!s[2], foto: !!s[3], ora: s[4], num: String(s[5]), db: s[6],
     note: i === 11 ? 'Iscritto dallo stesso telefono di Giulia Rossi' : '', fotoAuto: 'demo/car' + (i % 12) + '.jpg', email: '',
+    alim: ['Benzina', 'Diesel', 'Benzina', 'Diesel', 'Benzina', 'Diesel', 'Benzina', 'Benzina', 'Benzina', 'Diesel', 'Benzina', 'Benzina', '', '', ''][i] || '',
     stato: i === 12 || i === 13 ? 'ATTESA' : i === 14 ? 'ANNULLATO' : '', attesa: i === 12 ? 1 : i === 13 ? 2 : 0 };
 });
 
@@ -49,9 +50,8 @@ const eventi = {
 const pub = e => { const o = Object.assign({}, e); if (e.maxIscritti) o.occupati = rows.filter(r => !r.stato).length; o.classificaLive = e.classifica === 'live'; o.votoAttivo = e.contest === 'voto'; if (e.archiviato) o.chiuse = true; return o; };
 const lista = (admin) => Object.values(eventi).filter(e => admin || !e.archiviato).map(e => Object.assign(pub(e), { iscritti: e.id === 'ev1' ? rows.length : e.id === 'ev0' ? 38 : 4, creato: 1 }));
 const chi = r => '@' + r.insta;
-const classifica = () => rows.filter(r => r.scarichi).map(r => ({ chi: chi(r), auto: r.auto, db: r.db ? +r.db : null })).sort((a, b) => (b.db ?? -1) - (a.db ?? -1));
+const classifica = () => rows.filter(r => r.scarichi && !r.stato).map(r => ({ chi: chi(r), auto: r.auto, db: r.db ? +r.db : null, cat: r.alim })).sort((a, b) => (b.db ?? -1) - (a.db ?? -1));
 const KEYS = { ADMINKEY123: 'admin', INGKEY12345: 'ingresso', GARAKEY1234: 'gara' };
-
 
 eventi.ev1.locandina = 'locandina.jpg'; eventi.ev0.fotografi = ''; eventi.ev1.sponsor = [];
 function riordina(){let n=0;rows.forEach(r=>{r.attesa=r.stato==='ATTESA'?++n:0})}
@@ -72,7 +72,7 @@ function handle(p){
   if (a === 'evento' || a === 'elimina') { const e = eventi[p.id]; if (e) { if (p.maxIscritti !== undefined) e.maxIscritti = +p.maxIscritti || 0; if (p.sponsor !== undefined) try { e.sponsor = JSON.parse(p.sponsor) } catch (x) {} promuovi(); } return { ok: true, id: p.id, eventi: lista(adm) }; }
   const evx = eventi[p.e] || eventi.ev1;
   return { ok: true, ruolo: 'admin', rows: evx.id === 'ev1' ? rows : [], foglio: 'Evento demo', evento: evx.id, cfg: pub(evx), eventi: lista(adm), maxIscritti: evx.maxIscritti || 0,
-    colonne: ['id','nome','cognome','auto','targa','insta','gruppo','entrato','pagato','scarichi','foto','ora','num','db','note','fotoAuto','stato'] };
+    colonne: ['id','nome','cognome','auto','targa','insta','gruppo','entrato','pagato','scarichi','foto','ora','num','db','note','fotoAuto','stato','alim'] };
 }
 window.DEMO = { handle: p => JSON.parse(JSON.stringify(handle(p))) };
 })();

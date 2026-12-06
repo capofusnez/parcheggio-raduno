@@ -100,6 +100,12 @@ dialog.lb .lbA.p{left:8px}dialog.lb .lbA.n{right:8px}
 dialog.lb .x{z-index:2;position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;width:48px;height:48px;border-radius:99px;border:0;background:#fff2;color:#fff;font-size:24px;cursor:pointer}
 .qrfull{background:#fff;display:grid;place-items:center}
 .veloce{border-color:var(--ok)}
+.alim{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:-2px 0 10px}
+.alim[hidden]{display:none}
+.alim button{min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:800 19px "Barlow Condensed",sans-serif;cursor:pointer}
+.alim button.on{border-color:var(--red);background:var(--red);color:#fff}
+.alimq{font:600 14px Barlow,sans-serif;color:var(--mut);margin:2px 0 6px}
+.alimq[hidden]{display:none}
 .veloce .vrow{display:flex;gap:12px;align-items:center;background:var(--bg);border-radius:12px;padding:10px;margin-top:10px;text-align:left}
 .veloce .vrow img{width:86px;height:64px;object-fit:cover;border-radius:9px;flex:none;background:#000}
 .veloce .vrow b{font:700 18px/1.15 "Barlow Condensed",sans-serif;display:block}
@@ -148,6 +154,7 @@ dialog.lb .x{z-index:2;position:fixed;top:calc(12px + env(safe-area-inset-top));
     <div class="note">Bentornato! Ti iscriviamo con i dati e la foto dell'auto della tua ultima iscrizione.</div>
     <div class="vrow"><img id="vFoto" alt="" hidden><div><b id="vNome"></b><span id="vAuto"></span></div></div>
     <button type="button" class="opt" data-v="scarichi"><span class="ck"></span><div><b>Partecipo alla gara scarichi</b><span id="vScTxt">Misuriamo i dB</span></div></button>
+    <div class="alimq" id="vAlimQ" hidden>La tua auto è a benzina o diesel? (la gara ha due podi)</div><div class="alim" id="vAlimBox" hidden><button type="button" data-a="Benzina">⛽ Benzina</button><button type="button" data-a="Diesel">🛢 Diesel</button></div>
     <button type="button" class="opt ft" data-v="fotoRagazze"><span class="ck"></span><div><b>Voglio le foto con le ragazze immagine</b></div></button>
     <button type="button" class="opt rg" data-v="regolamento"><span class="ck"></span><div><b>Accetto il regolamento e le responsabilità, come nell'iscrizione completa (patente, assicurazione e revisione in regola, rispetto del Codice della Strada). <i style="color:var(--red);font-style:normal">*</i></b></div></button>
     <button type="button" class="btn" id="vGo">⚡ Iscriviti con un tocco</button>
@@ -180,6 +187,7 @@ dialog.lb .x{z-index:2;position:fixed;top:calc(12px + env(safe-area-inset-top));
     <div class="card">
       <h2>Al raduno</h2>
       <button type="button" class="opt" data-o="scarichi"><span class="ck"></span><div><b>Partecipo alla gara scarichi</b><span id="scTxt">Misuriamo i dB: vince il più rumoroso</span></div></button>
+      <div class="alimq" id="alimQ" hidden>La tua auto è a benzina o diesel? (la gara ha due podi)</div><div class="alim" id="alimBox" hidden><button type="button" data-a="Benzina">⛽ Benzina</button><button type="button" data-a="Diesel">🛢 Diesel</button></div>
       <button type="button" class="opt ft" data-o="fotoRagazze"><span class="ck"></span><div><b>Voglio le foto con le ragazze immagine</b><span>Ti chiamiamo noi durante la serata</span></div></button>
       <details class="regbox"><summary>📄 Leggi il regolamento e le responsabilità</summary><div id="regTxt" class="note">Caricamento…</div></details>
       <button type="button" class="opt rg" data-o="regolamento"><span class="ck"></span><div><b>Ho letto e accetto il regolamento: rispetto il Codice della Strada e le regole dell'evento, ho patente, assicurazione e revisione in regola, e sollevo gli organizzatori da ogni responsabilità per il mio comportamento e per eventuali danni. <i style="color:var(--red);font-style:normal">*</i></b></div></button>
@@ -265,19 +273,20 @@ function postiView(){const b=$('evPosti'),max=+EV.maxIscritti||0;if(!max||EV.chi
 
 /* iscrizione veloce */
 let vsel={};
-function veloceView(dd){vsel={scarichi:!!dd.scarichi,fotoRagazze:!!dd.fotoRagazze,regolamento:false};
+function veloceView(dd){vsel={scarichi:!!dd.scarichi,fotoRagazze:!!dd.fotoRagazze,regolamento:false,alim:dd.alim||''};
   $('vNome').textContent=dd.nome;$('vAuto').textContent=[dd.auto,dd.targa,dd.insta?(dd.insta.startsWith('@')?dd.insta:'@'+dd.insta):''].filter(Boolean).join(' · ');
   if(dd.fotoId){$('vFoto').src='https://drive.google.com/thumbnail?id='+encodeURIComponent(dd.fotoId)+'&sz=w300';$('vFoto').onload=()=>$('vFoto').hidden=false;$('vFoto').onerror=()=>$('vFoto').hidden=true}else $('vFoto').hidden=true;
   if(EV.prezzoScarichi)$('vScTxt').textContent='Misuriamo i dB · +'+eur(EV.prezzoScarichi);
   $('vErr').textContent='';vpaint();show('stVeloce');postiView()}
-function vpaint(){document.querySelectorAll('#stVeloce .opt').forEach(b=>{const on=vsel[b.dataset.v];b.classList.toggle('on',on);b.querySelector('.ck').textContent=on?'✓':''})}
+function vpaint(){document.querySelectorAll('#stVeloce .opt').forEach(b=>{const on=vsel[b.dataset.v];b.classList.toggle('on',on);b.querySelector('.ck').textContent=on?'✓':''});alimPaint('vAlimBox','vAlimQ',vsel)}
 $('stVeloce').addEventListener('click',e=>{const o=e.target.closest('.opt');if(!o)return;vsel[o.dataset.v]=!vsel[o.dataset.v];vpaint()});
 $('vCambia').onclick=()=>openForm(store.get('dati',null),false);
 $('vGo').onclick=async()=>{const dd=store.get('dati',{})||{};
+  if(vsel.scarichi&&!vsel.alim){$('vErr').textContent='Per la gara scarichi scegli Benzina o Diesel.';return}
   if(!vsel.regolamento){$('vErr').textContent='Per iscriverti devi accettare il regolamento.';return}
   $('vErr').textContent='';$('vGo').disabled=true;const tx=$('vGo').textContent;$('vGo').textContent='Invio…';
-  try{const d={nome:dd.nome,insta:dd.insta||'',gruppo:dd.gruppo||'',email:dd.email||'',auto:dd.auto,targa:dd.targa,scarichi:vsel.scarichi,fotoRagazze:vsel.fotoRagazze};
-    const body=Object.assign({a:'iscrivi',e:E,r:R,dev:DEV},d,{scarichi:d.scarichi?1:0,fotoRagazze:d.fotoRagazze?1:0,regolamento:1},dd.fotoId?{fotoPrec:dd.fotoId}:{});
+  try{const d={nome:dd.nome,insta:dd.insta||'',gruppo:dd.gruppo||'',email:dd.email||'',auto:dd.auto,targa:dd.targa,scarichi:vsel.scarichi,fotoRagazze:vsel.fotoRagazze,alim:vsel.scarichi?vsel.alim:''};
+    const body=Object.assign({a:'iscrivi',e:E,r:R,dev:DEV},d,{scarichi:d.scarichi?1:0,fotoRagazze:d.fotoRagazze?1:0,regolamento:1,alim:d.alim},dd.fotoId?{fotoPrec:dd.fotoId}:{});
     const r=await fetch(API,{method:'POST',body:JSON.stringify(body)});const j=await r.json();
     if(!j.ok&&j.errore==='telefono'){openForm(dd,false);return}
     if(!j.ok)throw Object.assign(new Error(j.errore||'errore'),{srv:true});
@@ -286,7 +295,7 @@ $('vGo').onclick=async()=>{const dd=store.get('dati',{})||{};
   $('vGo').disabled=false;$('vGo').textContent=tx};
 
 function sumHtml(d){if(d.serv)return `<b>${String(d.nome||'').replace(/[<>&"']/g,'')}</b><br>${String(d.auto||'').replace(/[<>&"']/g,'')} · ${String(d.targa||'').replace(/[<>&"']/g,'')}<br><span style="color:#a7a3a0">Iscrizione fatta da questo telefono</span>`;const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  return `<b>${esc(d.nome)}</b><br>${esc(d.auto)} · ${esc(d.targa)}<br>${d.scarichi?'Gara scarichi ✓':'Niente gara scarichi'} · ${d.fotoRagazze?'Foto ✓':'Niente foto'}`}
+  return `<b>${esc(d.nome)}</b><br>${esc(d.auto)} · ${esc(d.targa)}<br>${d.scarichi?'Gara scarichi ✓'+(d.alim?' ('+esc(d.alim)+')':''):'Niente gara scarichi'} · ${d.fotoRagazze?'Foto ✓':'Niente foto'}`}
 let lastGia=null;
 function giaView(d){lastGia=d;$('giaT').textContent=Object.values(passi).some(p=>p.attesa)?'Sei in lista d\'attesa':'Sei già iscritto ✓';$('giaSum').innerHTML=sumHtml(d);show('stGia');$('giaMod').hidden=$('giaAltra').hidden=!!EV.chiuse}
 $('giaMod').onclick=()=>openForm(store.get('fatte',{})[E]||lastGia,true);
@@ -294,11 +303,14 @@ $('giaAltra').onclick=()=>openForm({nome:(store.get('dati',{})||{}).nome,insta:(
 
 function openForm(d,quiet){d=d||{};
   ['nome','insta','gruppo','email','auto','targa'].forEach(k=>$(k).value=d[k]||'');
-  sel={scarichi:!!d.scarichi&&!!quiet,fotoRagazze:!!d.fotoRagazze&&!!quiet,regolamento:false};
+  sel={scarichi:!!d.scarichi&&!!quiet,fotoRagazze:!!d.fotoRagazze&&!!quiet,regolamento:false,alim:d.alim||''};
   foto='';$('photoPrev').hidden=true;$('photoTxt').hidden=false;targaGia=false;$('targaGia').hidden=true;$('formErr').textContent='';
   $('bentornato').hidden=!(d.nome&&!quiet);
   paint();show('stForm');scrollTo({top:0});if(d.targa)checkTarga()}
-function paint(){document.querySelectorAll('.opt').forEach(b=>{const on=sel[b.dataset.o];b.classList.toggle('on',on);b.querySelector('.ck').textContent=on?'✓':''})}
+function paint(){document.querySelectorAll('#stForm .opt').forEach(b=>{const on=sel[b.dataset.o];b.classList.toggle('on',on);b.querySelector('.ck').textContent=on?'✓':''});alimPaint('alimBox','alimQ',sel)}
+function alimPaint(box,q,st){$(box).hidden=$(q).hidden=!st.scarichi;$(box).querySelectorAll('button').forEach(b=>b.classList.toggle('on',st.alim===b.dataset.a))}
+$('alimBox').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;sel.alim=b.dataset.a;paint()};
+$('vAlimBox').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;vsel.alim=b.dataset.a;vpaint()};
 $('stForm').addEventListener('click',e=>{const o=e.target.closest('.opt');if(!o)return;sel[o.dataset.o]=!sel[o.dataset.o];paint()});
 
 let ct;async function checkTarga(){const t=$('targa').value.toUpperCase().replace(/\s+/g,'');if(t.length<5){$('targaGia').hidden=true;return}
@@ -315,13 +327,14 @@ function shrink(file,max,q){return new Promise((ok,ko)=>{const url=URL.createObj
 
 let conferma=false;
 $('stForm').onsubmit=async e=>{e.preventDefault();
-  const d={nome:$('nome').value.trim(),insta:$('insta').value.trim(),gruppo:$('gruppo').value.trim(),email:$('email').value.trim(),auto:$('auto').value.trim(),targa:$('targa').value.toUpperCase().replace(/\s+/g,''),scarichi:sel.scarichi,fotoRagazze:sel.fotoRagazze};
+  const d={nome:$('nome').value.trim(),insta:$('insta').value.trim(),gruppo:$('gruppo').value.trim(),email:$('email').value.trim(),auto:$('auto').value.trim(),targa:$('targa').value.toUpperCase().replace(/\s+/g,''),scarichi:sel.scarichi,fotoRagazze:sel.fotoRagazze,alim:sel.scarichi?sel.alim:''};
   const miss=[!d.nome&&'nome e cognome',!d.auto&&'modello dell\'auto',!d.targa&&'targa'].filter(Boolean);
   if(miss.length){$('formErr').textContent='Manca: '+miss.join(', ')+'.';return}
+  if(sel.scarichi&&!sel.alim){$('formErr').textContent='Per la gara scarichi scegli Benzina o Diesel.';return}
   if(!sel.regolamento){$('formErr').textContent='Per iscriverti devi accettare il regolamento.';return}
   $('formErr').textContent='';$('send').disabled=true;$('send').textContent=foto?'Invio la foto…':'Invio…';
   try{
-    const body=Object.assign({a:'iscrivi',e:E,r:R,dev:DEV},conferma?{conferma:1}:{},d,{scarichi:d.scarichi?1:0,fotoRagazze:d.fotoRagazze?1:0,regolamento:1},foto?{foto}:{});
+    const body=Object.assign({a:'iscrivi',e:E,r:R,dev:DEV},conferma?{conferma:1}:{},d,{scarichi:d.scarichi?1:0,fotoRagazze:d.fotoRagazze?1:0,regolamento:1,alim:d.scarichi?sel.alim:''},foto?{foto}:{});
     const r=await fetch(API,{method:'POST',body:JSON.stringify(body)});const j=await r.json();
     if(!j.ok&&j.errore==='telefono'&&j.gia){telView(j.gia);$('send').disabled=false;$('send').textContent='Iscriviti';return}
     if(!j.ok)throw Object.assign(new Error(j.errore||'errore'),{srv:true});
@@ -330,7 +343,7 @@ $('stForm').onsubmit=async e=>{e.preventDefault();
   $('send').disabled=false;$('send').textContent='Iscriviti'};
 function fatto(d,j){const prima=store.get('dati',{})||{};
     // per l'iscrizione veloce della prossima volta: dati, scelte e foto dell'auto
-    store.set('dati',{nome:d.nome,insta:d.insta,gruppo:d.gruppo,email:d.email,auto:d.auto,targa:d.targa,scarichi:!!d.scarichi,fotoRagazze:!!d.fotoRagazze,
+    store.set('dati',{nome:d.nome,insta:d.insta,gruppo:d.gruppo,email:d.email,auto:d.auto,targa:d.targa,scarichi:!!d.scarichi,fotoRagazze:!!d.fotoRagazze,alim:d.alim||sel.alim||prima.alim||'',
       fotoId:j.fotoId||(prima.targa===d.targa?prima.fotoId:'')||''});
     const fatte=store.get('fatte',{});fatte[E]=Object.assign({quando:Date.now(),id:j.id||''},d);store.set('fatte',fatte);
     if(j.pass)renderPasses([j.pass]);

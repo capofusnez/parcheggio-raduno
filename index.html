@@ -77,6 +77,12 @@ main{padding:10px max(4vw,14px) calc(110px + env(safe-area-inset-bottom));max-wi
 .sttab{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.sttab th{text-align:left;color:var(--mut);font-weight:600;padding:6px 4px;border-bottom:1px solid var(--line)}
 .sttab td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}.sttab td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bar{display:grid;grid-template-columns:110px minmax(0,1fr) 34px;gap:8px;align-items:center;margin:5px 0;font-size:14px}.bar i{display:block;height:12px;border-radius:6px;background:var(--red)}
+.alim{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 10px}.alim[hidden]{display:none}
+.alim button{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:800 18px "Barlow Condensed",sans-serif;cursor:pointer}
+.alim button.on{border-color:var(--red);background:var(--red);color:#fff}
+#dbAlim{display:grid}
+.tag.bz{background:#1f4f8a;color:#fff}.tag.ds{background:#4a4a52;color:#fff}.tag.nd{border:1px dashed var(--mut);color:var(--mut)}
+.cathd{font:800 20px "Barlow Condensed",sans-serif;margin:14px 4px 6px;display:flex;justify-content:space-between;align-items:baseline}.cathd small{font:600 13px Barlow,sans-serif;color:var(--mut)}
 .tag.sc{background:var(--exh);color:#fff}.tag.ft{background:var(--pic);color:#04142a}.tag.np{border:1px solid var(--exh);color:var(--exh)}.tag.pg{background:var(--pay);color:#111}
 .go{min-width:104px;min-height:54px;border-radius:12px;border:0;font:800 19px "Barlow Condensed",sans-serif;padding:6px 12px;text-align:center;line-height:1.05;pointer-events:none;display:grid;place-content:center}
 .go.no{background:var(--red);color:#fff}
@@ -192,6 +198,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
   <div class="car" id="inCar"></div>
   <div class="attban" id="inAtt" hidden></div>
   <button type="button" class="opt" data-o="scarichi"><span class="ck"></span><div><b>Fa la gara scarichi?</b><span id="inScTxt">Entra nella lista della gara</span></div></button>
+  <div class="alim" id="inAlim" hidden><button type="button" data-a="Benzina">⛽ Benzina</button><button type="button" data-a="Diesel">🛢 Diesel</button></div>
   <button type="button" class="opt" data-o="foto"><span class="ck"></span><div><b>Vuole le foto con le ragazze immagine?</b><span>Finisce nella lista foto</span></div></button>
   <button type="button" class="opt" data-o="pagato"><span class="ck"></span><div><b>Ha fatto la donazione</b><span id="inPayTxt">Ingresso</span></div></button>
   <div class="tot"><span class="note">Donazione</span><b id="inTot">0 €</b></div>
@@ -208,6 +215,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
 <dialog id="dDb"><form class="dl" id="fDb">
   <h2 id="dbNome"></h2>
   <div class="car" id="dbCar"></div>
+  <label>Categoria</label><div class="alim" id="dbAlim" hidden><button type="button" data-a="Benzina">⛽ Benzina</button><button type="button" data-a="Diesel">🛢 Diesel</button></div>
   <label for="dbIn">dB misurati</label>
   <input id="dbIn" class="dbin" inputmode="decimal" autocomplete="off" placeholder="—">
   <label for="dbNum">N° di gara</label>
@@ -420,13 +428,15 @@ const fmtDb=n=>String(n).replace('.',',');
 const eur=n=>n.toLocaleString('it-IT',{style:'currency',currency:'EUR',maximumFractionDigits:2}).replace(',00','');
 const dovuto=(sc)=>(+cfg.prezzo||0)+(sc?(+cfg.prezzoScarichi||0):0);
 const byName=(a,b)=>name(a).localeCompare(name(b),'it');
-const stato=p=>String(val(p,'stato')||'');const attivo=p=>!stato(p);
+const stato=p=>String(val(p,'stato')||'');const cat=p=>String(val(p,'alim')||'');
+const CATS=[['Benzina','⛽ Benzina'],['Diesel','🛢 Diesel'],['','Senza categoria']];
+const catTag=p=>cat(p)==='Benzina'?'<span class="tag bz">Benzina</span>':cat(p)==='Diesel'?'<span class="tag ds">Diesel</span>':'<span class="tag nd">Benzina o diesel?</span>';const attivo=p=>!stato(p);
 const matchQ=p=>{const q=$('q').value.trim().toLowerCase();return !q||[name(p),ig(p),val(p,'auto'),val(p,'targa'),val(p,'num')].join(' ').toLowerCase().includes(q)};
 
 /* ---------- modalità ---------- */
 const FILT={
   ingresso:{fuori:['Da fare check-in',p=>attivo(p)&&!val(p,'entrato')],dentro:['Check-in fatti',p=>val(p,'entrato')],nonpag:['Senza donazione',p=>val(p,'entrato')&&!val(p,'pagato')],scarichi:['Gara scarichi',p=>attivo(p)&&val(p,'scarichi')],foto:['Foto',p=>attivo(p)&&val(p,'foto')],attesa:['Lista d\'attesa',p=>stato(p)==='ATTESA'],annullati:['Annullate',p=>stato(p)==='ANNULLATO'],tutti:['Tutti',()=>true]},
-  gara:{damisurare:['Da misurare',p=>dbv(p)==null],classifica:['Classifica',()=>true],tutti:['Tutti in gara',()=>true]}
+  gara:{damisurare:['Da misurare',p=>dbv(p)==null],classifica:['Classifica',()=>true],benzina:['⛽ Benzina',p=>cat(p)==='Benzina'],diesel:['🛢 Diesel',p=>cat(p)==='Diesel'],nocat:['Senza categoria',p=>!cat(p)],tutti:['Tutti in gara',()=>true]}
 };
 function setMode(m){mode=m;store.set('mode',m);filter=m==='gara'?'damisurare':'fuori';
   document.body.classList.toggle('gara',m==='gara');
@@ -465,23 +475,27 @@ function renderIngresso(){
 function renderGara(){
   const g=rows.filter(p=>attivo(p)&&val(p,'scarichi'));
   const mis=g.filter(p=>dbv(p)!=null);const max=mis.reduce((m,p)=>Math.max(m,dbv(p)),0);
+  // podio separato per benzina e diesel: posizione calcolata dentro la propria categoria
+  const rank=new Map();CATS.forEach(([c])=>mis.filter(p=>cat(p)===c).sort((a,b)=>dbv(b)-dbv(a)).forEach((p,i)=>rank.set(p.id,i+1)));
   const st=[['tutti',g.length,'In gara'],['damisurare',g.length-mis.length,'Da misurare'],['classifica',mis.length,'Misurati'],['classifica',mis.length?fmtDb(max)+' dB':'—','Record']];
   $('stats').style.setProperty('--n',4);
   $('stats').innerHTML=st.map(([f,v,l])=>`<div class="st${filter===f&&l!=='Record'?' on':''}" data-f="${f}"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
-  chips();
+  $('chips').innerHTML=Object.entries(FILT.gara).filter(([k,[l,f]])=>k!=='nocat'||filter===k||g.some(f)).map(([k,[l]])=>`<button class="chip${filter===k?' on':''}" data-f="${k}">${l}</button>`).join('');
   let list=g.filter(FILT.gara[filter][1]).filter(matchQ);
   const nOrd=(a,b)=>(+val(a,'num')||1e9)-(+val(b,'num')||1e9)||byName(a,b);
   if(filter==='classifica')list.sort((a,b)=>(dbv(b)??-1)-(dbv(a)??-1)||nOrd(a,b));else list.sort(nOrd);
-  const rank=new Map(mis.slice().sort((a,b)=>dbv(b)-dbv(a)).map((p,i)=>[p.id,i+1]));
   count(list.length,g.length);
   if(!g.length)return empty('Nessuno in gara','Chi fa la gara viene segnato all\'ingresso e compare qui da solo.');
   if(!list.length)return empty('',filter==='damisurare'&&!$('q').value?'Tutti misurati. Guarda la classifica.':'Nessun risultato.');
-  $('list').innerHTML=list.map(p=>{const d=dbv(p),num=val(p,'num');
+  const riga=p=>{const d=dbv(p),num=val(p,'num');
     return `<button class="row${val(p,'entrato')?'':' dim'}" data-id="${esc(p.id)}">
     <span class="num${num?' has':''}">${num?esc(num):'#'}</span>
     <div><div class="nm">${esc(name(p))}</div><div class="car">${esc(carTxt(p)||'—')}${val(p,'entrato')?'':' · senza check-in'}</div>
-    ${d!=null&&rank.get(p.id)<=3?`<div class="pos">${rank.get(p.id)}° posto</div>`:''}</div>
-    <span class="dbv${d==null?' none':''}">${d==null?'—':esc(fmtDb(d))}<small>dB</small></span></button>`}).join('');
+    <div class="tags">${catTag(p)}${d!=null&&rank.get(p.id)<=3&&cat(p)?`<span class="pos" style="margin:0">${rank.get(p.id)}° ${esc(cat(p))}</span>`:''}</div></div>
+    <span class="dbv${d==null?' none':''}">${d==null?'—':esc(fmtDb(d))}<small>dB</small></span></button>`};
+  if(filter==='classifica')$('list').innerHTML=CATS.map(([c,l])=>{const x=list.filter(p=>cat(p)===c);if(!x.length)return'';
+    const m=x.filter(p=>dbv(p)!=null).length;return `<div class="cathd">${l}<small>${m} misurati su ${x.length}</small></div>`+x.map(riga).join('')}).join('');
+  else $('list').innerHTML=list.map(riga).join('');
 }
 function chips(){$('chips').innerHTML=Object.entries(FILT[mode]).filter(([k,[l,f]])=>!(k==='attesa'||k==='annullati')||filter===k||rows.some(f)).map(([k,[l]])=>`<button class="chip${filter===k?' on':''}" data-f="${k}">${l}</button>`).join('')}
 function count(a,b){$('count').textContent=b?`${a} su ${b} · ${FILT[mode][filter][0]}`:''}
@@ -507,7 +521,7 @@ function showFoto(p){const fid=driveId(p.fotoAuto),im=$('inFoto'),no=$('inFotoNo
   im.onload=()=>{if(showFoto.t!==tok)return;if(im.naturalWidth<2){next();return}im.style.display='';no.hidden=true};im.onerror=next;
   next()}
 function openIn(p){cur=p;const inn=val(p,'entrato');
-  sel={scarichi:!!val(p,'scarichi'),foto:!!val(p,'foto'),pagato:!!val(p,'pagato')};
+  sel={scarichi:!!val(p,'scarichi'),foto:!!val(p,'foto'),pagato:!!val(p,'pagato')};inAlim=String(val(p,'alim')||'');
   $('inNome').textContent=name(p);$('inCar').textContent=[carTxt(p),ig(p),p.gruppo].filter(Boolean).join(' · ')||'—';
   showFoto(p);
   const st=stato(p);
@@ -518,11 +532,15 @@ function openIn(p){cur=p;const inn=val(p,'entrato');
 function paintIn(){document.querySelectorAll('#fIn .opt').forEach(b=>{const on=sel[b.dataset.o];b.classList.toggle('on',on);b.querySelector('.ck').textContent=on?'✓':''});
   $('inPayTxt').textContent='Ingresso '+eur(+cfg.prezzo||0)+(sel.scarichi&&+cfg.prezzoScarichi?' + gara '+eur(+cfg.prezzoScarichi):'');
   $('inScTxt').textContent='Entra nella lista della gara'+(+cfg.prezzoScarichi?' (+'+eur(+cfg.prezzoScarichi)+')':'');
-  $('inTot').textContent=sel.pagato?'Fatta ✓':eur(dovuto(sel.scarichi))}
+  $('inTot').textContent=sel.pagato?'Fatta ✓':eur(dovuto(sel.scarichi));
+  $('inAlim').hidden=!sel.scarichi;$('inAlim').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.a===inAlim))}
+let inAlim='';
+$('inAlim').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;e.stopPropagation();inAlim=b.dataset.a;buzz();paintIn()};
 $('fIn').addEventListener('click',e=>{const o=e.target.closest('.opt');if(!o)return;sel[o.dataset.o]=!sel[o.dataset.o];buzz();paintIn()});
 $('fIn').onsubmit=e=>{e.preventDefault();const p=cur,was={entrato:!!val(p,'entrato'),scarichi:!!val(p,'scarichi'),foto:!!val(p,'foto'),pagato:!!val(p,'pagato')};
   const next={...sel,entrato:true},stPrima=stato(p);
   if(stPrima)write(p.id,'stato','');
+  if(next.scarichi&&inAlim&&inAlim!==String(val(p,'alim')||''))write(p.id,'alim',inAlim);
   Object.keys(next).forEach(k=>{if(next[k]!==was[k])write(p.id,k,next[k]?1:0)});
   $('dIn').close();buzz();commit();
   toast(was.entrato?`${name(p)}: salvato`:`${name(p)}: check-in fatto`+(next.pagato?'':' · senza donazione'),()=>{Object.keys(was).forEach(k=>{if(next[k]!==was[k])write(p.id,k,was[k]?1:0)});commit()})};
@@ -533,8 +551,13 @@ $('inEdit').onclick=()=>{$('dIn').close();openEdit(cur)};
 
 /* ---------- gara ---------- */
 function openDb(p){cur=p;$('dbNome').textContent=name(p);$('dbCar').textContent=carTxt(p)||'—';
+  dbAlim=String(val(p,'alim')||'');paintDbAlim();
   const d=dbv(p);$('dbIn').value=d==null?'':fmtDb(d);$('dbNum').value=val(p,'num')||'';$('dDb').showModal();setTimeout(()=>{$('dbIn').focus();$('dbIn').select()},60)}
+let dbAlim='';
+function paintDbAlim(){$('dbAlim').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.a===dbAlim))}
+$('dbAlim').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;dbAlim=b.dataset.a;buzz();paintDbAlim()};
 function saveDb(){const p=cur,raw=$('dbIn').value.trim().replace(',','.');
+  if(dbAlim&&dbAlim!==String(val(p,'alim')||''))write(p.id,'alim',dbAlim);
   if(raw&&isNaN(parseFloat(raw))){toast('Scrivi solo il numero dei dB');return false}
   const nv=raw?String(parseFloat(raw)):'';const old=String(val(p,'db')||'');
   if(nv!==old)write(p.id,'db',nv);
@@ -591,8 +614,9 @@ $('fMenu').onsubmit=e=>e.preventDefault();
 async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch(e){toast('Copia non riuscita')}}
 $('copyBtn').onclick=()=>{const l=appLink(shareM);if(l)copy(l,'Link copiato')};
 $('shareBtn').onclick=async()=>{const l=appLink(shareM);if(!l)return;try{if(navigator.share){await navigator.share({title:(cfg.nome||'Rebels Xmas Meet')+(shareM==='gara'?' – gara scarichi':shareM==='iscrizione'?' – iscriviti':' – ingresso'),url:l});return}}catch(e){if(e.name==='AbortError')return}copy(l,'Link copiato: incollalo su WhatsApp')};
-function listaScarichi(){const g=rows.filter(p=>val(p,'scarichi')).sort((a,b)=>(dbv(b)??-1)-(dbv(a)??-1)||byName(a,b));
-  return {t:'Classifica gara scarichi',n:g.length,txt:g.map((p,i)=>`${dbv(p)!=null?(i+1)+'°':'–'} ${name(p)} – ${val(p,'auto')||''}${dbv(p)!=null?' – '+fmtDb(dbv(p))+' dB':' (da misurare)'}`).join('\n'),vuoto:'Nessuno è ancora segnato per la gara scarichi. Si segna nella scheda del check-in.'}}
+function listaScarichi(){const g=rows.filter(p=>attivo(p)&&val(p,'scarichi')).sort((a,b)=>(dbv(b)??-1)-(dbv(a)??-1)||byName(a,b));
+  const blocco=([c,l])=>{const x=g.filter(p=>cat(p)===c);if(!x.length)return'';return l.toUpperCase()+'\n'+x.map((p,i)=>`${dbv(p)!=null?(i+1)+'°':'–'} ${name(p)} – ${val(p,'auto')||''}${dbv(p)!=null?' – '+fmtDb(dbv(p))+' dB':' (da misurare)'}`).join('\n')};
+  return {t:'Classifica gara scarichi',n:g.length,txt:CATS.map(blocco).filter(Boolean).join('\n\n'),vuoto:'Nessuno è ancora segnato per la gara scarichi. Si segna nella scheda del check-in.'}}
 function listaFoto(){const g=rows.filter(p=>val(p,'foto')).sort(byName);
   return {t:'Foto con le ragazze immagine',n:g.length,txt:g.map((p,i)=>`${i+1}. ${name(p)} – ${val(p,'auto')||''}${val(p,'entrato')?'':' (non ancora arrivato)'}`).join('\n'),vuoto:'Nessuno ha ancora chiesto le foto. Si segna nella scheda del check-in o dal modulo di iscrizione.'}}
 let listaCur=null;
