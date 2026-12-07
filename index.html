@@ -76,7 +76,7 @@ main{padding:10px max(4vw,14px) calc(110px + env(safe-area-inset-bottom));max-wi
 .spadd{background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:10px;margin-top:8px}
 .sttab{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.sttab th{text-align:left;color:var(--mut);font-weight:600;padding:6px 4px;border-bottom:1px solid var(--line)}
 .sttab td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}.sttab td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 34px;gap:8px;align-items:center;margin:5px 0;font-size:14px}.bar i{display:block;height:12px;border-radius:6px;background:var(--red)}
+.sbar{display:grid;grid-template-columns:110px minmax(0,1fr) 34px;gap:8px;align-items:center;margin:5px 0;font-size:14px}.sbar i{display:block;height:12px;border-radius:6px;background:var(--red)}
 .alim{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 10px}.alim[hidden]{display:none}
 .alim button{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:800 18px "Barlow Condensed",sans-serif;cursor:pointer}
 .alim button.on{border-color:var(--red);background:var(--red);color:#fff}
@@ -766,10 +766,10 @@ $('statsBtn').onclick=async()=>{$('statsBody').innerHTML='<div class="note">Legg
       <table class="sttab"><tr><th>Evento</th><th class="n">Iscritti</th><th class="n">Presenti</th><th class="n">Gara</th><th class="n">Donazioni</th></tr>
       ${E.map(x=>`<tr><td><b>${esc(x.nome)}</b><br><span class="note">${esc(fmtData(x.data)||'senza data')}${x.attesa?' · '+x.attesa+' in attesa':''}${x.annullati?' · '+x.annullati+' annullati':''}${x.record!=null?' · record '+esc(fmtDb(x.record))+' dB':''}</span></td><td class="n">${x.iscritti}${x.max?'/'+x.max:''}</td><td class="n">${x.presenti}${x.iscritti?'<br><span class="note">'+Math.round(x.presenti*100/x.iscritti)+'%</span>':''}</td><td class="n">${x.gara}</td><td class="n">${esc(eur(x.donazioni))}${x.senzaDonazione?'<br><span class="note">'+x.senzaDonazione+' senza</span>':''}</td></tr>`).join('')}</table>
       <h3 style="margin-top:14px">Marche più presenti</h3>
-      ${(j.marche||[]).map(x=>`<div class="bar"><span>${esc(x.marca)}</span><i style="width:${Math.round(x.n*100/mx)}%"></i><b>${x.n}</b></div>`).join('')||'<div class="note">Ancora nessun dato.</div>'}
+      ${(j.marche||[]).map(x=>`<div class="sbar"><span>${esc(x.marca)}</span><i style="width:${Math.round(x.n*100/mx)}%"></i><b>${x.n}</b></div>`).join('')||'<div class="note">Ancora nessun dato.</div>'}
       <h3 style="margin-top:14px">Partecipanti abituali</h3>
       <div class="note">${j.totAbituali||0} persone su ${j.persone||0} sono venute ad almeno 2 eventi.</div>
-      ${(j.abituali||[]).slice(0,15).map(x=>`<div class="bar" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(x.chi)} <span class="note">${esc(x.auto)}</span></span><b>${x.n} eventi</b></div>`).join('')}`;
+      ${(j.abituali||[]).slice(0,15).map(x=>`<div class="sbar" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(x.chi)} <span class="note">${esc(x.auto)}</span></span><b>${x.n} eventi</b></div>`).join('')}`;
     statsTxt=['📊 Statistiche Revved Up Rebels',...E.map(x=>`• ${x.nome}${x.data?' ('+fmtData(x.data)+')':''}: ${x.iscritti} iscritti, ${x.presenti} presenti, ${x.gara} in gara, ${eur(x.donazioni)} di donazioni`),'',
       'Marche: '+(j.marche||[]).map(x=>x.marca+' '+x.n).join(', '),`Abituali (2+ eventi): ${j.totAbituali||0}`].join('\n')}
   catch(x){$('statsBody').innerHTML=`<div class="note">${x.message==='errore'||x.message==='campo'?'Aggiorna lo script Google per vedere le statistiche.':'Non disponibile: '+esc(x.message)}</div>`}};
