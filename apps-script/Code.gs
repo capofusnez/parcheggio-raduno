@@ -951,16 +951,18 @@ function togliAccesso_(p) {
 }
 
 /* ---------- amministratori: codice via email ---------- */
-// email abilitate: quelle salvate dall'app, più sempre il proprietario dello script
+// email abilitate: SOLO quelle salvate dall'app (☰ → Accessi). Il proprietario dello script vale solo
+// finché l'elenco è vuoto, per non restare chiusi fuori al primo avvio.
 function adminEmails_() {
   var l = String(PropertiesService.getScriptProperties().getProperty('ADMIN_EMAILS') || '').split(/[,\s;]+/).map(function (x) { return x.trim().toLowerCase(); }).filter(Boolean);
+  if (l.length) return l;
   var io = ''; try { io = String(Session.getEffectiveUser().getEmail() || '').toLowerCase(); } catch (x) {}
-  if (io && l.indexOf(io) < 0) l.unshift(io);
-  return l;
+  return io ? [io] : [];
 }
 function emailAdmin_(p) {
   var l = String(p.lista || '').split(/[,\s;]+/).map(function (x) { return x.trim().toLowerCase(); })
     .filter(function (x) { return /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(x); }).slice(0, 10);
+  if (!l.length) return { ok: false, errore: 'Serve almeno un\'email valida' };
   PropertiesService.getScriptProperties().setProperty('ADMIN_EMAILS', l.join(','));
   return { ok: true, admin: adminEmails_() };
 }
