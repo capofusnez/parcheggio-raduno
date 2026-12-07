@@ -56,6 +56,10 @@ const KEYS = { ADMINKEY123: 'admin', INGKEY12345: 'ingresso', GARAKEY1234: 'gara
 eventi.ev1.locandina = 'locandina.jpg'; eventi.ev0.fotografi = ''; eventi.ev1.sponsor = [];
 function riordina(){let n=0;rows.forEach(r=>{r.attesa=r.stato==='ATTESA'?++n:0})}
 function promuovi(){const max=eventi.ev1.maxIscritti||0;let conf=rows.filter(r=>!r.stato).length;rows.forEach(r=>{if(r.stato==='ATTESA'&&(!max||conf<max)){r.stato='';conf++}});riordina()}
+const acc = [{ id: 'd1', n: 'Tommy', r: 'ingresso', tipo: 'persona', c: Date.now() - 864e5, u: Date.now() - 6e5 },
+  { id: 'd2', n: 'Luca', r: 'gara', tipo: 'persona', c: Date.now() - 864e5, u: 0 },
+  { id: 'd3', n: 'organizzatore · app Android', r: 'admin', tipo: 'telefono', c: Date.now() - 3e5, u: Date.now() - 2e5 }];
+rows[0].staff = 'Check-in: Tommy 17:04 · Donazione: Tommy 17:04 · dB: Luca 19:12';
 function handle(p){
   const a = p.a, adm = true;
   if (a === 'stats') return { ok: true, persone: 41, totAbituali: 9, eventi: [
@@ -64,6 +68,10 @@ function handle(p){
       { id: 'ev0', nome: 'Rebels Autumn Meet', data: plus(-40), iscritti: 38, presenti: 33, attesa: 0, annullati: 3, gara: 14, foto: 11, donazioni: 215, senzaDonazione: 2, record: 124.3, max: 0 }],
     marche: [{ marca: 'BMW', n: 9 }, { marca: 'Volkswagen', n: 7 }, { marca: 'Audi', n: 5 }, { marca: 'Honda', n: 4 }, { marca: 'Subaru', n: 3 }, { marca: 'Mazda', n: 3 }, { marca: 'Toyota', n: 2 }],
     abituali: [{ chi: '@marco.rx8', auto: 'Mazda RX-8', n: 3 }, { chi: '@luca_e46', auto: 'BMW M3 E46', n: 3 }, { chi: '@davide.typer', auto: 'Honda Civic Type R', n: 2 }, { chi: '@giuly.brz', auto: 'Subaru BRZ', n: 2 }] };
+  if (a === 'accessi') return { ok: true, admin: ['organizzatore@example.com'], accessi: acc.map(x => Object.assign({}, x)) };
+  if (a === 'accessoNuovo') { const x = { id: 'd' + acc.length, n: p.n, r: p.r, tipo: 'persona', c: Date.now(), u: 0 }; acc.unshift(x); return { ok: true, id: x.id, link: 'https://revveduprebels.pages.dev/#s=DEMO&k=demo' + acc.length }; }
+  if (a === 'accessoVia') { const i = acc.findIndex(x => x.id === p.id); if (i >= 0) acc.splice(i, 1); return { ok: true }; }
+  if (a === 'emailAdmin') return { ok: true, admin: String(p.lista || '').split(/[,\s;]+/).filter(Boolean) };
   if (a === 'sponsorLogo') return { ok: true, logo: '' };
   if (a === 'chiavi') return { ok: true, chiavi: { ingresso: 'DEMOINGRESSO', gara: 'DEMOGARA' } };
   if (a === 'voti') return { ok: true, totale: 132, attivo: true, modo: 'voto', risultati: rows.filter(r => r.entrato).slice(0, 6).map((r, i) => ({ id: r.id, chi: chi(r), nome: r.nome, auto: r.auto, voti: [41, 33, 27, 18, 9, 4][i] })) };

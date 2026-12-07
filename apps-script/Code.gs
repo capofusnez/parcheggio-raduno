@@ -26,8 +26,8 @@ var APP_URL = 'https://revveduprebels.pages.dev/';
 var URL_APP_WEB = '';
 
 // colonne aggiunte dall'app in fondo al foglio
-var APP_COLS = ['ID app', 'Entrato', 'Ora ingresso', 'Pagato', 'Scarichi', 'Foto', 'N° gara', 'dB gara', 'Note app', 'Telefono app', 'Stato', 'Alimentazione'];
-var KEYS = { 'ID app': 'id', 'Entrato': 'entrato', 'Ora ingresso': 'ora', 'Pagato': 'pagato', 'Scarichi': 'scarichi', 'Foto': 'foto', 'N° gara': 'num', 'dB gara': 'db', 'Note app': 'note', 'Telefono app': 'dev', 'Stato': 'stato', 'Alimentazione': 'alim' };
+var APP_COLS = ['ID app', 'Entrato', 'Ora ingresso', 'Pagato', 'Scarichi', 'Foto', 'N° gara', 'dB gara', 'Note app', 'Telefono app', 'Stato', 'Alimentazione', 'Staff'];
+var KEYS = { 'ID app': 'id', 'Entrato': 'entrato', 'Ora ingresso': 'ora', 'Pagato': 'pagato', 'Scarichi': 'scarichi', 'Foto': 'foto', 'N° gara': 'num', 'dB gara': 'db', 'Note app': 'note', 'Telefono app': 'dev', 'Stato': 'stato', 'Alimentazione': 'alim', 'Staff': 'staff' };
 
 // riconoscimento delle domande del modulo dal titolo della colonna
 var FIELDS = [
@@ -74,6 +74,7 @@ function creaLink() {
 // esegui una volta dopo aver incollato lo script: chiede il permesso per il Drive (foto delle auto)
 function autorizza() {
   cartellaFoto_();
+  Logger.log('Email: ' + MailApp.getRemainingDailyQuota() + ' invii disponibili oggi (serve per il codice di accesso).');
   Logger.log('Cartella "' + CARTELLA_FOTO + '" pronta nel tuo Drive.');
   Logger.log('Autorizzato. Ora: Gestisci deployment → matita → Nuova versione → Esegui il deployment.');
 }
@@ -111,10 +112,15 @@ function risposta_(o) {
 
 var CUR_EV = null; // evento della richiesta in corso
 var RUOLO = 'admin';
+var CHI = ''; // nome della persona dello staff che fa la richiesta (se usa un accesso personale)
 
 function ruolo_(k) {
   var pr = PropertiesService.getScriptProperties();
+  CHI = '';
   if (!k) return null;
+  // accessi personali (persone dello staff e telefoni autorizzati con il codice email)
+  var acc = accessoDa_(k);
+  if (acc) { CHI = acc.n || ''; return acc.r; }
   if (k === pr.getProperty('CHIAVE')) return 'admin';
   if (k === pr.getProperty('CHIAVE_INGRESSO')) return 'ingresso';
   if (k === pr.getProperty('CHIAVE_GARA')) return 'gara';
@@ -134,6 +140,9 @@ function chiaviStaff_(nuove) {
 function gestisci_(p) {
   var pr = PropertiesService.getScriptProperties();
   try {
+    // accesso amministratore con codice via email
+    if (p.a === 'codice') return mandaCodice_(p);
+    if (p.a === 'entraCodice') return entraCodice_(p);
     // pagina pubblica "home": elenco degli eventi non archiviati con il loro link di iscrizione
     if (p.a === 'pubblici') {
       var tt = eventi_();
@@ -180,6 +189,10 @@ function gestisci_(p) {
     if (p.a === 'voti') { var tv = eventi_(); CUR_EV = tv[String(p.e || '')] || primoEvento_(tv); return admin ? risultatiVoto_() : { ok: false, errore: 'permesso' }; }
     if (p.a === 'chiavi') return admin ? chiaviStaff_(String(p.nuove) === '1') : { ok: false, errore: 'permesso' };
     if (p.a === 'stats') return admin ? statistiche_() : { ok: false, errore: 'permesso' };
+    if (p.a === 'accessi') return admin ? elencoAccessi_() : { ok: false, errore: 'permesso' };
+    if (p.a === 'accessoNuovo') return admin ? nuovoAccesso_(p) : { ok: false, errore: 'permesso' };
+    if (p.a === 'accessoVia') return admin ? togliAccesso_(p) : { ok: false, errore: 'permesso' };
+    if (p.a === 'emailAdmin') return admin ? emailAdmin_(p) : { ok: false, errore: 'permesso' };
     if (p.a === 'sponsorLogo') return admin ? logoSponsor_(p) : { ok: false, errore: 'permesso' };
     var tutti = eventi_();
     CUR_EV = tutti[String(p.e || '')] || primoEvento_(tutti);
@@ -386,7 +399,7 @@ function elenco_() {
           scarichi: flag('scarichi', 'scarichiForm'), foto: flag('foto', 'fotoForm'),
           ora: ora instanceof Date ? Utilities.formatDate(ora, Session.getScriptTimeZone(), 'HH:mm') : String(ora),
           num: String(g('num')), db: String(g('db')), note: String(g('note')),
-          alim: alim_(g('alim')), stato: stato_(g('stato')), attesa: stato_(g('stato')) === 'ATTESA' ? ++posAtt : 0
+          staff: String(g('staff')), alim: alim_(g('alim')), stato: stato_(g('stato')), attesa: stato_(g('stato')) === 'ATTESA' ? ++posAtt : 0
         });
       });
       if (servono) sh.getRange(2, m.id + 1, nuoviId.length, 1).setValues(nuoviId);
@@ -434,6 +447,7 @@ function scrivi_(p) {
       var on = String(p.v) === '1';
       sh.getRange(riga, m[f] + 1).setValue(f === 'scarichi' || f === 'foto' ? (on ? 'SI' : 'NO') : (on ? 'SI' : ''));
       if (f === 'entrato') sh.getRange(riga, m.ora + 1).setValue(on ? new Date() : '');
+      if (f === 'entrato' || f === 'pagato') segnaStaff_(sh, riga, m, f === 'entrato' ? 'Check-in' : 'Donazione', on);
     } else if (campi[f]) {
       var col = m[f];
       if (col < 0 && f === 'cognome') return { ok: true };
@@ -441,6 +455,7 @@ function scrivi_(p) {
       var v = String(p.v || '').slice(0, 200);
       if (f === 'db' && v !== '') { var n = parseFloat(v.replace(',', '.')); v = isNaN(n) ? '' : n; }
       sh.getRange(riga, col + 1).setValue(v);
+      if (f === 'db') segnaStaff_(sh, riga, m, 'dB', v !== '');
     } else return { ok: false, errore: 'campo' };
     return { ok: true };
   } finally { lock.releaseLock(); }
@@ -885,3 +900,97 @@ function statistiche_() {
 
 // gara scarichi: categoria di alimentazione (podio separato)
 function alim_(v) { v = String(v || '').trim().toLowerCase(); if (/^d|gasol/.test(v)) return 'Diesel'; if (/^b|benz/.test(v)) return 'Benzina'; return ''; }
+
+
+/* ---------- chi ha fatto cosa ---------- */
+// colonna "Staff": es. "Check-in: Tommy 17:32 · dB: Luca 19:05"
+function segnaStaff_(sh, riga, m, cosa, on) {
+  if (m.staff < 0) return;
+  var chi = CHI || (RUOLO === 'admin' ? 'amministratore' : 'staff ' + RUOLO);
+  var cell = sh.getRange(riga, m.staff + 1), parti = String(cell.getValue() || '').split(' · ').filter(function (x) { return x && x.indexOf(cosa + ':') !== 0; });
+  if (on) parti.push(cosa + ': ' + chi + ' ' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'HH:mm'));
+  cell.setValue(parti.join(' · '));
+}
+
+/* ---------- accessi personali ---------- */
+// salvati nelle proprietà dello script: [{ id, t (chiave segreta), n (nome), r (ruolo), tipo, c (creato), u (ultimo uso) }]
+function accessi_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('ACCESSI') || '[]'); } catch (x) { return []; } }
+function salvaAccessi_(l) { PropertiesService.getScriptProperties().setProperty('ACCESSI', JSON.stringify(l.slice(-60))); }
+function accessoDa_(k) {
+  if (!/^\w{24,64}$/.test(String(k))) return null;
+  var l = accessi_();
+  for (var i = 0; i < l.length; i++) {
+    if (l[i].t === k) {
+      // ultimo uso aggiornato al massimo ogni 10 minuti (la lista dello staff si aggiorna ogni 5 secondi)
+      var c = CacheService.getScriptCache(), ck = 'USO_' + l[i].id;
+      if (!c.get(ck)) { c.put(ck, '1', 600); l[i].u = Date.now(); salvaAccessi_(l); }
+      return l[i];
+    }
+  }
+  return null;
+}
+function nuovaChiave_() { return (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''); }
+function elencoAccessi_() {
+  return { ok: true, admin: adminEmails_(), accessi: accessi_().map(function (a) { return { id: a.id, n: a.n, r: a.r, tipo: a.tipo, c: a.c, u: a.u || 0 }; }).reverse() };
+}
+// nuova persona dello staff con il suo link personale
+function nuovoAccesso_(p) {
+  var n = String(p.n || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 40), r = String(p.r || '');
+  if (!n) return { ok: false, errore: 'Scrivi il nome' };
+  if (['admin', 'ingresso', 'gara'].indexOf(r) < 0) return { ok: false, errore: 'ruolo' };
+  var l = accessi_(), a = { id: Utilities.getUuid().slice(0, 8), t: nuovaChiave_(), n: n, r: r, tipo: 'persona', c: Date.now(), u: 0 };
+  l.push(a); salvaAccessi_(l);
+  var id = PropertiesService.getScriptProperties().getProperty('ID_APP_WEB') || '';
+  return { ok: true, id: a.id, chiave: a.t, link: APP_URL + '#s=' + (p.s || id) + '&k=' + a.t + (r === 'gara' ? '&m=gara' : '') };
+}
+function togliAccesso_(p) {
+  var l = accessi_(), prima = l.length;
+  l = l.filter(function (a) { return a.id !== String(p.id); });
+  salvaAccessi_(l);
+  return { ok: prima !== l.length };
+}
+
+/* ---------- amministratori: codice via email ---------- */
+// email abilitate: quelle salvate dall'app, più sempre il proprietario dello script
+function adminEmails_() {
+  var l = String(PropertiesService.getScriptProperties().getProperty('ADMIN_EMAILS') || '').split(/[,\s;]+/).map(function (x) { return x.trim().toLowerCase(); }).filter(Boolean);
+  var io = ''; try { io = String(Session.getEffectiveUser().getEmail() || '').toLowerCase(); } catch (x) {}
+  if (io && l.indexOf(io) < 0) l.unshift(io);
+  return l;
+}
+function emailAdmin_(p) {
+  var l = String(p.lista || '').split(/[,\s;]+/).map(function (x) { return x.trim().toLowerCase(); })
+    .filter(function (x) { return /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(x); }).slice(0, 10);
+  PropertiesService.getScriptProperties().setProperty('ADMIN_EMAILS', l.join(','));
+  return { ok: true, admin: adminEmails_() };
+}
+function mandaCodice_(p) {
+  var email = String(p.email || '').trim().toLowerCase(), c = CacheService.getScriptCache();
+  // risposta sempre uguale: non si scopre quali email sono abilitate
+  if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(email) || adminEmails_().indexOf(email) < 0) return { ok: true };
+  if (c.get('COD_ATTESA_' + email)) return { ok: true };
+  var cod = String(Math.floor(100000 + Math.random() * 900000));
+  c.put('COD_' + email, JSON.stringify({ cod: cod, tent: 0 }), 600);
+  c.put('COD_ATTESA_' + email, '1', 60);
+  MailApp.sendEmail({ to: email, subject: 'Codice di accesso Revved Up Rebels: ' + cod,
+    body: 'Il tuo codice per entrare come amministratore è: ' + cod + '\n\nVale 10 minuti. Se non l\'hai chiesto tu, ignora questa email: senza il codice nessuno può entrare.\n\nRevved Up Rebels' });
+  return { ok: true };
+}
+function entraCodice_(p) {
+  var email = String(p.email || '').trim().toLowerCase(), cod = String(p.codice || '').replace(/\D/g, ''), c = CacheService.getScriptCache();
+  var raw = c.get('COD_' + email);
+  if (!raw) return { ok: false, errore: 'Codice scaduto: chiedine uno nuovo' };
+  var x = JSON.parse(raw);
+  if (x.cod !== cod) {
+    x.tent++;
+    if (x.tent >= 5) { c.remove('COD_' + email); return { ok: false, errore: 'Troppi tentativi: chiedi un codice nuovo' }; }
+    c.put('COD_' + email, JSON.stringify(x), 600);
+    return { ok: false, errore: 'Codice sbagliato' };
+  }
+  c.remove('COD_' + email);
+  // questo telefono resta autorizzato: riceve una chiave personale che si può togliere da "Accessi"
+  var disp = String(p.disp || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 30) || 'telefono';
+  var l = accessi_(), a = { id: Utilities.getUuid().slice(0, 8), t: nuovaChiave_(), n: email.split('@')[0] + ' · ' + disp, r: 'admin', tipo: 'telefono', c: Date.now(), u: Date.now() };
+  l.push(a); salvaAccessi_(l);
+  return { ok: true, chiave: a.t };
+}

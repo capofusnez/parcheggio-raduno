@@ -128,6 +128,17 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
 #setup{min-height:100vh;display:none;flex-direction:column;justify-content:flex-start;padding:calc(24px + env(safe-area-inset-top)) 22px 40px;max-width:520px;margin:0 auto}
 #setup .logo{width:96px;height:96px;border-radius:24px;margin-bottom:16px}
 #setup h1{font-size:44px;margin-bottom:8px;flex:none}
+.mailbox{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.mailbox h2{font:800 22px "Barlow Condensed",sans-serif;margin:0 0 4px}
+.mailbox input{margin-top:10px}
+.acc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.acc b{display:block}.acc small{color:var(--mut)}
+.acc button{border:0;background:none;color:var(--mut);min-width:44px;min-height:44px;font-size:18px;cursor:pointer}
+.rsel{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.rsel button{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px Barlow,sans-serif;cursor:pointer}
+.rsel button.on{background:var(--red);border-color:var(--red);color:#fff}
+.newlink{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;text-align:center}
+.staffby{font:600 13px Barlow,sans-serif;color:var(--mut);margin-top:6px}
 #setup p{color:var(--mut)}
 #setup input{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--card);margin:8px 0 12px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
@@ -166,8 +177,19 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
   <p style="text-align:center">Qui si gestiscono ingressi, gara scarichi ed eventi dei Revved Up Rebels.<br>Per entrare usa il link personale che ti ha dato l'organizzatore: aprilo dal telefono oppure incollalo qui sotto.</p>
   <input id="linkIn" placeholder="Incolla qui il tuo link staff" autocomplete="off">
   <button class="btn w" id="linkGo">Entra nel box</button>
-  <p class="note" style="text-align:center;margin-top:14px">Sei un partecipante? Torna agli <a href="home" style="color:#ddd">eventi</a> per iscriverti.</p>
   <p class="note" id="setupErr"></p>
+  <div class="mailbox">
+    <h2>Sei un amministratore?</h2>
+    <p class="note">Entra con la tua email: ti mandiamo un codice di 6 cifre. Questo telefono poi resta autorizzato.</p>
+    <input id="mailIn" type="email" inputmode="email" autocomplete="email" placeholder="La tua email">
+    <button class="btn sec w" id="mailGo">Mandami il codice</button>
+    <div id="codBox" hidden>
+      <input id="codIn" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Codice di 6 cifre" style="text-align:center;letter-spacing:.3em;font-size:22px">
+      <button class="btn w" id="codGo">Entra</button>
+    </div>
+    <p class="note" id="mailErr"></p>
+  </div>
+  <p class="note" style="text-align:center;margin-top:14px">Sei un partecipante? Torna agli <a href="home" style="color:#ddd">eventi</a> per iscriverti.</p>
 </section>
 
 <div id="app" style="display:none">
@@ -197,6 +219,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
   <h2 id="inNome"></h2>
   <div class="car" id="inCar"></div>
   <div class="attban" id="inAtt" hidden></div>
+  <div class="staffby" id="inBy" hidden></div>
   <button type="button" class="opt" data-o="scarichi"><span class="ck"></span><div><b>Fa la gara scarichi?</b><span id="inScTxt">Entra nella lista della gara</span></div></button>
   <div class="alim" id="inAlim" hidden><button type="button" data-a="Benzina">⛽ Benzina</button><button type="button" data-a="Diesel">🛢 Diesel</button></div>
   <button type="button" class="opt" data-o="foto"><span class="ck"></span><div><b>Vuole le foto con le ragazze immagine?</b><span>Finisce nella lista foto</span></div></button>
@@ -305,6 +328,22 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
 <dialog id="dVoti"><form class="dl" onsubmit="return false"><h2>🏆 Risultati contest</h2><div class="note" id="votiNote"></div><div id="votiList" style="margin-top:10px"></div>
   <div class="acts"><button type="button" class="btn sec" id="votiCopy">Copia</button><button type="button" class="btn" id="votiClose">Chiudi</button></div></form></dialog>
 
+<dialog id="dAcc"><form class="dl" onsubmit="return false"><h2>👥 Accessi</h2>
+  <div class="note">Ogni persona ha il suo link: se qualcuno lascia lo staff, togli solo il suo. Sul check-in, sulle donazioni e sui dB resta scritto chi li ha fatti.</div>
+  <h3 style="margin-top:12px">Nuova persona</h3>
+  <input id="accNome" maxlength="40" placeholder="Nome (es. Tommy)">
+  <div class="rsel" id="accRuolo"><button type="button" data-r="ingresso" class="on">Ingresso</button><button type="button" data-r="gara">Gara</button><button type="button" data-r="admin">Admin</button></div>
+  <button type="button" class="btn w" id="accGo">Crea link personale</button>
+  <div class="newlink" id="accNew" hidden><b id="accNewT"></b><div class="note">Mandalo solo a questa persona.</div><div id="accQr" style="display:flex;justify-content:center;margin:10px 0"></div>
+    <div class="acts" style="justify-content:center"><button type="button" class="btn sec" id="accSend">Invia link</button><button type="button" class="btn sec" id="accCopy">Copia link</button></div></div>
+  <h3 style="margin-top:16px">Chi può entrare</h3>
+  <div id="accList"><div class="note">Carico…</div></div>
+  <h3 style="margin-top:16px">Email degli amministratori</h3>
+  <div class="note">Queste email possono entrare con il codice dalla pagina “Benvenuto nel box”. Il proprietario dello script è sempre incluso.</div>
+  <input id="accMail" placeholder="email1@gmail.com, email2@gmail.com" inputmode="email" autocapitalize="off">
+  <button type="button" class="btn sec w" id="accMailGo" style="margin-top:8px">Salva email</button>
+  <div class="acts"><button type="button" class="btn" id="accClose">Chiudi</button></div></form></dialog>
+
 <dialog id="dStats"><form class="dl" onsubmit="return false"><h2>📊 Statistiche</h2><div class="note" id="statsNote">Tutti gli eventi, letti dal Foglio Google.</div><div id="statsBody" style="margin-top:8px"></div>
   <div class="acts"><button type="button" class="btn sec" id="statsCopy">Copia</button><button type="button" class="btn" id="statsClose">Chiudi</button></div></form></dialog>
 
@@ -326,7 +365,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
   </div>
   <div class="sect">
     <h3>Liste</h3>
-    <div class="acts" style="justify-content:flex-start;margin-top:0"><button type="button" class="btn sec" id="votiBtn">🏆 Risultati contest</button><button type="button" class="btn sec" id="statsBtn">📊 Statistiche</button></div>
+    <div class="acts" style="justify-content:flex-start;margin-top:0"><button type="button" class="btn sec" id="votiBtn">🏆 Risultati contest</button><button type="button" class="btn sec" id="statsBtn">📊 Statistiche</button><button type="button" class="btn sec" id="accBtn">👥 Accessi</button></div>
     <div class="note">Aprono l'elenco dell'evento scelto, da leggere o mandare su WhatsApp.</div>
     <div class="acts" style="justify-content:flex-start"><button type="button" class="btn sec" id="copyScar">Classifica scarichi</button><button type="button" class="btn sec" id="copyFoto">Lista foto</button></div>
   </div>
@@ -381,10 +420,28 @@ function show(){const ok=!!conn;$('setup').style.display=ok?'none':'flex';$('app
 const SCRIPT_PRINC='AKfycbz-Q4GlKzT-QYmIGru35uSHpVuMGJeiG0xIyWWU_o-a_0ZrF9yahoI6KRzVVliZexwD';
 $('linkGo').onclick=async()=>{const v=$('linkIn').value.trim();
   // si può incollare anche solo la chiave (es. il valore CHIAVE preso dalle Proprietà dello script)
-  const c=/^demo$/i.test(v)?{s:'DEMO',k:'DEMOADMIN',m:'ingresso'}:/^\w{12,40}$/.test(v)?{s:SCRIPT_PRINC,k:v}:parseLink(v);if(!c){$('setupErr').textContent='Link non valido: incolla il link completo (con #s=…&k=…) oppure solo la chiave';return}
+  const c=/^demo$/i.test(v)?{s:'DEMO',k:'DEMOADMIN',m:'ingresso'}:/^\w{12,64}$/.test(v)?{s:SCRIPT_PRINC,k:v}:parseLink(v);if(!c){$('setupErr').textContent='Link non valido: incolla il link completo (con #s=…&k=…) oppure solo la chiave';return}
   conn={s:c.s,k:c.k};$('setupErr').textContent='Controllo…';
   try{await call({a:'list'});store.set('conn',conn);if(c.m){mode=c.m;store.set('mode',mode)}if(c.e){ev=c.e;store.set('ev',ev)}$('setupErr').textContent='';show()}
   catch(e){conn=null;$('setupErr').textContent=e.message==='chiave'?'Il link non è più valido: chiedine uno nuovo.':'Non riesco a collegarmi. Controlla la rete e riprova.'}};
+
+/* accesso amministratore con codice via email */
+function API_(id){return 'https://script.google.com/macros/s/'+id+'/exec'}
+async function pubblica(p){const r=await fetch(API_(SCRIPT_PRINC)+'?'+new URLSearchParams(p));return r.json()}
+$('mailGo').onclick=async()=>{const em=$('mailIn').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(em)){$('mailErr').textContent='Scrivi un indirizzo email valido.';return}
+  $('mailGo').disabled=true;$('mailErr').textContent='Invio…';
+  try{const j=await pubblica({a:'codice',email:em});if(!j.ok)throw new Error(j.errore||'errore');
+    $('codBox').hidden=false;$('codIn').focus();$('mailErr').textContent='Se questa email è abilitata, tra poco ti arriva il codice (guarda anche nello spam). Vale 10 minuti.';
+    $('mailGo').textContent='Rimanda il codice (tra 1 minuto)';setTimeout(()=>{$('mailGo').disabled=false;$('mailGo').textContent='Rimanda il codice'},60000)}
+  catch(x){$('mailGo').disabled=false;$('mailErr').textContent='Non riesco a mandare il codice. Controlla la rete e riprova.'}};
+$('codGo').onclick=async()=>{const em=$('mailIn').value.trim().toLowerCase(),cod=$('codIn').value.replace(/\D/g,'');if(cod.length!==6){$('mailErr').textContent='Il codice ha 6 cifre.';return}
+  $('codGo').disabled=true;$('mailErr').textContent='Controllo…';
+  const disp=/android/i.test(navigator.userAgent)?(window.APP_VER?'app Android':'Android'):/iphone|ipad/i.test(navigator.userAgent)?'iPhone':'computer';
+  try{const j=await pubblica({a:'entraCodice',email:em,codice:cod,disp});if(!j.ok){$('mailErr').textContent=j.errore||'Codice non valido';$('codGo').disabled=false;return}
+    conn={s:SCRIPT_PRINC,k:j.chiave};await call({a:'list'});store.set('conn',conn);mode='ingresso';store.set('mode',mode);$('mailErr').textContent='';$('codBox').hidden=true;$('codIn').value='';show()}
+  catch(x){conn=null;$('mailErr').textContent='Non riesco a collegarmi. Riprova.'}
+  $('codGo').disabled=false};
+$('codIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('codGo').click()});
 
 /* ---------- sincronizzazione ---------- */
 function setStato(c,t){$('dot').className='dot '+c;$('stato').textContent=t}
@@ -527,7 +584,7 @@ function openIn(p){cur=p;const inn=val(p,'entrato');
   sel={scarichi:!!val(p,'scarichi'),foto:!!val(p,'foto'),pagato:!!val(p,'pagato')};inAlim=String(val(p,'alim')||'');
   $('inNome').textContent=name(p);$('inCar').textContent=[carTxt(p),ig(p),p.gruppo].filter(Boolean).join(' · ')||'—';
   showFoto(p);
-  const st=stato(p);
+  const st=stato(p);$('inBy').hidden=!p.staff;$('inBy').textContent=p.staff?'👤 '+p.staff:'';
   $('inAtt').hidden=!st;$('inAtt').textContent=st==='ATTESA'?`In lista d'attesa${p.attesa?' (posizione '+p.attesa+')':''}: entra da solo se si libera un posto. Facendo il check-in gli dai il posto subito.`:st==='ANNULLATO'?'Iscrizione annullata. Con il check-in la riattivi.':'';
   $('inAnn').style.display=!inn&&st!=='ANNULLATO'&&ruolo!=='gara'?'':'none';
   $('inGo').textContent=inn?'Salva':'Check-in';$('inOut').style.display=inn?'':'none';
@@ -608,7 +665,7 @@ $('rotate').onclick=async()=>{if(!await ask('Cambiare i link dello staff?','I li
   try{const j=await call({a:'chiavi',nuove:1});if(!j.chiavi)throw new Error('campo');chiavi=j.chiavi;store.set('chiavi',chiavi);paintMenu();toast('Link dello staff cambiati: mandali di nuovo')}catch(x){toast('Non riuscito: '+x.message)}};
 function applyRuolo(){const adm=ruolo==='admin';
   document.querySelectorAll('#fMenu .sect').forEach((x,i)=>{if(x.querySelector('#shareSeg'))x.hidden=!adm;if(x.querySelector('[data-m]'))x.hidden=ruolo==='gara'});
-  $('evNew').hidden=!adm;$('evForm').hidden=!adm;$('scanBtn').hidden=ruolo==='gara';$('votiBtn').hidden=!adm;$('statsBtn').hidden=!adm;
+  $('evNew').hidden=!adm;$('evForm').hidden=!adm;$('scanBtn').hidden=ruolo==='gara';$('votiBtn').hidden=!adm;$('statsBtn').hidden=!adm;$('accBtn').hidden=!adm;
   if(ruolo==='gara'&&mode!=='gara')setMode('gara');}
 $('fMenu').addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m){setMode(m.dataset.m);paintMenu();$('dMenu').close();return}
   const s=e.target.closest('[data-s]');if(s){shareM=s.dataset.s;paintMenu()}});
@@ -674,6 +731,30 @@ $('spGo').onclick=async()=>{if(!evEdit)return;const n=$('spNome').value.trim(),u
   if(spLogo){$('spGo').textContent='Carico il logo…';try{const j=await callPost({a:'sponsorLogo',e:evEdit.id,nome:n,img:spLogo});logo=j.logo||''}catch(x){$('spGo').disabled=false;$('spGo').textContent='+ Aggiungi sponsor';toast('Logo non caricato: '+x.message);return}}
   spons.push({n,u,logo});spLogo='';$('spNome').value='';$('spLink').value='';$('spPrev').hidden=true;$('spTxt').hidden=false;
   $('spGo').disabled=false;$('spGo').textContent='+ Aggiungi sponsor';paintSpons();toast('Sponsor aggiunto: ricordati di toccare Salva')};
+/* accessi personali */
+let accR='ingresso',accLink='';
+$('accRuolo').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;accR=b.dataset.r;$('accRuolo').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
+const RNOME={admin:'Amministratore',ingresso:'Ingresso',gara:'Gara scarichi'};
+function quandoUso(t){if(!t)return'mai usato';const m=Math.round((Date.now()-t)/60000);return m<15?'attivo ora':m<1440?'usato oggi':'usato il '+new Date(t).toLocaleDateString('it-IT',{day:'numeric',month:'short'})}
+async function accLoad(){try{const j=await call({a:'accessi'});
+  $('accMail').value=(j.admin||[]).join(', ');
+  $('accList').innerHTML=(j.accessi||[]).map(a=>`<div class="acc"><div><b>${esc(a.n)}</b><small>${esc(RNOME[a.r]||a.r)} · ${a.tipo==='telefono'?'telefono autorizzato con codice':'link personale'} · ${esc(quandoUso(a.u))}</small></div><button type="button" data-via="${esc(a.id)}" data-n="${esc(a.n)}" aria-label="Togli accesso a ${esc(a.n)}">✕</button></div>`).join('')
+    +'<div class="acc"><div><b>Link condivisi</b><small>I link Ingresso e Gara del menu Condividi e il link amministratore principale continuano a funzionare.</small></div></div>'}
+  catch(x){$('accList').innerHTML=`<div class="note">${x.message==='errore'||x.message==='campo'?'Aggiorna lo script Google per usare gli accessi personali.':'Non disponibile: '+esc(x.message)}</div>`}}
+$('accBtn').onclick=()=>{$('accNew').hidden=true;$('accNome').value='';$('dAcc').showModal();accLoad()};
+$('accClose').onclick=()=>$('dAcc').close();
+$('accGo').onclick=async()=>{const n=$('accNome').value.trim();if(!n){toast('Scrivi il nome');return}
+  $('accGo').disabled=true;try{const j=await call({a:'accessoNuovo',n,r:accR,s:conn.s});accLink=j.link;
+    $('accNewT').textContent=`Link di ${n} · ${RNOME[accR]}`;$('accQr').innerHTML='';
+    if(window.QRCode)new QRCode($('accQr'),{text:accLink,width:180,height:180,correctLevel:QRCode.CorrectLevel.M});
+    $('accNew').hidden=false;$('accNome').value='';accLoad()}
+  catch(x){toast('Non creato: '+x.message)}$('accGo').disabled=false};
+$('accCopy').onclick=()=>{try{navigator.clipboard.writeText(accLink);toast('Link copiato')}catch(x){}};
+$('accSend').onclick=()=>{const t='Il tuo accesso allo staff Revved Up Rebels (personale, non inoltrarlo): '+accLink;if(navigator.share)navigator.share({text:t}).catch(()=>{});else location.href='https://wa.me/?text='+encodeURIComponent(t)};
+$('accList').onclick=async e=>{const b=e.target.closest('[data-via]');if(!b)return;
+  if(!await ask('Togliere l\'accesso?',`${b.dataset.n} non potrà più entrare con il suo link o telefono.`,'Togli accesso'))return;
+  try{await call({a:'accessoVia',id:b.dataset.via});toast('Accesso tolto');accLoad()}catch(x){toast('Errore: '+x.message)}};
+$('accMailGo').onclick=async()=>{try{const j=await call({a:'emailAdmin',lista:$('accMail').value});$('accMail').value=(j.admin||[]).join(', ');toast('Email salvate')}catch(x){toast('Errore: '+x.message)}};
 /* statistiche */
 let statsTxt='';
 $('statsBtn').onclick=async()=>{$('statsBody').innerHTML='<div class="note">Leggo tutti gli eventi…</div>';$('dStats').showModal();
