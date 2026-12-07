@@ -68,8 +68,18 @@ h2{font-size:26px;margin:6px 0 12px}
 .past .ev{opacity:.6}
 .poster{display:block;grid-column:1/-1;margin:-16px -16px 14px;max-height:420px;overflow:hidden;background:#000}
 .poster img{display:block;width:100%;height:auto}
-footer{text-align:center;color:#6f6b68;font-size:13px;padding:10px 0 30px}
-footer a{color:#8f8a86}
+footer{max-width:680px;margin:0 auto;padding:6px max(4vw,14px) 34px}
+.fbtns a:last-child:nth-child(odd){grid-column:1/-1}
+.fbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fbtns a{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font:700 16px/1.15 Barlow,sans-serif;transition:border-color .15s,transform .1s}
+.fbtns a:active{transform:scale(.98)}
+.fbtns a:hover,.fbtns a:focus-visible{border-color:var(--red)}
+.fbtns a i{font-style:normal;font-size:22px;width:30px;text-align:center;flex:none}
+.fbtns a small{display:block;font:500 12px Barlow,sans-serif;color:var(--mut);margin-top:2px}
+.fbtns a.staff{border-color:#3a3a42;background:linear-gradient(135deg,#1d1d22,#26262c)}
+.fbtns a.on small{color:var(--ok)}
+.fbtns a[hidden]{display:none}
+.ftag{text-align:center;color:#6f6b68;font:700 12px Barlow,sans-serif;letter-spacing:.14em;margin-top:18px}
 .sk{height:120px;border-radius:18px;background:linear-gradient(90deg,#1b1b1f,#24242a,#1b1b1f);background-size:200% 100%;margin-bottom:14px}
 @media(prefers-reduced-motion:no-preference){.sk{animation:sh 1.2s infinite}@keyframes sh{to{background-position:-200% 0}}.ev{transition:transform .1s}.ev:active{transform:scale(.99)}}
 a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
@@ -92,7 +102,16 @@ a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
   <div id="past" class="past" hidden></div>
   <div class="avviso"><b>Regolamento</b>I nostri sono raduni statici, non gare. Si arriva e si riparte rispettando il Codice della Strada: niente sgommate, burnout o tirate, né dentro né fuori dall'evento. Ognuno è responsabile della propria guida e dei danni che causa; gli organizzatori non rispondono dei comportamenti dei partecipanti. <a href="regolamento" id="regLink">Leggi il regolamento completo →</a></div>
 </main>
-<footer>#REVVEDUPREBELS · <a href="regolamento" id="regLink2">Regolamento</a> · <a href="privacy" id="privLink">Privacy</a> · <a href="app" id="appLink">App Android</a> · <a href="./?staff=1" id="staffLink">Area staff</a><span id="notifFoot" hidden> · <a href="#" id="notifTog">🔔 Notifiche</a></span></footer>
+<footer>
+  <nav class="fbtns" aria-label="Altri link">
+    <a href="regolamento" id="regLink2"><i>📜</i><span>Regolamento<small>Le regole dei raduni</small></span></a>
+    <a href="privacy" id="privLink"><i>🔒</i><span>Privacy<small>Come usiamo i dati</small></span></a>
+    <a href="app" id="appLink"><i>📱</i><span>App Android<small>Scaricala gratis</small></span></a>
+    <a href="./?staff=1" id="staffLink" class="staff"><i>🛠</i><span>Area staff<small>Solo organizzatori</small></span></a>
+    <a href="#" id="notifTog" hidden><i>🔔</i><span id="notifTxt">Notifiche<small>Promemoria eventi</small></span></a>
+  </nav>
+  <div class="ftag">#REVVEDUPREBELS</div>
+</footer>
 <script src="versione.js"></script>
 <script src="notifiche.js"></script>
 <script>
@@ -108,7 +127,8 @@ function linkEv(e){const app=location.hostname==='localhost';return 'iscrizione'
 /* notifiche (solo app Android) */
 let EVN=[];
 async function notifInit(){const N=window.RURNotif;if(!N||!N.disponibile)return;
-  $('notifFoot').hidden=false;$('notifTog').textContent=(await N.attive())?'🔔 Notifiche attive':'🔕 Notifiche spente';
+  const on=await N.attive();$('notifTog').hidden=false;$('notifTog').classList.toggle('on',on);$('notifTog').querySelector('i').textContent=on?'🔔':'🔕';
+  $('notifTxt').innerHTML='Notifiche<small>'+(on?'Attive · tocca per spegnere':'Spente · tocca per attivare')+'</small>';
   if(await N.daChiedere())$('notifBox').hidden=false;
   N.pianifica(EVN,linkEv)}
 $('notifSi').onclick=async()=>{$('notifBox').hidden=true;const ok=await RURNotif.attiva();notifInit();if(!ok)alert('Le notifiche sono bloccate: puoi attivarle dalle impostazioni del telefono, alla voce app RevvedUpRebels.')};
@@ -160,7 +180,7 @@ async function load(){
 }
 if(location.hostname==='localhost'){$('appLink').remove();$('staffLink').href='index.html?staff=1';$('regLink').href=$('regLink2').href='regolamento.html';$('privLink').href='privacy.html'}
 if(!window.APP_VER&&/android/i.test(navigator.userAgent))$('getApp').hidden=false;
-try{if(localStorage.getItem('parcheggio-raduno.conn')){const a=$('staffLink');a.textContent='← Torna all\'app staff';a.style.fontWeight='700'}}catch(x){}
+try{if(localStorage.getItem('parcheggio-raduno.conn')){$('staffLink').querySelector('span').innerHTML='Torna allo staff<small>Sei collegato</small>'}}catch(x){}
 function vista(p){$('vFut').classList.toggle('on',!p);$('vPas').classList.toggle('on',p);$('list').hidden=p;$('past').hidden=!p;try{sessionStorage.setItem('rur-vista',p?'1':'')}catch(x){}}
 $('vFut').onclick=()=>vista(false);$('vPas').onclick=()=>vista(true);
 try{if(sessionStorage.getItem('rur-vista'))vista(true)}catch(x){}
