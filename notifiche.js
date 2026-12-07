@@ -1,0 +1,66 @@
+// Notifiche dell'app Android (solo nell'APK): promemoria degli eventi, programmati sul telefono.
+// - iscritto: il giorno prima alle 18 e 2 ore prima dell'inizio
+// - non iscritto, iscrizioni aperte: 3 giorni prima alle 12, per ricordare di iscriversi
+(function () {
+  const C = window.Capacitor;
+  const LN = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.LocalNotifications;
+  const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  const hash = s => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h) % 2000000000 + 1; };
+  const quando = (e, giorniPrima, ora) => {
+    const m = String(e.data || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return null;
+    const d = new Date(+m[1], +m[2] - 1, +m[3]);
+    if (ora === 'inizio-2h') {
+      const o = String(e.ora || '').match(/^(\d{1,2}):(\d{2})/); if (!o) return null;
+      d.setHours(+o[1] - 2, +o[2], 0, 0); return d;
+    }
+    d.setDate(d.getDate() - giorniPrima); d.setHours(ora, 0, 0, 0); return d;
+  };
+  const iscritti = () => Object.assign({}, ls.get('rur-iscr.fatte', {}), ls.get('rur-notif.iscritto', {}));
+
+  function piano(e, url, isc) {
+    const l = [], adesso = Date.now() + 60000, dove = [e.ora, e.luogo].filter(Boolean).join(' · ');
+    if (isc) {
+      const a = quando(e, 1, 18), b = quando(e, 0, 'inizio-2h');
+      if (a && a > adesso) l.push({ id: hash(e.id + ':domani'), title: 'Domani: ' + e.nome, body: (dove ? dove + '. ' : '') + 'Ricordati il pass d\'ingresso nell\'app!', at: a });
+      if (b && b > adesso) l.push({ id: hash(e.id + ':2h'), title: 'Tra 2 ore: ' + e.nome, body: 'Tocca per aprire il pass e la mappa.', at: b });
+    } else if (!e.chiuse && !e.archiviato) {
+      const c = quando(e, 3, 12);
+      if (c && c > adesso) l.push({ id: hash(e.id + ':iscriviti'), title: 'Tra 3 giorni: ' + e.nome, body: 'Le iscrizioni sono aperte: iscriviti dall\'app con un tocco.', at: c });
+    }
+    return l.map(n => ({ id: n.id, title: n.title, body: n.body, schedule: { at: n.at, allowWhileIdle: true }, extra: { url }, smallIcon: 'ic_stat_rur', iconColor: '#E3262F' }));
+  }
+
+  async function permesso() { try { return (await LN.checkPermissions()).display; } catch (e) { return 'denied'; } }
+
+  // ripianifica tutto: si chiama ogni volta che la home ha la lista aggiornata degli eventi
+  async function pianifica(eventi, linkDi) {
+    if (!LN || ls.get('rur-notif.off', false) || (await permesso()) !== 'granted') return;
+    const isc = iscritti(), tutte = [];
+    (eventi || []).forEach(e => { tutte.push(...piano(e, linkDi(e), !!isc[e.id])); });
+    try {
+      const p = await LN.getPending(); if (p.notifications && p.notifications.length) await LN.cancel({ notifications: p.notifications.map(n => ({ id: n.id })) });
+      if (tutte.length) await LN.schedule({ notifications: tutte.slice(0, 40) });
+    } catch (e) {}
+  }
+  // dopo un'iscrizione: promemoria subito per quell'evento
+  async function iscritto(e, url) {
+    const m = ls.get('rur-notif.iscritto', {}); m[e.id] = 1; ls.set('rur-notif.iscritto', m);
+    if (!LN || ls.get('rur-notif.off', false) || (await permesso()) !== 'granted') return;
+    try { await LN.cancel({ notifications: [{ id: hash(e.id + ':iscriviti') }] }); const l = piano(e, url, true); if (l.length) await LN.schedule({ notifications: l }); } catch (x) {}
+  }
+  async function attiva() {
+    if (!LN) return false;
+    let p = await permesso();
+    if (p !== 'granted') { try { p = (await LN.requestPermissions()).display; } catch (e) {} }
+    ls.set('rur-notif.off', p !== 'granted'); ls.set('rur-notif.chiesto', true);
+    return p === 'granted';
+  }
+  function spegni() { ls.set('rur-notif.off', true); ls.set('rur-notif.chiesto', true); if (LN) LN.getPending().then(p => p.notifications.length && LN.cancel({ notifications: p.notifications.map(n => ({ id: n.id })) })).catch(() => {}); }
+
+  if (LN) LN.addListener('localNotificationActionPerformed', a => { const u = a && a.notification && a.notification.extra && a.notification.extra.url; if (u) location.href = u; });
+
+  window.RURNotif = { disponibile: !!LN, permesso, pianifica, iscritto, attiva, spegni,
+    daChiedere: async () => !!LN && !ls.get('rur-notif.chiesto', false) && (await permesso()) !== 'granted',
+    attive: async () => !!LN && !ls.get('rur-notif.off', false) && (await permesso()) === 'granted' };
+})();

@@ -36,14 +36,15 @@ jobs:
           mkdir -p build/www
           cd build
           npm init -y > /dev/null
-          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          cp ../index.html ../versione.js ../home.html ../iscrizione.html ../gara.html ../foto.html ../regolamento.html ../privacy.html ../manifest.webmanifest ../icon-192.png ../icon-512.png ../logo-rur.png ../locandina.jpg ../demo.js www/ && cp -r ../demo www/
+          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6
+          cp ../index.html ../versione.js ../home.html ../iscrizione.html ../gara.html ../foto.html ../regolamento.html ../privacy.html ../manifest.webmanifest ../icon-192.png ../icon-512.png ../logo-rur.png ../locandina.jpg ../demo.js ../notifiche.js www/ && cp -r ../demo www/
           echo "window.APP_VER=${{ github.run_number }};" > www/versione.js
 
       - name: Crea il progetto Android
         working-directory: build
         run: |
           npx cap init "RevvedUpRebels" it.capofusnez.parcheggioraduno --web-dir=www
+          node -e "const f='capacitor.config.json',c=JSON.parse(require('fs').readFileSync(f));c.plugins=Object.assign(c.plugins||{},{LocalNotifications:{smallIcon:'ic_stat_rur',iconColor:'#E3262F'}});require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
           npx cap add android
           npx cap sync android
 
@@ -53,6 +54,11 @@ jobs:
           sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/" app/build.gradle
           sudo apt-get install -y -qq imagemagick > /dev/null
           rm -rf app/src/main/res/mipmap-anydpi-v26
+          # icona delle notifiche: sagoma bianca del logo (file pronti in android-res)
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            mkdir -p app/src/main/res/drawable-$d
+            cp ../../android-res/ic_stat_rur-$d.png app/src/main/res/drawable-$d/ic_stat_rur.png
+          done
           for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
             dir=app/src/main/res/mipmap-${d%%:*}; size=${d##*:}
             mkdir -p "$dir"
@@ -62,7 +68,7 @@ jobs:
           done
           # schermo verticale
           sed -i 's#<activity#<activity android:screenOrientation="portrait"#' app/src/main/AndroidManifest.xml
-          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n</manifest>#' app/src/main/AndroidManifest.xml
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n</manifest>#' app/src/main/AndroidManifest.xml
 
       - name: Compila l'APK
         working-directory: build/android

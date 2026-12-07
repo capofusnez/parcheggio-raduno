@@ -33,6 +33,11 @@ h2{font-size:26px;margin:6px 0 12px}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
 .pill{font:700 13px Barlow,sans-serif;border-radius:99px;padding:3px 10px;background:#2b2b31;color:#ddd}
 .pill.open{background:var(--ok);color:#06210f}
+.notif{background:var(--card);border:2px solid var(--red);border-radius:16px;padding:14px;margin-bottom:14px}
+.notif[hidden]{display:none}
+.notif b{display:block;font:800 20px "Barlow Condensed",sans-serif;margin-bottom:4px}.notif span{color:var(--mut);font-size:14px;line-height:1.4}
+.notif .nb{display:flex;gap:8px;margin-top:10px}.notif button{flex:1;min-height:46px;border-radius:12px;border:0;background:var(--red);color:#fff;font:800 17px "Barlow Condensed",sans-serif;cursor:pointer}
+.notif button.no{background:none;border:1px solid var(--line);color:var(--mut)}
 .pill.warn{background:#5a3d06;color:#ffd977}
 .spons{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .spons span{font:700 11px Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-right:2px}
@@ -80,13 +85,16 @@ a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 </header>
 <main>
   <a class="getapp" id="getApp" href="app" hidden>📱 Scarica l'app per Android</a>
+  <div class="notif" id="notifBox" hidden><b>🔔 Vuoi i promemoria dei raduni?</b><span>Ti avvisiamo il giorno prima e 2 ore prima degli eventi a cui sei iscritto, e quando si aprono le iscrizioni.</span>
+    <div class="nb"><button type="button" id="notifSi">Attiva notifiche</button><button type="button" id="notifNo" class="no">No, grazie</button></div></div>
   <nav class="vista" id="vista"><button type="button" id="vFut" class="on">🏁 Prossimi eventi</button><button type="button" id="vPas">🕓 Eventi passati<i id="nPas"></i></button></nav>
   <div id="list"><div class="sk"></div><div class="sk"></div></div>
   <div id="past" class="past" hidden></div>
   <div class="avviso"><b>Regolamento</b>I nostri sono raduni statici, non gare. Si arriva e si riparte rispettando il Codice della Strada: niente sgommate, burnout o tirate, né dentro né fuori dall'evento. Ognuno è responsabile della propria guida e dei danni che causa; gli organizzatori non rispondono dei comportamenti dei partecipanti. <a href="regolamento" id="regLink">Leggi il regolamento completo →</a></div>
 </main>
-<footer>#REVVEDUPREBELS · <a href="regolamento" id="regLink2">Regolamento</a> · <a href="privacy" id="privLink">Privacy</a> · <a href="app" id="appLink">App Android</a> · <a href="./?staff=1" id="staffLink">Area staff</a></footer>
+<footer>#REVVEDUPREBELS · <a href="regolamento" id="regLink2">Regolamento</a> · <a href="privacy" id="privLink">Privacy</a> · <a href="app" id="appLink">App Android</a> · <a href="./?staff=1" id="staffLink">Area staff</a><span id="notifFoot" hidden> · <a href="#" id="notifTog">🔔 Notifiche</a></span></footer>
 <script src="versione.js"></script>
+<script src="notifiche.js"></script>
 <script>
 {
 // indirizzo dello script Google (Gestisci deployment → URL app web, la parte tra /s/ e /exec)
@@ -96,6 +104,16 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const eur=n=>(+n||0).toLocaleString('it-IT',{style:'currency',currency:'EUR',maximumFractionDigits:2}).replace(',00','');
 const imgUrl=v=>{v=String(v||'');return v.startsWith('drive:')?'https://drive.google.com/thumbnail?id='+encodeURIComponent(v.slice(6))+'&sz=w1200':/^[\w.\/-]+$/.test(v)?v:''};
 const parse=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?new Date(+m[1],m[2]-1,+m[3]):null};
+function linkEv(e){const app=location.hostname==='localhost';return 'iscrizione'+(app?'.html':'')+'#s='+encodeURIComponent(SCRIPT_ID)+'&e='+encodeURIComponent(e.id)+'&r='+encodeURIComponent(e.r||'')}
+/* notifiche (solo app Android) */
+let EVN=[];
+async function notifInit(){const N=window.RURNotif;if(!N||!N.disponibile)return;
+  $('notifFoot').hidden=false;$('notifTog').textContent=(await N.attive())?'🔔 Notifiche attive':'🔕 Notifiche spente';
+  if(await N.daChiedere())$('notifBox').hidden=false;
+  N.pianifica(EVN,linkEv)}
+$('notifSi').onclick=async()=>{$('notifBox').hidden=true;const ok=await RURNotif.attiva();notifInit();if(!ok)alert('Le notifiche sono bloccate: puoi attivarle dalle impostazioni del telefono, alla voce app RevvedUpRebels.')};
+$('notifNo').onclick=()=>{$('notifBox').hidden=true;RURNotif.spegni();notifInit()};
+$('notifTog').onclick=async e=>{e.preventDefault();const N=window.RURNotif;if(await N.attive()){N.spegni()}else{const ok=await N.attiva();if(!ok)alert('Le notifiche sono bloccate: attivale dalle impostazioni del telefono, alla voce app RevvedUpRebels.')}notifInit()};
 function card(e){const d=parse(e.data),closed=!!e.chiuse,app=location.hostname==='localhost';
   const q='#s='+encodeURIComponent(SCRIPT_ID)+'&e='+encodeURIComponent(e.id)+'&r='+encodeURIComponent(e.r||'');
   const link='iscrizione'+(app?'.html':'')+q,gara=t=>'gara'+(app?'.html':'')+q+'&t='+t;
@@ -114,7 +132,8 @@ function fotoBtn(e,link){const l=String(e.fotografi||'').split('\n').map(x=>x.sp
   const ext=l.length===1&&!/drive\.google\.com\/drive\/(u\/\d+\/)?folders\//i.test(l[0]);
   const u=ext?(/^https?:/i.test(l[0])?l[0].replace(/^http:/i,'https:'):'https://'+l[0]):link.replace(/^iscrizione(\.html)?/,'foto$1');return `<a class="cta g2" href="${esc(u)}"${ext?' target="_blank" rel="noopener"':''}>📸 Foto</a>`}
 /* telefono gia iscritto: bottone "Gia iscritto - mostra pass" */
-function segna(id){document.querySelectorAll('.cta[data-ev="'+CSS.escape(id)+'"]').forEach(a=>{a.classList.add('ok');a.innerHTML='✓ Già iscritto<small>Mostra iscrizione e pass</small>'})}
+function segna(id){try{const m=JSON.parse(localStorage.getItem('rur-notif.iscritto')||'{}');if(!m[id]){m[id]=1;localStorage.setItem('rur-notif.iscritto',JSON.stringify(m));notifInit()}}catch(x){}
+document.querySelectorAll('.cta[data-ev="'+CSS.escape(id)+'"]').forEach(a=>{a.classList.add('ok');a.innerHTML='✓ Già iscritto<small>Mostra iscrizione e pass</small>'})}
 function giaIscritto(lista){let fatte={},dev='';
   try{fatte=JSON.parse(localStorage.getItem('rur-iscr.fatte')||'{}')||{};dev=JSON.parse(localStorage.getItem('rur-iscr.dev')||'""')||''}catch(x){}
   Object.keys(fatte).forEach(segna);
@@ -134,6 +153,7 @@ async function load(){
     $('nPas').textContent=passati.length||'';
     $('past').innerHTML=passati.length?passati.map(card).join(''):'<div class="empty"><b>Nessun evento passato</b>Qui troverai i raduni già fatti, con risultati e foto.</div>';
     giaIscritto(futuri);
+    EVN=futuri;notifInit();
   }catch(x){
     $('list').innerHTML=x instanceof TypeError?'<div class="err"><b>Eventi non disponibili</b>Controlla la connessione e ricarica la pagina.</div>':'<div class="err"><b>Eventi in aggiornamento</b>Riprova tra poco.</div>';
   }
