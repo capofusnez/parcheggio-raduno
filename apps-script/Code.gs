@@ -967,7 +967,7 @@ function confermaIscritto_(p) {
   if (ok && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(dati.email)) {
     try {
       var dep = PropertiesService.getScriptProperties().getProperty('ID_APP_WEB') || String(p.s || '');
-      var link = 'https://revveduprebels.pages.dev/iscrizione#s=' + encodeURIComponent(dep) + '&e=' + encodeURIComponent(CUR_EV.id) + '&r=' + encodeURIComponent(CUR_EV.r || '');
+      var link = 'https://revveduprebels.pages.dev/iscrizione#s=' + encodeURIComponent(dep) + '&e=' + encodeURIComponent(CUR_EV.id) + '&r=' + encodeURIComponent(CUR_EV.chiave || '');
       var quando = [CUR_EV.data ? Utilities.formatDate(new Date(CUR_EV.data + 'T12:00:00'), Session.getScriptTimeZone(), 'dd/MM/yyyy') : '', CUR_EV.ora || '', CUR_EV.luogo || ''].filter(String).join(' · ');
       inviaMail_({ to: dati.email, subject: '🏁 Sei stato selezionato: ' + CUR_EV.nome,
         htmlBody: '<div style="font-family:Arial,sans-serif;font-size:15px;color:#222">Ciao ' + dati.nome.replace(/</g, '') + ',<br><br>' +
