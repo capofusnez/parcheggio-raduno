@@ -31,7 +31,7 @@
   }
   /* Motore "fisico": ogni scoppio è un'onda di pressione (rumore + colpo smorzato) a intervalli irregolari,
      poi passa in un tubo di scarico simulato (risonanza + filtro). Niente oscillatori: suona molto meno elettronico. */
-  function genera(durata, giriFn, taglioFn, bangs) {
+  function genera(durata, giriFn, taglioFn, bangs, fine) {
     var ac = audio(); if (!ac) return null;
     var sr = ac.sampleRate, N = Math.floor(durata * sr), b = ac.createBuffer(1, N, sr), d = b.getChannelData(0);
     var CIL = [1, 0.82, 0.93, 0.76], ph = 0, cil = 0, pulses = [];
@@ -66,7 +66,8 @@
       var c = Math.min(0.5, (300 + rpm / 3) / sr * 6.28); y += (x - y) * c; y2 += (y - y2) * c;
       d[i] = Math.tanh(1.6 * y2); if (Math.abs(d[i]) > pk) pk = Math.abs(d[i]);
     }
-    for (var i = 0; i < N; i++) d[i] = d[i] / (pk || 1) * 0.9;
+    var fo = Math.floor((fine || 0) * sr);
+    for (var i = 0; i < N; i++) { var gk = fo && i > N - fo ? (N - i) / fo : 1; d[i] = d[i] / (pk || 1) * 0.9 * gk; }
     return b;
   }
   function suona(buffer, vol, da) {
@@ -111,11 +112,15 @@
     if (el < 250) return 900;                                                             // minimo
     if (el < 1100) return 900 + Math.max(0, Math.sin((el - 250) / 850 * Math.PI * 2)) * 2600; // due colpi di gas
     if (el < 3000) return 900 + Math.pow((el - 1100) / 1900, 1.4) * 8100;               // su fino in fondo
-    if (el < 3180) return 9500; if (el < 3350) return 2600; if (el < 3500) return 6200;  // BRAAAP
-    return Math.max(950, 3000 - (el - 3500) * 2.4);                                      // rilascio
+    if (el < 3400) return 9000 - (Math.floor((el - 3000) / 70) % 2) * 400;              // limitatore
+    return 950 + 8050 * Math.exp(-(el - 3400) / 380);                                    // stacco: scende liscio al minimo
   }
-  var BANG_ROMBO = [3.56, 3.71, 3.83, 4.02];
-  function preparaRombo() { try { return genera(4.6, giriRombo, function (t) { return t > 3.5 && t < 4.15; }, BANG_ROMBO.map(function (x) { return [x, 0.8 + Math.random() * 0.4]; })); } catch (e) { return null; } }
+  function taglioRombo(t) {
+    if (t >= 3.0 && t < 3.4) return Math.floor((t - 3.0) / 0.07) % 2 === 1;             // limitatore a scatti
+    return t >= 3.4 && t < 4.3;                                                           // in rilascio niente accensione: solo beng
+  }
+  var BANG_ROMBO = [3.15, 3.29, 3.48, 3.62, 3.8, 4.05];
+  function preparaRombo() { try { return genera(5.2, giriRombo, taglioRombo, BANG_ROMBO.map(function (x) { return [x, 0.75 + Math.random() * 0.45]; }), 0.6); } catch (e) { return null; } }
   function rombo(logo) {
     logo.style.webkitTouchCallout = 'none'; logo.style.userSelect = 'none'; logo.style.webkitUserSelect = 'none'; logo.style.touchAction = 'none'; logo.draggable = false;
     logo.addEventListener('dragstart', function (e) { e.preventDefault(); });
@@ -206,7 +211,7 @@
     if (tocchi >= 7) { tocchi = 0; audio(); contagiri(); }
   });
 
-  if (/[?&]audiotest=1/.test(location.search)) window.__rur = { genera: genera, giriRombo: giriRombo, BANG_ROMBO: BANG_ROMBO };
+  if (/[?&]audiotest=1/.test(location.search)) window.__rur = { genera: genera, giriRombo: giriRombo, taglioRombo: taglioRombo, BANG_ROMBO: BANG_ROMBO };
   function avvia() {
     [].slice.call(document.querySelectorAll('img')).filter(function (i) { return /logo-(rur|xmas)\.png/.test(i.getAttribute('src') || ''); }).forEach(rombo);
   }
