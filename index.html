@@ -681,7 +681,7 @@ $('rotate').onclick=async()=>{if(!await ask('Cambiare i link dello staff?','I li
   try{const j=await call({a:'chiavi',nuove:1});if(!j.chiavi)throw new Error('campo');chiavi=j.chiavi;store.set('chiavi',chiavi);paintMenu();toast('Link dello staff cambiati: mandali di nuovo')}catch(x){toast('Non riuscito: '+x.message)}};
 function applyRuolo(){const adm=ruolo==='admin';
   document.querySelectorAll('#fMenu .sect').forEach((x,i)=>{if(x.querySelector('#shareSeg'))x.hidden=!adm;if(x.querySelector('[data-m]'))x.hidden=ruolo==='gara'});
-  $('evNew').hidden=!adm;$('evForm').hidden=!adm;$('scanBtn').hidden=ruolo==='gara';$('votiBtn').hidden=!adm;$('statsBtn').hidden=!adm;$('accBtn').hidden=!adm;$('updBtn').hidden=!adm||conn.s==='DEMO';
+  $('evNew').hidden=!adm;$('evForm').hidden=!adm;$('scanBtn').hidden=ruolo==='gara';$('votiBtn').hidden=!adm;$('statsBtn').hidden=!adm;$('accBtn').hidden=!adm;$('updBtn').hidden=!adm||!conn||conn.s==='DEMO';
   if(ruolo==='gara'&&mode!=='gara')setMode('gara');}
 $('fMenu').addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m){setMode(m.dataset.m);paintMenu();$('dMenu').close();return}
   const s=e.target.closest('[data-s]');if(s){shareM=s.dataset.s;paintMenu()}});
