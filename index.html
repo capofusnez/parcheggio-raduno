@@ -134,6 +134,9 @@ dialog::backdrop{background:#000c}
 #dSel .sfoot .btn,a.btn{display:grid;place-items:center;text-decoration:none}
 .scard .ph img{width:100%;height:100%;object-fit:cover;display:block}
 #dSel .vuoto{grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 10px;font-size:16px}
+.selIco{position:relative;margin-right:8px}.selIco[hidden]{display:none}
+.selIco b{position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#ffcf5a;color:#151a17;font:800 13px/22px Barlow,sans-serif;box-shadow:0 0 0 2px var(--bg)}
+.selIco.on{border-color:#ffcf5a}
 .selBan{display:flex;align-items:center;gap:10px;margin:8px 0 0;padding:10px 12px;border-radius:12px;background:#2a2410;border:1px solid #6b5a1a;color:#ffdf7a;font-weight:700;cursor:pointer}
 .dl{padding:18px}
 .dl h2{margin:0;font-size:28px;line-height:1.1}
@@ -226,10 +229,9 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
 
 <div id="app" style="display:none">
 <header>
-  <div class="top"><img class="logo-rur" src="logo-rur.png" alt="Revved Up Rebels"><span style="flex:1"></span><a class="ico" id="homeBtn" href="home" aria-label="Home pubblica" title="Home pubblica" style="display:grid;place-items:center;text-decoration:none">🏠</a><button class="ico" id="menuBtn" aria-label="Menu">☰</button></div>
+  <div class="top"><img class="logo-rur" src="logo-rur.png" alt="Revved Up Rebels"><span style="flex:1"></span><button class="ico selIco" id="selIco" aria-label="Selezioni" title="Selezioni" hidden>🏁<b id="selNum" hidden></b></button><a class="ico" id="homeBtn" href="home" aria-label="Home pubblica" title="Home pubblica" style="display:grid;place-items:center;text-decoration:none">🏠</a><button class="ico" id="menuBtn" aria-label="Menu">☰</button></div>
   <div><span class="mode" id="modeTag">INGRESSO</span> <span class="mode iscr" id="iscrTag"></span><button class="evbtn" id="evBtn" aria-label="Cambia evento"><h1 id="titolo">Rebels Xmas Meet</h1><span class="evsub" id="evSub"></span></button></div>
   <div class="sub"><span class="dot wait" id="dot"></span><span id="stato">Collegamento…</span></div>
-  <div class="selBan" id="selBan" hidden></div>
 <div class="stats" id="stats"></div>
 </header>
 <div class="bar">
@@ -582,8 +584,8 @@ function renderIngresso(){
   $('stats').style.setProperty('--n',st.length);
   $('stats').innerHTML=st.map(([f,v,l])=>`<div class="st${filter===f&&l!==W.tot?' on':''}" data-f="${f}"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
   chips();
-  {const nd=rows.filter(p=>stato(p)==='DA_CONFERMARE').length,b=$('selBan');
-   if(b){b.hidden=!(ruolo==='admin'&&(cfg.conferma||nd));b.innerHTML=`<span style="flex:1">⏳ ${nd} iscrizion${nd===1?'e':'i'} da valutare</span><span>Apri selezioni →</span>`}}
+  {const nd=rows.filter(p=>stato(p)==='DA_CONFERMARE').length,b=$('selIco');
+   b.hidden=!(ruolo==='admin'&&(cfg.conferma||nd));$('selNum').hidden=!nd;$('selNum').textContent=nd;b.classList.toggle('on',!!nd);b.title=nd?nd+' da valutare':'Selezioni'}
   let list=rows.filter(FILT.ingresso[filter][1]).filter(matchQ);
   list=filter==='attesa'?list.sort((a,b)=>(a.attesa||1e9)-(b.attesa||1e9)):list.sort(byName);
 
@@ -698,7 +700,7 @@ function paintSel(){
         :selTab==='ok'?'<button class="btn" data-a="card">📸 Card</button><button class="btn sec" data-a="no">❌ Scarta</button>'
         :'<button class="btn ok" data-a="ok">✅ Seleziona</button><button class="btn sec" data-a="att">↩ Rivaluta</button>'}</div></div>`}).join('')
     :`<div class="vuoto">${selTab==='att'?'Nessuna iscrizione da valutare 🎉':selTab==='ok'?'Ancora nessun selezionato':'Nessuno scartato'}</div>`}
-$('selBtn').onclick=apriSel;$('selBan').onclick=apriSel;
+$('selBtn').onclick=apriSel;$('selIco').onclick=apriSel;
 $('selClose').onclick=$('selClose2').onclick=()=>$('dSel').close();
 $('selQ').oninput=paintSel;
 $('selTabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;selTab=b.dataset.t;paintSel()};
