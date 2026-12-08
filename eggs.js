@@ -101,23 +101,23 @@
     document.documentElement.appendChild(o);
     requestAnimationFrame(function () { o.style.opacity = 1; });
     var nd = o.querySelector('#rurNeedle'), tx = o.querySelector('#rurRpm'), sh = o.querySelector('#rurShift'), msg = o.querySelector('#rurTachTxt');
-    var eng = motore(), t0 = performance.now(), raf, stop = false;
+    var eng = null; try { eng = motore(); } catch (e) {}
+    var t0 = Date.now(), stop = false;
     function giri(t) {
       if (t < 2.6) { var k = t / 2.6; return 800 + Math.pow(k, 1.6) * 8200; }   // sale fino al limitatore
       return 9000 - (Math.floor((t - 2.6) * 14) % 2) * 450;                        // limitatore
     }
-    (function loop(now) {
+    function frame() {
       if (stop) return;
-      var t = (now - t0) / 1000, rpm = giri(t);
-      nd.setAttribute('transform', 'rotate(' + (-135 + rpm / 1000 * 30) + ' 150 150)');
+      var t = (Date.now() - t0) / 1000, rpm = giri(t), ang = -135 + rpm / 1000 * 30;
+      nd.setAttribute('transform', 'rotate(' + ang.toFixed(2) + ' 150 150)');
       tx.textContent = Math.round(rpm / 10) * 10;
-      sh.setAttribute('fill', rpm > 8200 ? ((Math.floor(t * 10) % 2) ? '#ff3b30' : '#3a1012') : '#3a1012');
-      if (eng) eng.set(rpm, .08 + rpm / 9000 * .2);
-      if (t > 2.6) { msg.textContent = '🔴 ZONA ROSSA! 9000 giri 🔴'; msg.style.color = '#ff3b30'; trema(3); if (Math.random() < .3) vib(25); }
-      if (t > 5.5) { msg.textContent = '🔥 Rebels al limitatore 🔥'; }
-      raf = requestAnimationFrame(loop);
-    })(t0);
-    function chiudi() { stop = true; cancelAnimationFrame(raf); trema(0); if (eng) eng.stop(.4); o.style.opacity = 0; setTimeout(function () { o.remove(); }, 250); }
+      sh.setAttribute('fill', rpm > 8200 && (Math.floor(t * 10) % 2) ? '#ff3b30' : '#3a1012');
+      if (t > 2.6) { msg.textContent = t > 5.5 ? '🔥 Rebels al limitatore 🔥' : '🔴 ZONA ROSSA! 9000 giri 🔴'; msg.style.color = '#ff3b30'; trema(3); if (Math.random() < .3) vib(25); }
+      try { if (eng) eng.set(rpm, .08 + rpm / 9000 * .2); } catch (e) { eng = null; }
+    }
+    frame(); var iv = setInterval(frame, 33);
+    function chiudi() { stop = true; clearInterval(iv); trema(0); try { if (eng) eng.stop(.4); } catch (e) {} o.style.opacity = 0; setTimeout(function () { o.remove(); }, 250); }
     o.addEventListener('click', chiudi);
     setTimeout(function () { if (!stop) chiudi(); }, 9000);
   }
