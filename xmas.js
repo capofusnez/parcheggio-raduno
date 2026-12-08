@@ -63,13 +63,16 @@
     try { navigator.vibrate && navigator.vibrate([60, 80, 60, 80, 200]); } catch (e) {}
     try { localStorage.setItem(KEY, anno); } catch (e) {}
   }
+  function loghi() { return [].slice.call(document.querySelectorAll('img')).filter(function (i) { return /logo-rur\.png/.test(i.getAttribute('src') || ''); }); }
   function avvia() {
-    var logo = document.querySelector('img.logo'); if (!logo) return;
-    try { if (localStorage.getItem(KEY) == anno) logoNatale(logo); } catch (e) {}
-    var n = 0, t = 0;
-    logo.addEventListener('click', function () {
-      var ora = Date.now(); n = ora - t < 700 ? n + 1 : 1; t = ora;
-      if (n >= 5) { n = 0; festa(logo); }
+    var L = loghi(); if (!L.length) return;
+    try { if (localStorage.getItem(KEY) == anno) L.forEach(logoNatale); } catch (e) {}
+    L.forEach(function (logo) {
+      var n = 0, t = 0;
+      logo.addEventListener('click', function () {
+        var ora = Date.now(); n = ora - t < 700 ? n + 1 : 1; t = ora;
+        if (n >= 5) { n = 0; festa(logo); loghi().forEach(logoNatale); }
+      });
     });
   }
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', avvia) : avvia();
