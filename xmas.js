@@ -1,4 +1,4 @@
-/* Easter egg delle feste (per ora il logo cambia solo sul sito):
+/* Easter egg delle feste (sito e app):
    tocca 5 volte veloce il logo nel periodo della festa.
    - Natale:    1 dicembre - 6 gennaio      -> neve, auto di Babbo Natale, logo con il cappello rosso
    - Carnevale: 2 settimane fino a martedì grasso -> coriandoli e stelle filanti, logo con la maschera
@@ -169,8 +169,8 @@
     b.onclick = function () { b.remove(); };
     setTimeout(function () { b.style.opacity = 0; setTimeout(function () { b.remove(); }, 400); }, 5000);
   }
-  function logoFesta(logo) {   // per ora solo sul sito, non nell'app
-    if (APP || !logo || logo.dataset.festa) return; logo.dataset.festa = 1;
+  function logoFesta(logo) {
+    if (!logo || logo.dataset.festa) return; logo.dataset.festa = 1;
     var src = logo.getAttribute('src') || '', nuovo = src.replace(/logo-rur\.png/, F.logo);
     if (nuovo === src) return;
     var pre = new Image(); pre.onload = function () {

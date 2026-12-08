@@ -1,8 +1,7 @@
-/* Easter egg (per ora solo sul sito):
+/* Easter egg (sito e app):
    1) tieni premuto il logo 3 secondi -> il motore sale di giri e fa BRAAAP
    2) tocca 7 volte la data di un evento -> contagiri in zona rossa con limitatore */
 (function () {
-  var C = window.Capacitor; if (C && C.isNativePlatform && C.isNativePlatform()) return;
   var AC = null;
   function audio() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; } return AC; }
   function vib(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }

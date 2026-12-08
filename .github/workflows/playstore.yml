@@ -46,7 +46,7 @@ jobs:
           cd build
           npm init -y > /dev/null
           npm install --no-audit --no-fund @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/local-notifications@8 @capacitor/share@8 @capacitor/filesystem@8 @capacitor/app@8
-          cp ../index.html ../home.html ../iscrizione.html ../gara.html ../foto.html ../regolamento.html ../privacy.html ../manifest.webmanifest ../icon-192.png ../icon-512.png ../logo-rur.png ../locandina.jpg ../demo.js ../notifiche.js ../deeplink.js ../xmas.js www/ && cp -r ../demo www/
+          cp ../index.html ../home.html ../iscrizione.html ../gara.html ../foto.html ../regolamento.html ../privacy.html ../manifest.webmanifest ../icon-192.png ../icon-512.png ../logo-rur.png ../logo-xmas.png ../logo-carnevale.png ../logo-pasqua.png ../locandina.jpg ../demo.js ../notifiche.js ../deeplink.js ../xmas.js ../eggs.js www/ && cp -r ../demo www/
           # versione dello Store: niente avviso di aggiornamento via APK (gli aggiornamenti arrivano dal Play Store)
           echo "window.APP_VER=${{ github.run_number }};window.APP_STORE='play';" > www/versione.js
 
