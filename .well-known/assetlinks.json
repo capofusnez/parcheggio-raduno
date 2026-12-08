@@ -12,7 +12,7 @@
     "target": {
       "namespace": "android_app",
       "package_name": "it.capofusnez.revveduprebels",
-      "sha256_cert_fingerprints": ["75:CA:99:3D:DD:CA:10:8F:A5:D0:39:95:DA:06:21:2D:E8:8D:29:17:9C:AE:73:89:FE:A3:D5:34:75:92:B9:F8"]
+      "sha256_cert_fingerprints": ["56:D7:7C:8E:A0:CC:18:D3:6C:00:22:99:6A:D9:EF:2A:D8:34:8C:97:4C:1C:9B:13:E5:F1:EB:DC:3D:B4:8E:BC", "75:CA:99:3D:DD:CA:10:8F:A5:D0:39:95:DA:06:21:2D:E8:8D:29:17:9C:AE:73:89:FE:A3:D5:34:75:92:B9:F8"]
     }
   }
 ]
