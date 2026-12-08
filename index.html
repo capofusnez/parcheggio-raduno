@@ -461,20 +461,23 @@ function parseLink(t){
   try{for(let i=0;i<2&&/%2[36]|%3D/i.test(t);i++)t=decodeURIComponent(t)}catch(e){}
   t=t.replace(/[#?&\s]s=https?:\/\/script\.google\.com\/macros\/s\/([\w-]+)\/exec/,'#s=$1');
   const ms=t.match(/[#?&\s]s=([\w-]{10,})(?=&|\s|$)/),mk=t.match(/[#?&\s]k=(\w{6,})/),mm=t.match(/[#?&\s]m=(gara|ingresso)/),me=t.match(/[#?&\s]e=(\w+)/);
-  const s=ms&&ms[1],k=mk&&mk[1];
+  const s=ms?ms[1]:'AKfycbz-Q4GlKzT-QYmIGru35uSHpVuMGJeiG0xIyWWU_o-a_0ZrF9yahoI6KRzVVliZexwD',k=mk&&mk[1];
   return s&&k?{s,k,m:mm&&mm[1],e:me&&me[1]}:null}
 const fromHash=parseLink(location.hash);
 if(fromHash){if(!conn||conn.k!==fromHash.k){store.del('ruolo');store.del('chiavi');store.del('rows');ruolo='admin';chiavi=null;rows=[]}conn={s:fromHash.s,k:fromHash.k};store.set('conn',conn);if(fromHash.m){mode=fromHash.m;store.set('mode',mode)}if(fromHash.e){ev=fromHash.e;store.set('ev',ev)}history.replaceState(null,'',location.pathname)}
 // chi apre il sito senza link dello staff vede la pagina pubblica degli eventi
 const IN_APP=location.hostname==='localhost';
-if(!conn&&!fromHash&&(location.protocol==='https:'||IN_APP)&&!/[?&]staff/.test(location.search))location.replace(IN_APP?'home.html':'home');
+const fromMail=(()=>{const h=String(location.hash||''),em=(h.match(/[#&]login=([^&]+)/)||[])[1],c=(h.match(/[#&]cod=(\d{6})/)||[])[1];return em&&c?{email:decodeURIComponent(em),cod:c}:null})();
+if(!conn&&!fromHash&&!fromMail&&(location.protocol==='https:'||IN_APP)&&!/[?&]staff/.test(location.search))location.replace(IN_APP?'home.html':'home');
 // indirizzo pubblico del sito: nel browser è quello da cui è aperta l'app, nell'APK quello qui sotto
 const SITO='https://revveduprebels.pages.dev/';
 const BASE=(location.protocol==='https:'&&location.hostname!=='localhost')?location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,''):SITO;
 // nell'APK le pagine pubbliche non ci sono: si aprono dal sito
 $('backBtn').href=$('homeBtn').href=IN_APP?'home.html':BASE+'home';
 const curEv=()=>eventi.find(x=>x.id===ev)||null;
-const appLink=m=>m==='iscrizione'?(curEv()&&curEv().r?BASE+'iscrizione#s='+conn.s+'&e='+ev+'&r='+curEv().r:''):(chiavi&&chiavi[m]?BASE+'#s='+conn.s+'&k='+chiavi[m]+'&m='+m+(ev?'&e='+ev:''):'');
+// link dello staff corti: l'indirizzo del server si mette solo se non è quello principale
+const linkStaff=(k,m)=>BASE+'#'+(conn.s!==SCRIPT_PRINC?'s='+conn.s+'&':'')+'k='+k+(m==='gara'?'&m=gara':'');
+const appLink=m=>m==='iscrizione'?(curEv()&&curEv().r?BASE+'iscrizione#s='+conn.s+'&e='+ev+'&r='+curEv().r:''):(chiavi&&chiavi[m]?linkStaff(chiavi[m],m):'');
 const imgUrl=v=>{v=String(v||'');return v.startsWith('drive:')?'https://drive.google.com/thumbnail?id='+v.slice(6)+'&sz=w1600':v?BASE+v.replace(/^\/+/,''):''};
 async function callPost(p){if(conn&&conn.s==='DEMO')return demoCall(p);const r=await fetch('https://script.google.com/macros/s/'+conn.s+'/exec',{method:'POST',body:JSON.stringify(Object.assign({k:conn.k},p))});const j=await r.json();if(!j.ok)throw Object.assign(new Error(j.errore||'errore'),{srv:true});return j}
 const api=p=>'https://script.google.com/macros/s/'+conn.s+'/exec?'+new URLSearchParams(Object.assign({k:conn.k},ev?{e:ev}:{},p));
@@ -510,6 +513,8 @@ $('codGo').onclick=async()=>{const em=$('mailIn').value.trim().toLowerCase(),cod
     conn={s:SCRIPT_PRINC,k:j.chiave};await call({a:'list'});store.set('conn',conn);mode='ingresso';store.set('mode',mode);$('mailErr').textContent='';$('codBox').hidden=true;$('codIn').value='';show()}
   catch(x){conn=null;$('mailErr').textContent='Non riesco a collegarmi. Riprova.'}
   $('codGo').disabled=false};
+if(fromMail){history.replaceState(null,'',location.pathname+location.search);
+  if(!conn||ruolo!=='admin'){conn=null;show();$('mailIn').value=fromMail.email;$('codBox').hidden=false;$('codIn').value=fromMail.cod;$('mailErr').textContent='Entro…';setTimeout(()=>$('codGo').click(),50)}}
 $('codIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('codGo').click()});
 
 /* ---------- sincronizzazione ---------- */
@@ -890,7 +895,7 @@ async function accLoad(){try{const j=await call({a:'accessi'});
 $('accBtn').onclick=()=>{$('accNew').hidden=true;$('accNome').value='';$('dAcc').showModal();accLoad()};
 $('accClose').onclick=()=>$('dAcc').close();
 $('accGo').onclick=async()=>{const n=$('accNome').value.trim();if(!n){toast('Scrivi il nome');return}
-  $('accGo').disabled=true;try{const j=await call({a:'accessoNuovo',n,r:accR,s:conn.s});accLink=j.link;
+  $('accGo').disabled=true;try{const j=await call({a:'accessoNuovo',n,r:accR,s:conn.s});accLink=j.chiave?linkStaff(j.chiave,accR):j.link;
     $('accNewT').textContent=`Link di ${n} · ${RNOME[accR]}`;$('accQr').innerHTML='';
     if(window.QRCode)new QRCode($('accQr'),{text:accLink,width:180,height:180,correctLevel:QRCode.CorrectLevel.M});
     $('accNew').hidden=false;$('accNome').value='';accLoad()}

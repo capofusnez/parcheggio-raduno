@@ -1016,10 +1016,10 @@ function nuovoAccesso_(p) {
   var n = String(p.n || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 40), r = String(p.r || '');
   if (!n) return { ok: false, errore: 'Scrivi il nome' };
   if (['admin', 'ingresso', 'gara'].indexOf(r) < 0) return { ok: false, errore: 'ruolo' };
-  var l = accessi_(), a = { id: Utilities.getUuid().slice(0, 8), t: chiaveAccesso_(), n: n, r: r, tipo: 'persona', c: Date.now(), u: 0 };
+  var l = accessi_(), a = { id: Utilities.getUuid().slice(0, 8), t: chiaveAccesso_().slice(0, 24), n: n, r: r, tipo: 'persona', c: Date.now(), u: 0 };
   l.push(a); salvaAccessi_(l);
   var id = PropertiesService.getScriptProperties().getProperty('ID_APP_WEB') || '';
-  return { ok: true, id: a.id, chiave: a.t, link: APP_URL + '#s=' + (p.s || id) + '&k=' + a.t + (r === 'gara' ? '&m=gara' : '') };
+  return { ok: true, id: a.id, chiave: a.t, link: APP_URL + '#' + (p.s && p.s !== id ? 's=' + p.s + '&' : '') + 'k=' + a.t + (r === 'gara' ? '&m=gara' : '') };
 }
 function togliAccesso_(p) {
   var l = accessi_(), prima = l.length;
@@ -1075,8 +1075,15 @@ function mandaCodice_(p) {
   var cod = String(Math.floor(100000 + Math.random() * 900000));
   c.put('COD_' + email, JSON.stringify({ cod: cod, tent: 0 }), 600);
   c.put('COD_ATTESA_' + email, '1', 60);
+  var link = APP_URL + '#login=' + encodeURIComponent(email) + '&cod=' + cod;
   inviaMail_({ to: email, subject: 'Codice di accesso Revved Up Rebels: ' + cod,
-    body: 'Il tuo codice per entrare come amministratore è: ' + cod + '\n\nVale 10 minuti. Se non l\'hai chiesto tu, ignora questa email: senza il codice nessuno può entrare.\n\nRevved Up Rebels' });
+    body: 'Il tuo codice per entrare come amministratore è: ' + cod + '\n\nOppure entra con un tocco: ' + link + '\n\nVale 10 minuti. Se non l\'hai chiesto tu, ignora questa email: senza il codice nessuno può entrare.\n\nRevved Up Rebels',
+    htmlBody: '<div style="font-family:Arial,sans-serif;max-width:460px;margin:0 auto;background:#111;color:#f3efe9;border-radius:16px;padding:24px;text-align:center">' +
+      '<img src="' + APP_URL + 'logo-rur.png" alt="Revved Up Rebels" width="120" style="display:block;margin:0 auto 12px">' +
+      '<div style="font-size:15px;color:#bbb">Accesso amministratore</div>' +
+      '<div style="font-size:40px;font-weight:bold;letter-spacing:8px;margin:14px 0;color:#fff">' + cod + '</div>' +
+      '<a href="' + link + '" style="display:inline-block;background:#e3262f;color:#fff;padding:14px 26px;border-radius:12px;text-decoration:none;font-weight:bold;font-size:17px">Entra con un tocco</a>' +
+      '<div style="font-size:13px;color:#999;margin-top:18px">Il codice e il pulsante valgono 10 minuti e una sola volta.<br>Se non l\'hai chiesto tu, ignora questa email: senza il codice nessuno può entrare.</div></div>' });
   return { ok: true };
 }
 function entraCodice_(p) {
