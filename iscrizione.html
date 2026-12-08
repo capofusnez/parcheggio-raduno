@@ -266,7 +266,7 @@ async function load(){
   $('evNome').textContent=EV.nome;document.title='Iscrizione · '+EV.nome;
   $('evWhen').textContent=[fmtData(EV.data),EV.ora,EV.luogo].filter(Boolean).join(' · ');
   {const v=String(EV.locandina||''),u=v.startsWith('drive:')?'https://drive.google.com/thumbnail?id='+encodeURIComponent(v.slice(6))+'&sz=w1200':/^[\w.\/-]+$/.test(v)?v:'';if(u){$('loc').src=u;$('loc').onload=()=>$('loc').hidden=false}}
-  if(EV.prezzo){$('evPrice').hidden=false;$('evPrice').textContent='Donazione '+eur(EV.prezzo)+' all\'ingresso'}
+  {const t=EV.pag||(EV.prezzo||EV.prezzoScarichi?'donazione':'gratis'),pt=t==='gratis'?'Ingresso gratuito':t==='quota'?(EV.prezzo?'Quota ingresso '+eur(EV.prezzo)+' · si paga all\'ingresso':''):(EV.prezzo?'Donazione libera '+eur(EV.prezzo)+' all\'ingresso':'');if(pt){$('evPrice').hidden=false;$('evPrice').textContent=pt}}
   if(EV.prezzoScarichi)$('scTxt').textContent='Misuriamo i dB: vince il più rumoroso · +'+eur(EV.prezzoScarichi);
   extras();postiView();
   const fatte=store.get('fatte',{});let tel=null;
@@ -366,7 +366,7 @@ function fatto(d,j){const prima=store.get('dati',{})||{};
     if(window.RURNotif&&!j.attesa)RURNotif.iscritto(EV,location.pathname.split('/').pop()+'#s='+encodeURIComponent(S)+'&e='+encodeURIComponent(E)+'&r='+encodeURIComponent(R));
     $('doneT').textContent=j.attesa?'Sei in lista d\'attesa':j.aggiornata?'Iscrizione aggiornata!':'Iscrizione ricevuta!';
     $('doneX').textContent=j.attesa?`I posti sono esauriti: sei in lista d'attesa${j.pass&&j.pass.posizione?' (posizione '+j.pass.posizione+')':''}. Se si libera un posto entri in automatico e il pass diventa valido qui.`
-      :[EV.data||EV.luogo?'Ci vediamo '+[fmtData(EV.data),EV.ora].filter(Boolean).join(' '):'',EV.prezzo?'La donazione di '+eur(EV.prezzo+(d.scarichi?+EV.prezzoScarichi||0:0))+' si lascia all\'ingresso.':''].filter(Boolean).join('. ');
+      :[EV.data||EV.luogo?'Ci vediamo '+[fmtData(EV.data),EV.ora].filter(Boolean).join(' '):'',EV.pag!=='gratis'&&(EV.prezzo||d.scarichi&&+EV.prezzoScarichi)?(EV.pag==='quota'?'La quota di ':'La donazione di ')+eur((+EV.prezzo||0)+(d.scarichi?+EV.prezzoScarichi||0:0))+(EV.pag==='quota'?' si paga all\'ingresso.':' si lascia all\'ingresso.'):''].filter(Boolean).join('. ');
     $('doneSum').innerHTML=sumHtml(d);show('stDone');scrollTo({top:0})}
 $('doneMod').onclick=()=>openForm(store.get('fatte',{})[E],true);
 $('doneAltra').onclick=$('giaAltra').onclick;

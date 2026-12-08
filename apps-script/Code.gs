@@ -256,7 +256,7 @@ function primoEvento_(tutti) {
   return l[0] || tutti[Object.keys(tutti)[0]];
 }
 function pubblico_(e) {
-  return { id: e.id, nome: e.nome, data: e.data || '', ora: e.ora || '', luogo: e.luogo || '', prezzo: +e.prezzo || 0, prezzoScarichi: +e.prezzoScarichi || 0, chiuse: !!e.chiuse, locandina: e.locandina || '',
+  return { id: e.id, nome: e.nome, data: e.data || '', ora: e.ora || '', luogo: e.luogo || '', prezzo: +e.prezzo || 0, prezzoScarichi: +e.prezzoScarichi || 0, pag: pagTipo_(e), chiuse: !!e.chiuse, locandina: e.locandina || '',
     info: e.info || '', instagram: e.instagram || '', fotografi: e.fotografi || '', classifica: modoClass_(e), contest: modoContest_(e),
     classificaLive: modoClass_(e) === 'live', votoAttivo: modoContest_(e) === 'voto',
     maxIscritti: +e.maxIscritti || 0, sponsor: Array.isArray(e.sponsor) ? e.sponsor : [], mappa: e.mappa || '', zone: e.zone || '' };
@@ -270,6 +270,8 @@ function finale_(tipo, id, val) {
   if (val === undefined) { try { return JSON.parse(pr.getProperty(k) || 'null'); } catch (x) { return null; } }
   pr.setProperty(k, JSON.stringify(val));
 }
+// tipo di ingresso: gratis, donazione libera o quota obbligatoria
+function pagTipo_(e) { return e.pag || ((+e.prezzo || +e.prezzoScarichi) ? 'donazione' : 'gratis'); }
 function listaEventi_() {
   var t = eventi_();
   var ss = SpreadsheetApp.getActive();
@@ -300,6 +302,7 @@ function salvaEvento_(p) {
     ['data', 'ora', 'luogo'].forEach(function (k) { if (p[k] !== undefined) e[k] = String(p[k]).slice(0, 120); });
     if (p.prezzo !== undefined) e.prezzo = +p.prezzo || 0;
     if (p.prezzoScarichi !== undefined) e.prezzoScarichi = +p.prezzoScarichi || 0;
+    if (p.pag !== undefined) { e.pag = /^(gratis|donazione|quota)$/.test(p.pag) ? p.pag : 'donazione'; if (e.pag === 'gratis') { e.prezzo = 0; e.prezzoScarichi = 0; } }
     if (p.chiuse !== undefined) e.chiuse = String(p.chiuse) === '1';
     if (p.info !== undefined) e.info = String(p.info).slice(0, 2000);
     if (p.instagram !== undefined) e.instagram = String(p.instagram).replace(/^@+/, '').replace(/[^\w.]/g, '').slice(0, 40);
@@ -423,7 +426,7 @@ function elenco_() {
     condividiFotoOgniTanto_();
     var listaEv = listaEventi_();
     if (RUOLO !== 'admin') {
-      listaEv = listaEv.filter(function (e) { return !e.archiviato; }).map(function (e) { return { id: e.id, nome: e.nome, data: e.data, ora: e.ora, luogo: e.luogo, prezzo: e.prezzo, prezzoScarichi: e.prezzoScarichi, chiuse: e.chiuse }; });
+      listaEv = listaEv.filter(function (e) { return !e.archiviato; }).map(function (e) { return { id: e.id, nome: e.nome, data: e.data, ora: e.ora, luogo: e.luogo, prezzo: e.prezzo, prezzoScarichi: e.prezzoScarichi, pag: pagTipo_(e), chiuse: e.chiuse }; });
       if (RUOLO === 'gara') rows = rows.filter(function (r) { return r.scarichi; }).map(function (r) { return { id: r.id, nome: r.nome, cognome: r.cognome, auto: r.auto, targa: r.targa, insta: r.insta, entrato: r.entrato, scarichi: true, num: r.num, db: r.db, alim: r.alim }; });
     }
     return {
