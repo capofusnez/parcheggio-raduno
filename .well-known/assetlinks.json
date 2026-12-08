@@ -6,5 +6,13 @@
       "package_name": "it.capofusnez.parcheggioraduno",
       "sha256_cert_fingerprints": ["CF:7E:36:F0:1B:CF:EC:8F:F9:09:4E:87:58:FB:00:C9:73:52:1A:DD:95:4B:D9:32:3F:CF:5F:97:AD:21:E1:30"]
     }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "it.capofusnez.revveduprebels",
+      "sha256_cert_fingerprints": ["75:CA:99:3D:DD:CA:10:8F:A5:D0:39:95:DA:06:21:2D:E8:8D:29:17:9C:AE:73:89:FE:A3:D5:34:75:92:B9:F8"]
+    }
   }
 ]
