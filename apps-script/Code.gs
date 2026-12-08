@@ -1048,7 +1048,7 @@ function aggiornaServer_(p) {
     var r = UrlFetchApp.fetch(u, { method: metodo, contentType: 'application/json', headers: h, muteHttpExceptions: true, payload: corpo ? JSON.stringify(corpo) : undefined });
     var c = r.getResponseCode(), t = r.getContentText();
     if (c >= 300) {
-      if (c === 403 && /has not been used|disabled|SERVICE_DISABLED|User has not enabled/i.test(t)) throw new Error('Attiva l\'API Google Apps Script su script.google.com/home/usersettings');
+      if (c === 403 && /has not been used|disabled|SERVICE_DISABLED|User has not enabled/i.test(t)) { var pj = (t.match(/project[s]?[ \/=](\d{6,})/) || [])[1]; throw new Error(pj ? 'API non attiva nel progetto Google ' + pj + ' (' + Session.getEffectiveUser().getEmail() + '). Dettaglio: ' + t.slice(0, 220) : 'Attiva l\'API Google Apps Script su script.google.com/home/usersettings con l\'account ' + Session.getEffectiveUser().getEmail() + ', poi aspetta 5 minuti'); }
       throw new Error('Apps Script ' + c + ': ' + t.slice(0, 160));
     }
     return t ? JSON.parse(t) : {};
