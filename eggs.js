@@ -14,6 +14,33 @@
     for (var i = 0; i < n; i++) { var w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = w * 0.6 + last * 3.5; } // rumore bianco + "marrone"
     return NOISE = b;
   }
+  /* BENG: scoppio di scarico = colpo basso + crepitio + coda */
+  function bang(forza) {
+    var ac = audio(); if (!ac) return; forza = forza || 1;
+    var t = ac.currentTime + 0.01;
+    var ws = ac.createWaveShaper(), cur = new Float32Array(1024);
+    for (var i = 0; i < 1024; i++) { var x = i / 512 - 1; cur[i] = Math.tanh(6 * x); } ws.curve = cur;
+    var out = ac.createGain(); out.gain.value = 0.9 * forza; ws.connect(out); out.connect(ac.destination);
+    // colpo basso
+    var o = ac.createOscillator(), og = ac.createGain(); o.type = 'sine';
+    o.frequency.setValueAtTime(140 + Math.random() * 40, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.18);
+    og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(1.2, t + 0.004); og.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+    o.connect(og); og.connect(ws); o.start(t); o.stop(t + 0.3);
+    // schiocco: rumore filtrato
+    var n = ac.createBufferSource(); n.buffer = rumore(ac);
+    var f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(3500, t); f.frequency.exponentialRampToValueAtTime(300, t + 0.15);
+    var ng = ac.createGain(); ng.gain.setValueAtTime(0, t); ng.gain.linearRampToValueAtTime(1.4, t + 0.002); ng.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+    n.connect(f); f.connect(ng); ng.connect(ws); n.start(t, Math.random()); n.stop(t + 0.2);
+    vib(40 + 40 * forza); fumata();
+  }
+  function fumata() {
+    var f = document.createElement('span'); f.textContent = Math.random() < .5 ? '💥' : '🔥';
+    f.style.cssText = 'position:fixed;z-index:10001;pointer-events:none;font-size:' + (40 + Math.random() * 30) + 'px;left:' + (10 + Math.random() * 75) + '%;top:' + (55 + Math.random() * 30) + '%;transition:transform .35s ease-out,opacity .35s;transform:scale(.4)';
+    document.documentElement.appendChild(f);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { f.style.transform = 'scale(1.5) translateY(-30px)'; f.style.opacity = 0; }); });
+    setTimeout(function () { f.remove(); }, 400);
+  }
+  function raffica(n, gap) { for (var k = 0; k < n; k++) setTimeout(function () { bang(.7 + Math.random() * .5); }, k * (gap || 110) + Math.random() * 60); }
   function motore() {
     var ac = audio(); if (!ac) return null;
     var out = ac.createGain(); out.gain.value = 0;
@@ -28,7 +55,7 @@
     var bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 220; bp.Q.value = 0.9;
     var am = ac.createGain(); am.gain.value = 0;
     var puls = ac.createOscillator(); puls.type = 'sawtooth';
-    var pg = ac.createGain(); pg.gain.value = 1.1;
+    var pg = ac.createGain(); pg.gain.value = 0.8;
     puls.connect(pg); pg.connect(am.gain);
     nz.connect(bp); bp.connect(am); am.connect(mix);
     // rombo: dente di sega + sub
@@ -37,7 +64,7 @@
     var g1 = ac.createGain(); g1.gain.value = 0.55;
     o1.connect(lp1); lp1.connect(g1); g1.connect(mix);
     var o2 = ac.createOscillator(); o2.type = 'triangle';
-    var g2 = ac.createGain(); g2.gain.value = 0.6; o2.connect(g2); g2.connect(mix);
+    var g2 = ac.createGain(); g2.gain.value = 0.9; o2.connect(g2); g2.connect(mix);
     nz.start(); puls.start(); o1.start(); o2.start();
     var T = function () { return ac.currentTime; };
     return {
@@ -46,7 +73,7 @@
         puls.frequency.setTargetAtTime(f, T(), .03);
         o1.frequency.setTargetAtTime(f, T(), .03);
         o2.frequency.setTargetAtTime(f / 2, T(), .03);
-        bp.frequency.setTargetAtTime(180 + rpm / 9, T(), .05);
+        bp.frequency.setTargetAtTime(140 + rpm / 14, T(), .05);
         lp1.frequency.setTargetAtTime(120 + rpm / 14, T(), .05);
         master.frequency.setTargetAtTime(380 + rpm / 4, T(), .05);
         out.gain.setTargetAtTime(vol * 1.6, T(), .05);
@@ -104,14 +131,15 @@
     }
     function esplodi() {
       fatto = true; cancelAnimationFrame(raf); trema(0); logo.style.transform = '';
-      if (eng) { eng.set(9500, .32); var e2 = eng; setTimeout(function () { e2.set(2500, .25); }, 160); setTimeout(function () { e2.set(6000, .28); }, 320); setTimeout(function () { e2.stop(.3); e2.scoppietta(); }, 520); eng = null; }
+      if (eng) { eng.set(9500, .32); var e2 = eng; setTimeout(function () { e2.set(2500, .25); }, 160); setTimeout(function () { e2.set(6000, .28); }, 320); setTimeout(function () { e2.stop(.3); raffica(4, 130); }, 520); eng = null; }
       vib([120, 40, 120, 40, 300]);
       var n = 0, s = setInterval(function () { trema(16 - n * 1.4); if (++n > 10) { clearInterval(s); trema(0); } }, 35);
       scritta('BRAAAP!', '🔥 Revved Up Rebels 🔥'); fiamme();
     }
+    var tPrem = 0;
     function su() {
-      if (!t0) return; t0 = 0; cancelAnimationFrame(raf); trema(0); logo.style.transform = '';
-      if (eng) { eng.stop(.25); eng = null; }
+      if (!t0) return; tPrem = t0; t0 = 0; cancelAnimationFrame(raf); trema(0); logo.style.transform = '';
+      if (eng) { eng.stop(.25); eng = null; if (Date.now() - tPrem > 1200) raffica(2, 150); }
     }
     logo.addEventListener('pointerdown', giu);
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { logo.addEventListener(ev, su); });
@@ -144,7 +172,7 @@
     requestAnimationFrame(function () { o.style.opacity = 1; });
     var nd = o.querySelector('#rurNeedle'), tx = o.querySelector('#rurRpm'), sh = o.querySelector('#rurShift'), msg = o.querySelector('#rurTachTxt');
     var eng = null; try { eng = motore(); } catch (e) {}
-    var t0 = Date.now(), stop = false;
+    var t0 = Date.now(), stop = false, prossimoBang = 0;
     function giri(t) {
       if (t < 2.6) { var k = t / 2.6; return 800 + Math.pow(k, 1.6) * 8200; }   // sale fino al limitatore
       return 9000 - (Math.floor((t - 2.6) * 14) % 2) * 450;                        // limitatore
@@ -156,10 +184,11 @@
       tx.textContent = Math.round(rpm / 10) * 10;
       sh.setAttribute('fill', rpm > 8200 && (Math.floor(t * 10) % 2) ? '#ff3b30' : '#3a1012');
       if (t > 2.6) { msg.textContent = t > 5.5 ? '🔥 Rebels al limitatore 🔥' : '🔴 ZONA ROSSA! 9000 giri 🔴'; msg.style.color = '#ff3b30'; trema(3); if (Math.random() < .3) vib(25); }
-      try { if (eng) eng.set(rpm, .08 + rpm / 9000 * .2); } catch (e) { eng = null; }
+      try { if (eng) eng.set(rpm, t > 2.6 && (Math.floor((t - 2.6) * 14) % 2) ? .04 : .08 + rpm / 9000 * .2); } catch (e) { eng = null; }
+      if (t > 2.6 && Date.now() > prossimoBang) { bang(.8 + Math.random() * .4); prossimoBang = Date.now() + 250 + Math.random() * 450; }
     }
     frame(); var iv = setInterval(frame, 33);
-    function chiudi() { stop = true; clearInterval(iv); trema(0); try { if (eng) { eng.stop(.4); eng.scoppietta(); } } catch (e) {} o.style.opacity = 0; setTimeout(function () { o.remove(); }, 250); }
+    function chiudi() { stop = true; clearInterval(iv); trema(0); try { if (eng) { eng.stop(.4); raffica(3, 140); } } catch (e) {} o.style.opacity = 0; setTimeout(function () { o.remove(); }, 250); }
     o.addEventListener('click', chiudi);
     setTimeout(function () { if (!stop) chiudi(); }, 9000);
   }
