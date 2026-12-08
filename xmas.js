@@ -48,13 +48,12 @@
     setTimeout(function () { b.style.opacity = 0; setTimeout(function () { b.remove(); }, 400); }, 5000);
   }
   function festa(logo) {
-    cappello(logo); neve(12); slitta(); messaggio();
+    neve(12); slitta(); messaggio();
     try { navigator.vibrate && navigator.vibrate([60, 80, 60, 80, 200]); } catch (e) {}
     try { localStorage.setItem(KEY, anno); } catch (e) {}
   }
   function avvia() {
     var logo = document.querySelector('img.logo'); if (!logo) return;
-    try { if (localStorage.getItem(KEY) == anno) cappello(logo); } catch (e) {}
     var n = 0, t = 0;
     logo.addEventListener('click', function () {
       var ora = Date.now(); n = ora - t < 700 ? n + 1 : 1; t = ora;
