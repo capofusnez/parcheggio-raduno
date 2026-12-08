@@ -481,7 +481,11 @@ const api=p=>'https://script.google.com/macros/s/'+conn.s+'/exec?'+new URLSearch
 function demoCall(p){if(!window.DEMO)throw new Error('demo');p=Object.assign({},p);if(!p.e&&ev)p.e=ev;const j=window.DEMO.handle(p);if(!j.ok)throw Object.assign(new Error(j.errore||'errore'),{srv:true});return Promise.resolve(j)}
 async function call(p){if(conn&&conn.s==='DEMO')return demoCall(p);const r=await fetch(api(p),{redirect:'follow'});if(!r.ok)throw new Error('http '+r.status);const j=await r.json();if(!j.ok)throw Object.assign(new Error(j.errore||'errore'),{srv:true});return j}
 
-function show(){const ok=!!conn;$('setup').style.display=ok?'none':'flex';$('app').style.display=ok?'':'none';if(ok){setMode(mode);refresh()}}
+// telefoni collegati a un vecchio indirizzo del server (versione vecchia): passano a quello attuale, con la stessa chiave
+async function allinea(){if(!conn||conn.s==='DEMO'||conn.s===SCRIPT_PRINC)return;
+  try{const r=await fetch('https://script.google.com/macros/s/'+SCRIPT_PRINC+'/exec?'+new URLSearchParams({k:conn.k,a:'list'}));const j=await r.json();
+    if(j.ok){conn={s:SCRIPT_PRINC,k:conn.k};store.set('conn',conn);refresh()}}catch(e){}}
+function show(){const ok=!!conn;$('setup').style.display=ok?'none':'flex';$('app').style.display=ok?'':'none';if(ok){setMode(mode);refresh();allinea()}}
 const SCRIPT_PRINC='AKfycbz-Q4GlKzT-QYmIGru35uSHpVuMGJeiG0xIyWWU_o-a_0ZrF9yahoI6KRzVVliZexwD';
 $('linkGo').onclick=async()=>{const v=$('linkIn').value.trim();
   // si può incollare anche solo la chiave (es. il valore CHIAVE preso dalle Proprietà dello script)
