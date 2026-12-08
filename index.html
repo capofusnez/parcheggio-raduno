@@ -817,7 +817,7 @@ $('evNew').onclick=()=>formEv(null);
 $('fChiuse').onclick=()=>{evChiuse=!evChiuse;paintChiuse()};
 $('evList').onclick=e=>{const b=e.target.closest('[data-ev]');if(!b)return;if(b.dataset.ev!==ev){selEv(b.dataset.ev)}paintEv();if(ruolo==='admin')formEv(curEv());else $('dEv').close()};
 function selEv(id){ev=id;store.set('ev',ev);rows=[];lastSig='';const x=curEv();if(x)cfg=Object.assign({},cfg,x);render();refresh()}
-async function saveEv(extra){const d=Object.assign({a:'evento',id:evEdit?evEdit.id:'',nome:$('fNome').value.trim(),data:$('fData').value,ora:$('fOra').value.trim(),luogo:$('fLuogo').value.trim(),prezzo:+$('fPrezzo').value||0,prezzoScarichi:+$('fPrezzoS').value||0,chiuse:evChiuse?1:0,info:$('fInfo').value,instagram:$('fIg').value.trim(),fotografi:$('fFot').value,classifica:evClass,contest:evVoto,risalva:1},extra||{});
+async function saveEv(extra){const d=Object.assign({a:'evento',id:evEdit?evEdit.id:'',nome:$('fNome').value.trim(),data:$('fData').value,ora:$('fOra').value.trim(),luogo:$('fLuogo').value.trim(),pag:$('fPag').value,prezzo:$('fPag').value==='gratis'?0:+$('fPrezzo').value||0,prezzoScarichi:$('fPag').value==='gratis'?0:+$('fPrezzoS').value||0,chiuse:evChiuse?1:0,info:$('fInfo').value,instagram:$('fIg').value.trim(),fotografi:$('fFot').value,classifica:evClass,contest:evVoto,risalva:1},extra||{});
   if(!evEdit&&!d.nome){toast('Scrivi il nome dell\'evento');return}
   if(locNew)d.locandinaImg=locNew;else if(locDel)d.locandina='';
   if(mapNew)d.mappaImg=mapNew;else if(mapDel)d.mappa='';d.zone=$('fZone').value.trim();
