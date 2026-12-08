@@ -213,7 +213,7 @@
 
   if (/[?&]audiotest=1/.test(location.search)) window.__rur = { genera: genera, giriRombo: giriRombo, taglioRombo: taglioRombo, BANG_ROMBO: BANG_ROMBO };
   function avvia() {
-    [].slice.call(document.querySelectorAll('img')).filter(function (i) { return /logo-(rur|xmas)\.png/.test(i.getAttribute('src') || ''); }).forEach(rombo);
+    [].slice.call(document.querySelectorAll('img')).filter(function (i) { return /logo-(rur|xmas|carnevale|pasqua)\.png/.test(i.getAttribute('src') || ''); }).forEach(rombo);
   }
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', avvia) : avvia();
 })();
