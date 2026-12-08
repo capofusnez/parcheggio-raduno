@@ -189,7 +189,7 @@ function gestisci_(p) {
     if (p.a === 'evento') return admin ? salvaEvento_(p) : { ok: false, errore: 'permesso' };
     if (p.a === 'elimina') return admin ? eliminaEvento_(p) : { ok: false, errore: 'permesso' };
     if (p.a === 'voti') { var tv = eventi_(); CUR_EV = tv[String(p.e || '')] || primoEvento_(tv); return admin ? risultatiVoto_() : { ok: false, errore: 'permesso' }; }
-    if (p.a === 'chiavi') return admin ? chiaviStaff_(String(p.nuove) === '1') : { ok: false, errore: 'permesso' };
+    if (p.a === 'chiavi') return admin ? chiaviStaff_(String(p.nuove) === '1') : ((ruolo === 'ingresso' || ruolo === 'gara') && String(p.nuove) !== '1') ? { ok: true, chiavi: (function () { var c = {}; c[ruolo] = chiaviStaff_(false).chiavi[ruolo]; return c; })() } : { ok: false, errore: 'permesso' };
     if (p.a === 'stats') return admin ? statistiche_() : { ok: false, errore: 'permesso' };
     if (p.a === 'aggiornaServer') return admin ? aggiornaServer_(p) : { ok: false, errore: 'permesso' };
     if (p.a === 'accessi') return admin ? elencoAccessi_() : { ok: false, errore: 'permesso' };
@@ -426,7 +426,7 @@ function elenco_() {
     condividiFotoOgniTanto_();
     var listaEv = listaEventi_();
     if (RUOLO !== 'admin') {
-      listaEv = listaEv.filter(function (e) { return !e.archiviato; }).map(function (e) { return { id: e.id, nome: e.nome, data: e.data, ora: e.ora, luogo: e.luogo, prezzo: e.prezzo, prezzoScarichi: e.prezzoScarichi, pag: pagTipo_(e), chiuse: e.chiuse }; });
+      listaEv = listaEv.filter(function (e) { return !e.archiviato; }).map(function (e) { return { id: e.id, nome: e.nome, data: e.data, ora: e.ora, luogo: e.luogo, prezzo: e.prezzo, prezzoScarichi: e.prezzoScarichi, pag: pagTipo_(e), chiuse: e.chiuse, r: e.r }; });
       if (RUOLO === 'gara') rows = rows.filter(function (r) { return r.scarichi; }).map(function (r) { return { id: r.id, nome: r.nome, cognome: r.cognome, auto: r.auto, targa: r.targa, insta: r.insta, entrato: r.entrato, scarichi: true, num: r.num, db: r.db, alim: r.alim }; });
     }
     return {

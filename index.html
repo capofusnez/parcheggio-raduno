@@ -225,7 +225,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
   <div class="staffby" id="inBy" hidden></div>
   <button type="button" class="opt" data-o="scarichi"><span class="ck"></span><div><b>Fa la gara scarichi?</b><span id="inScTxt">Entra nella lista della gara</span></div></button>
   <div class="alim" id="inAlim" hidden><button type="button" data-a="Benzina">⛽ Benzina</button><button type="button" data-a="Diesel">🛢 Diesel</button></div>
-  <button type="button" class="opt" data-o="foto"><span class="ck"></span><div><b>Vuole le foto con le ragazze immagine?</b><span>Finisce nella lista foto</span></div></button>
+  <button type="button" class="opt" data-o="foto"><span class="ck"></span><div><b>Vuole le foto con le ragazze immagine?</b><span>Finisce nella lista foto pin-up</span></div></button>
   <button type="button" class="opt" data-o="pagato"><span class="ck"></span><div><b>Ha fatto la donazione</b><span id="inPayTxt">Ingresso</span></div></button>
   <div class="tot"><span class="note">Donazione</span><b id="inTot">0 €</b></div>
   <div class="acts">
@@ -359,11 +359,11 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
 
 <dialog id="dMenu"><form class="dl" id="fMenu">
   <h2>Menu</h2>
-  <div class="sect" style="border:0;margin-top:4px">
+  <div class="sect" id="mSect" style="border:0;margin-top:4px">
     <h3>Su questo telefono uso</h3>
     <div class="seg"><button type="button" data-m="ingresso">Ingresso</button><button type="button" data-m="gara">Gara scarichi</button></div>
   </div>
-  <div class="sect">
+  <div class="sect" id="shSect">
     <h3>Condividi</h3>
     <div class="seg" id="shareSeg" style="grid-template-columns:1fr 1fr 1fr"><button type="button" data-s="iscrizione">Iscrizione</button><button type="button" data-s="ingresso">Ingresso</button><button type="button" data-s="gara">Gara</button></div>
     <div class="note" id="shareTxt"></div>
@@ -373,11 +373,11 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
     <div id="rotBox"><button type="button" class="btn sec w" id="rotate" style="margin-top:10px;font-size:15px">Cambia i link dello staff</button>
     <div class="note">Usalo se un link di ingresso o gara è finito a chi non doveva: i vecchi smettono di funzionare.</div></div>
   </div>
-  <div class="sect">
+  <div class="sect" id="lsSect">
     <h3>Liste</h3>
     <div class="acts" style="justify-content:flex-start;margin-top:0"><button type="button" class="btn sec" id="votiBtn">🏆 Risultati contest</button><button type="button" class="btn sec" id="statsBtn">📊 Statistiche</button><button type="button" class="btn sec" id="accBtn">👥 Accessi</button><button type="button" class="btn sec" id="updBtn">🔄 Aggiorna server</button></div>
     <div class="note">Aprono l'elenco dell'evento scelto, da leggere o mandare su WhatsApp.</div>
-    <div class="acts" style="justify-content:flex-start"><button type="button" class="btn sec" id="copyScar">Classifica scarichi</button><button type="button" class="btn sec" id="copyFoto">Lista foto</button></div>
+    <div class="acts" style="justify-content:flex-start"><button type="button" class="btn sec" id="copyScar">Classifica scarichi</button><button type="button" class="btn sec" id="copyFoto">📸 Chi vuole le foto con le pin-up</button></div>
   </div>
   <div class="acts"><button type="button" class="btn del" id="logout" style="margin-right:auto">Scollega telefono</button><button type="button" class="btn sec" id="mClose">Chiudi</button></div>
 </form></dialog>
@@ -553,21 +553,22 @@ function renderGara(){
   const mis=g.filter(p=>dbv(p)!=null);const max=mis.reduce((m,p)=>Math.max(m,dbv(p)),0);
   // podio separato per benzina e diesel: posizione calcolata dentro la propria categoria
   const rank=new Map();CATS.forEach(([c])=>mis.filter(p=>cat(p)===c).sort((a,b)=>dbv(b)-dbv(a)).forEach((p,i)=>rank.set(p.id,i+1)));
-  const st=[['tutti',g.length,'In gara'],['damisurare',g.length-mis.length,'Da misurare'],['classifica',mis.length,'Misurati'],['classifica',mis.length?fmtDb(max)+' dB':'—','Record']];
-  $('stats').style.setProperty('--n',4);
+  const solo=ruolo==='gara';if(solo&&!['damisurare','tutti'].includes(filter))filter='damisurare';
+  const st=solo?[['tutti',g.length,'In gara'],['damisurare',g.length-mis.length,'Da misurare'],['tutti',mis.length,'Misurati']]:[['tutti',g.length,'In gara'],['damisurare',g.length-mis.length,'Da misurare'],['classifica',mis.length,'Misurati'],['classifica',mis.length?fmtDb(max)+' dB':'—','Record']];
+  $('stats').style.setProperty('--n',st.length);
   $('stats').innerHTML=st.map(([f,v,l])=>`<div class="st${filter===f&&l!=='Record'?' on':''}" data-f="${f}"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
-  $('chips').innerHTML=Object.entries(FILT.gara).filter(([k,[l,f]])=>k!=='nocat'||filter===k||g.some(f)).map(([k,[l]])=>`<button class="chip${filter===k?' on':''}" data-f="${k}">${l}</button>`).join('');
+  $('chips').innerHTML=Object.entries(FILT.gara).filter(([k,[l,f]])=>(k!=='nocat'||filter===k||g.some(f))&&!(solo&&!['damisurare','tutti'].includes(k))).map(([k,[l]])=>`<button class="chip${filter===k?' on':''}" data-f="${k}">${l}</button>`).join('');
   let list=g.filter(FILT.gara[filter][1]).filter(matchQ);
   const nOrd=(a,b)=>(+val(a,'num')||1e9)-(+val(b,'num')||1e9)||byName(a,b);
   if(filter==='classifica')list.sort((a,b)=>(dbv(b)??-1)-(dbv(a)??-1)||nOrd(a,b));else list.sort(nOrd);
   count(list.length,g.length);
   if(!g.length)return empty('Nessuno in gara','Chi fa la gara viene segnato all\'ingresso e compare qui da solo.');
-  if(!list.length)return empty('',filter==='damisurare'&&!$('q').value?'Tutti misurati. Guarda la classifica.':'Nessun risultato.');
+  if(!list.length)return empty('',filter==='damisurare'&&!$('q').value?(solo?'Tutti misurati.':'Tutti misurati. Guarda la classifica.'):'Nessun risultato.');
   const riga=p=>{const d=dbv(p),num=val(p,'num');
     return `<button class="row${val(p,'entrato')?'':' dim'}" data-id="${esc(p.id)}">
     <span class="num${num?' has':''}">${num?esc(num):'#'}</span>
     <div><div class="nm">${esc(name(p))}</div><div class="car">${esc(carTxt(p)||'—')}${val(p,'entrato')?'':' · senza check-in'}</div>
-    <div class="tags">${catTag(p)}${d!=null&&rank.get(p.id)<=3&&cat(p)?`<span class="pos" style="margin:0">${rank.get(p.id)}° ${esc(cat(p))}</span>`:''}</div></div>
+    <div class="tags">${catTag(p)}${!solo&&d!=null&&rank.get(p.id)<=3&&cat(p)?`<span class="pos" style="margin:0">${rank.get(p.id)}° ${esc(cat(p))}</span>`:''}</div></div>
     <span class="dbv${d==null?' none':''}">${d==null?'—':esc(fmtDb(d))}<small>dB</small></span></button>`};
   if(filter==='classifica')$('list').innerHTML=CATS.map(([c,l])=>{const x=list.filter(p=>cat(p)===c);if(!x.length)return'';
     const m=x.filter(p=>dbv(p)!=null).length;return `<div class="cathd">${l}<small>${m} misurati su ${x.length}</small></div>`+x.map(riga).join('')}).join('');
@@ -670,18 +671,23 @@ $('fEdit').onsubmit=async e=>{e.preventDefault();
 let shareM='ingresso';
 function paintMenu(){document.querySelectorAll('#fMenu [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
   document.querySelectorAll('#shareSeg [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===shareM));
-  $('rotBox').hidden=shareM==='iscrizione';
+  $('rotBox').hidden=shareM==='iscrizione'||ruolo!=='admin';
   const l=appLink(shareM);
   $('rotate').hidden=shareM==='iscrizione';
   $('shareTxt').textContent=!l&&shareM!=='iscrizione'?'Per i link dello staff aggiorna lo script Google.':shareM==='iscrizione'?(l?'Pubblico: per i partecipanti. Si iscrivono con auto, targa e foto, e scelgono gara e foto. Non vedono la lista.':'Per il link di iscrizione aggiorna lo script Google (vedi istruzioni).'):shareM==='gara'?'Per chi misura i dB: vede solo i concorrenti in gara e può scrivere solo i dB. Non vede telefoni né email e non gestisce gli eventi.':'Per lo staff al cancello: check-in, pagamenti, gara e foto. Non può creare, modificare o eliminare eventi.';
   $('linkTxt').textContent=l;
   $('qr').innerHTML='';if(l&&window.QRCode)new QRCode($('qr'),{text:l,width:400,height:400,correctLevel:QRCode.CorrectLevel.M});else $('qr').style.display='none'}
 $('menuBtn').onclick=async()=>{shareM='iscrizione';paintMenu();$('dMenu').showModal();
-  if(ruolo==='admin'){try{const j=await call({a:'chiavi'});if(j.chiavi){chiavi=j.chiavi;store.set('chiavi',chiavi);paintMenu()}}catch(x){}}};
+  {try{const j=await call({a:'chiavi'});if(j.chiavi){chiavi=j.chiavi;store.set('chiavi',chiavi);paintMenu()}}catch(x){}}};
 $('rotate').onclick=async()=>{if(!await ask('Cambiare i link dello staff?','I link di ingresso e gara che hai già mandato smettono di funzionare. Poi mandi quelli nuovi ai collaboratori. Il tuo link da amministratore non cambia.','Cambia'))return;
   try{const j=await call({a:'chiavi',nuove:1});if(!j.chiavi)throw new Error('campo');chiavi=j.chiavi;store.set('chiavi',chiavi);paintMenu();toast('Link dello staff cambiati: mandali di nuovo')}catch(x){toast('Non riuscito: '+x.message)}};
 function applyRuolo(){const adm=ruolo==='admin';
-  document.querySelectorAll('#fMenu .sect').forEach((x,i)=>{if(x.querySelector('#shareSeg'))x.hidden=!adm;if(x.querySelector('[data-m]'))x.hidden=ruolo==='gara'});
+  // admin: tutto · ingresso: check-in, link iscrizione/ingresso, lista foto · gara: dB, link iscrizione/gara
+  $('mSect').hidden=!adm;$('lsSect').hidden=ruolo==='gara';
+  ['ingresso','gara'].forEach(m=>{document.querySelector('#shareSeg [data-s="'+m+'"]').hidden=!adm&&ruolo!==m});$('shareSeg').style.gridTemplateColumns=adm?'1fr 1fr 1fr':'1fr 1fr';
+  if(!adm&&shareM!=='iscrizione'&&shareM!==ruolo)shareM='iscrizione';
+  $('copyScar').hidden=!adm;$('lsSect').querySelector('.note').hidden=!adm;
+  if(ruolo==='ingresso'&&mode!=='ingresso')setMode('ingresso');
   $('evNew').hidden=!adm;$('evForm').hidden=!adm;$('scanBtn').hidden=ruolo==='gara';$('votiBtn').hidden=!adm;$('statsBtn').hidden=!adm;$('accBtn').hidden=!adm;$('updBtn').hidden=!adm||!conn||conn.s==='DEMO';
   if(ruolo==='gara'&&mode!=='gara')setMode('gara');}
 $('fMenu').addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m){setMode(m.dataset.m);paintMenu();$('dMenu').close();return}
@@ -695,7 +701,7 @@ function listaScarichi(){const g=rows.filter(p=>attivo(p)&&val(p,'scarichi')).so
   const blocco=([c,l])=>{const x=g.filter(p=>cat(p)===c);if(!x.length)return'';return l.toUpperCase()+'\n'+x.map((p,i)=>`${dbv(p)!=null?(i+1)+'°':'–'} ${name(p)} – ${val(p,'auto')||''}${dbv(p)!=null?' – '+fmtDb(dbv(p))+' dB':' (da misurare)'}`).join('\n')};
   return {t:'Classifica gara scarichi',n:g.length,txt:CATS.map(blocco).filter(Boolean).join('\n\n'),vuoto:'Nessuno è ancora segnato per la gara scarichi. Si segna nella scheda del check-in.'}}
 function listaFoto(){const g=rows.filter(p=>val(p,'foto')).sort(byName);
-  return {t:'Foto con le ragazze immagine',n:g.length,txt:g.map((p,i)=>`${i+1}. ${name(p)} – ${val(p,'auto')||''}${val(p,'entrato')?'':' (non ancora arrivato)'}`).join('\n'),vuoto:'Nessuno ha ancora chiesto le foto. Si segna nella scheda del check-in o dal modulo di iscrizione.'}}
+  return {t:'Chi vuole le foto con le pin-up',n:g.length,txt:g.map((p,i)=>`${i+1}. ${name(p)} – ${val(p,'auto')||''}${val(p,'entrato')?'':' (non ancora arrivato)'}`).join('\n'),vuoto:'Nessuno ha ancora chiesto le foto. Si segna nella scheda del check-in o dal modulo di iscrizione.'}}
 let listaCur=null;
 function apriLista(fn){const l=fn();listaCur=l;$('lsT').textContent=l.t+(l.n?' ('+l.n+')':'');$('lsBody').textContent=l.n?l.txt:l.vuoto;
   $('lsBtns').style.display=l.n?'contents':'none';$('dList').showModal()}
