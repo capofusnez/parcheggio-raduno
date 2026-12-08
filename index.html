@@ -549,7 +549,7 @@ function renderIngresso(){
 
   if(filter==='attesa'||filter==='annullati')$('count').textContent=`${list.length} · ${FILT.ingresso[filter][0]}`;else count(list.length,n);
   if(cfg.maxIscritti||nAtt)$('count').textContent+=` · posti ${n}${cfg.maxIscritti?'/'+cfg.maxIscritti:''}${nAtt?' · '+nAtt+' in attesa':''}`;
-  if(!n)return empty('Nessun iscritto per ora','Le iscrizioni del modulo compaiono qui da sole. Al cancello usa “+ Iscrivi”.');
+  if(!rows.length)return empty('Nessun iscritto per ora','Le iscrizioni del modulo compaiono qui da sole. Al cancello usa “+ Iscrivi”.');
   if(!list.length)return empty('',filter==='fuori'&&!$('q').value?'Check-in fatto per tutti':'Nessun risultato.');
   $('list').innerHTML=list.map(p=>{const inn=val(p,'entrato'),pay=val(p,'pagato'),st=stato(p);
     return `<button class="row${inn?' in':''}${st==='ANNULLATO'?' ann':''}" data-id="${esc(p.id)}" style="grid-template-columns:minmax(0,1fr) auto">
