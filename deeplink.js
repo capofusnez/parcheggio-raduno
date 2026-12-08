@@ -25,7 +25,13 @@
   try { if (sessionStorage.getItem('rur-noapp')) return; } catch (e) {}
   var h = String(window.RUR_H || location.hash || '').replace(/^#/, '');
   var path = location.pathname + (h ? (location.search ? location.search + '&' : '?') + 'h=' + encodeURIComponent(h) : location.search);
-  var intent = 'intent://' + HOST + path + '#Intent;scheme=https;package=' + PKG + ';end';
+  if (/[?&]noapp=1/.test(location.search)) { try { sessionStorage.setItem('rur-noapp', '1'); } catch (e) {} return; }
+  // se l'app non c'è, il telefono torna qui (noapp=1) e resta sul sito
+  var back = location.origin + location.pathname + (location.search ? location.search + '&' : '?') + 'noapp=1' + (h ? '#' + h : '');
+  var intent = 'intent://' + HOST + path + '#Intent;scheme=https;package=' + PKG + ';S.browser_fallback_url=' + encodeURIComponent(back) + ';end';
+  // prova ad aprire subito l'app (una volta per sessione); se il browser lo blocca resta il pulsante
+  var auto = false; try { auto = !sessionStorage.getItem('rur-autoapp'); sessionStorage.setItem('rur-autoapp', '1'); } catch (e) {}
+  if (auto) setTimeout(function () { location.href = intent; }, 50);
   var b = document.createElement('div');
   b.style.cssText = 'position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9999;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#1b1b1f;border:1px solid #e3262f;box-shadow:0 8px 30px #000a;color:#f3efe9;font:15px Barlow,system-ui,sans-serif';
   b.innerHTML = '<img src="/icon-192.png" alt="" style="width:36px;height:36px;border-radius:9px"><div style="flex:1;line-height:1.2"><b>Hai l’app?</b><br><span style="color:#aaa;font-size:13px">Aprila qui, è più comoda</span></div>' +
