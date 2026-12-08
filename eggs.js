@@ -6,33 +6,13 @@
   var AC = null;
   function audio() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; } return AC; }
   function vib(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
-  /* motore sintetico: scoppi a frequenza di accensione (rumore modulato) + rombo basso + distorsione */
+  /* rumore di base */
   var NOISE = null;
   function rumore(ac) {
     if (NOISE) return NOISE;
     var n = ac.sampleRate * 2, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0), last = 0;
     for (var i = 0; i < n; i++) { var w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = w * 0.6 + last * 3.5; } // rumore bianco + "marrone"
     return NOISE = b;
-  }
-  /* BENG: scoppio di scarico = colpo basso + crepitio + coda */
-  function bang(forza) {
-    var ac = audio(); if (!ac) return; forza = forza || 1;
-    var t = ac.currentTime + 0.01;
-    var ws = ac.createWaveShaper(), cur = new Float32Array(1024);
-    for (var i = 0; i < 1024; i++) { var x = i / 512 - 1; cur[i] = Math.tanh(6 * x); } ws.curve = cur;
-    var out = ac.createGain(); out.gain.value = 0.9 * forza; ws.connect(out); out.connect(ac.destination);
-    var cv = ac.createConvolver(); cv.buffer = riverbero(ac); var wg = ac.createGain(); wg.gain.value = 0.35 * forza; ws.connect(cv); cv.connect(wg); wg.connect(ac.destination);
-    // colpo basso
-    var o = ac.createOscillator(), og = ac.createGain(); o.type = 'sine';
-    o.frequency.setValueAtTime(140 + Math.random() * 40, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.18);
-    og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(1.2, t + 0.004); og.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
-    o.connect(og); og.connect(ws); o.start(t); o.stop(t + 0.3);
-    // schiocco: rumore filtrato
-    var n = ac.createBufferSource(); n.buffer = rumore(ac);
-    var f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(3500, t); f.frequency.exponentialRampToValueAtTime(300, t + 0.15);
-    var ng = ac.createGain(); ng.gain.setValueAtTime(0, t); ng.gain.linearRampToValueAtTime(1.4, t + 0.002); ng.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
-    n.connect(f); f.connect(ng); ng.connect(ws); n.start(t, Math.random()); n.stop(t + 0.2);
-    vib(40 + 40 * forza); fumata();
   }
   function fumata() {
     var f = document.createElement('span'); f.textContent = Math.random() < .5 ? '💥' : '🔥';
@@ -41,69 +21,67 @@
     requestAnimationFrame(function () { requestAnimationFrame(function () { f.style.transform = 'scale(1.5) translateY(-30px)'; f.style.opacity = 0; }); });
     setTimeout(function () { f.remove(); }, 400);
   }
-  function raffica(n, gap) { for (var k = 0; k < n; k++) setTimeout(function () { bang(.7 + Math.random() * .5); }, k * (gap || 110) + Math.random() * 60); }
-  var ONDA = null, RIVERBERO = null;
-  function onda(ac) {   // impulsi di scarico: tante armoniche che calano piano, fasi a caso
-    if (ONDA) return ONDA;
-    var N = 48, re = new Float32Array(N), im = new Float32Array(N);
-    for (var n = 1; n < N; n++) { var a = 1 / Math.pow(n, 0.75) * (n % 2 ? 1 : 0.7); var ph = Math.random() * 6.283; re[n] = a * Math.cos(ph); im[n] = a * Math.sin(ph); }
-    return ONDA = ac.createPeriodicWave(re, im);
-  }
+  function raffica(n) { soloBang(n); }
+  var RIVERBERO = null;
   function riverbero(ac) {   // piccolo ambiente (parcheggio)
     if (RIVERBERO) return RIVERBERO;
-    var len = Math.floor(ac.sampleRate * 0.5), b = ac.createBuffer(2, len, ac.sampleRate);
-    for (var c = 0; c < 2; c++) { var d = b.getChannelData(c); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+    var len = Math.floor(ac.sampleRate * 0.45), b = ac.createBuffer(2, len, ac.sampleRate);
+    for (var c = 0; c < 2; c++) { var d = b.getChannelData(c); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.5); }
     return RIVERBERO = b;
   }
-  function motore() {
+  /* Motore "fisico": ogni scoppio è un'onda di pressione (rumore + colpo smorzato) a intervalli irregolari,
+     poi passa in un tubo di scarico simulato (risonanza + filtro). Niente oscillatori: suona molto meno elettronico. */
+  function genera(durata, giriFn, taglioFn, bangs) {
     var ac = audio(); if (!ac) return null;
-    var T = function () { return ac.currentTime; };
-    var out = ac.createGain(); out.gain.value = 0;
-    var comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.attack.value = 0.003;
-    comp.connect(out); out.connect(ac.destination);
-    // ambiente
-    var dry = ac.createGain(); dry.gain.value = 0.85; var wet = ac.createGain(); wet.gain.value = 0.22;
-    var cv = ac.createConvolver(); cv.buffer = riverbero(ac);
-    var bus = ac.createGain(); bus.connect(dry); bus.connect(cv); cv.connect(wet); dry.connect(comp); wet.connect(comp);
-    // colore dello scarico: risonanze del tubo + passa basso che si apre con i giri
-    var r1 = ac.createBiquadFilter(); r1.type = 'peaking'; r1.frequency.value = 95; r1.Q.value = 1.8; r1.gain.value = 9;
-    var r2 = ac.createBiquadFilter(); r2.type = 'peaking'; r2.frequency.value = 270; r2.Q.value = 2.2; r2.gain.value = 6;
-    var lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700; lp.Q.value = 0.9;
-    r1.connect(r2); r2.connect(lp); lp.connect(bus);
-    // distorsione proporzionale al carico
-    var drive = ac.createGain(); drive.gain.value = 1.2;
-    var ws = ac.createWaveShaper(), cur = new Float32Array(2048);
-    for (var i = 0; i < 2048; i++) { var x = i / 1024 - 1; cur[i] = (Math.tanh(2.6 * x) + 0.15 * Math.tanh(9 * x)) / 1.1; } ws.curve = cur; ws.oversample = '4x';
-    drive.connect(ws); ws.connect(r1);
-    // sorgenti
-    var oA = ac.createOscillator(); oA.setPeriodicWave(onda(ac));
-    var gA = ac.createGain(); gA.gain.value = 0.55; oA.connect(gA); gA.connect(drive);
-    var oB = ac.createOscillator(); oB.setPeriodicWave(onda(ac));     // mezzo ordine: il "borbottio"
-    var gB = ac.createGain(); gB.gain.value = 0.3; oB.connect(gB); gB.connect(drive);
-    var oS = ac.createOscillator(); oS.type = 'sine';
-    var gS = ac.createGain(); gS.gain.value = 0.45; oS.connect(gS); gS.connect(r1);
-    var nz = ac.createBufferSource(); nz.buffer = rumore(ac); nz.loop = true;
-    var bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.2;
-    var am = ac.createGain(); am.gain.value = 0;
-    var pu = ac.createOscillator(); pu.type = 'sawtooth'; var pg = ac.createGain(); pg.gain.value = 0.35;
-    pu.connect(pg); pg.connect(am.gain); nz.connect(bp); bp.connect(am); am.connect(drive);
-    [oA, oB, oS, pu, nz].forEach(function (o) { o.start(); });
-    var ultimo = 900;
-    return {
-      set: function (rpm, vol) {
-        var acc = Math.max(0, Math.min(1, (rpm - ultimo) / 120)); ultimo = rpm;   // sta salendo di giri = carico
-        var f = rpm / 60 * 2 * (1 + (Math.random() - .5) * 0.02);
-        oA.frequency.setTargetAtTime(f, T(), .025); oB.frequency.setTargetAtTime(f / 2, T(), .025);
-        oS.frequency.setTargetAtTime(f / 2, T(), .025); pu.frequency.setTargetAtTime(f, T(), .025);
-        bp.frequency.setTargetAtTime(Math.min(2400, f * 3), T(), .04);
-        lp.frequency.setTargetAtTime(420 + rpm / 3.2, T(), .05);
-        r2.frequency.setTargetAtTime(220 + rpm / 60, T(), .08);
-        drive.gain.setTargetAtTime(1 + acc * 2.2 + rpm / 9000, T(), .05);
-        gB.gain.setTargetAtTime(0.38 - rpm / 9000 * 0.25, T(), .1);   // al minimo borbotta di più
-        out.gain.setTargetAtTime(vol * 1.9, T(), .04);
-      },
-      stop: function (t) { out.gain.setTargetAtTime(0, T(), (t || .15)); setTimeout(function () { [oA, oB, oS, pu, nz].forEach(function (o) { try { o.stop(); } catch (e) {} }); }, 1500); }
-    };
+    var sr = ac.sampleRate, N = Math.floor(durata * sr), b = ac.createBuffer(1, N, sr), d = b.getChannelData(0);
+    var CIL = [1, 0.82, 0.93, 0.76], ph = 0, cil = 0, pulses = [];
+    // 1) eventi di combustione
+    for (var i = 0; i < N; i++) {
+      var t = i / sr, rpm = giriFn(t), f = rpm / 60 * 2;
+      ph += f / sr * (1 + (Math.random() - .5) * 0.06);
+      if (ph >= 1) { ph -= 1; cil = (cil + 1) % 4; if (!(taglioFn && taglioFn(t))) pulses.push([i, CIL[cil] * (0.75 + Math.random() * 0.35), rpm]); }
+    }
+    // 2) forma di ogni scoppio
+    var lpn = 0;
+    for (var k = 0; k < pulses.length; k++) {
+      var p0 = pulses[k][0], a = pulses[k][1], rpm = pulses[k][2];
+      var len = Math.floor(sr * Math.min(0.03, 1.6 / (rpm / 60 * 2))), fr = 95 + rpm / 70, dec = 7 / len;
+      for (var n = 0; n < len && p0 + n < N; n++) {
+        var e = Math.exp(-n * dec), w = Math.random() * 2 - 1; lpn += (w - lpn) * 0.35;
+        d[p0 + n] += a * e * (0.9 * Math.sin(2 * Math.PI * fr * n / sr) + 0.55 * lpn + 0.15 * w);
+      }
+    }
+    // 3) beng di scarico
+    (bangs || []).forEach(function (bt) {
+      var p0 = Math.floor(bt[0] * sr), g = bt[1], len = Math.floor(sr * 0.25), lp = 0;
+      for (var n = 0; n < len && p0 + n < N; n++) {
+        var e1 = Math.exp(-n / (sr * 0.012)), e2 = Math.exp(-n / (sr * 0.06)), w = Math.random() * 2 - 1; lp += (w - lp) * 0.5;
+        d[p0 + n] += g * (2.2 * e1 * w + 1.6 * e2 * Math.sin(2 * Math.PI * (70 - 30 * n / len) * n / sr) + 0.6 * e2 * lp);
+      }
+    });
+    // 4) tubo di scarico: risonanza (pettine) + passa basso che si apre con i giri + saturazione
+    var D = Math.floor(sr * 0.0045), buf = new Float32Array(D), bi = 0, y = 0, y2 = 0, pk = 0;
+    for (var i = 0; i < N; i++) {
+      var rpm = giriFn(i / sr), x = d[i] + 0.55 * buf[bi]; buf[bi] = x; bi = (bi + 1) % D;
+      var c = Math.min(0.5, (300 + rpm / 3) / sr * 6.28); y += (x - y) * c; y2 += (y - y2) * c;
+      d[i] = Math.tanh(1.6 * y2); if (Math.abs(d[i]) > pk) pk = Math.abs(d[i]);
+    }
+    for (var i = 0; i < N; i++) d[i] = d[i] / (pk || 1) * 0.9;
+    return b;
+  }
+  function suona(buffer, vol, da) {
+    var ac = audio(); if (!ac || !buffer) return null;
+    var src = ac.createBufferSource(); src.buffer = buffer;
+    var g = ac.createGain(); g.gain.value = vol || 0.9;
+    var cv = ac.createConvolver(); cv.buffer = riverbero(ac); var wg = ac.createGain(); wg.gain.value = 0.18;
+    src.connect(g); g.connect(ac.destination); src.connect(cv); cv.connect(wg); wg.connect(ac.destination);
+    src.start(0, da || 0);
+    return { stop: function (t) { try { g.gain.setTargetAtTime(0, ac.currentTime, t || .08); wg.gain.setTargetAtTime(0, ac.currentTime, t || .08); src.stop(ac.currentTime + 0.6); } catch (e) {} } };
+  }
+  function soloBang(n) {
+    var bs = []; for (var k = 0; k < n; k++) bs.push([0.05 + k * (0.11 + Math.random() * 0.08), 0.7 + Math.random() * 0.4]);
+    suona(genera(1.2, function () { return 900; }, function () { return true; }, bs), 0.9);
+    for (var k = 0; k < n; k++) setTimeout(function () { vib(60); fumata(); }, k * 140);
   }
   function scritta(txt, sub) {
     var b = document.createElement('div');
@@ -128,33 +106,41 @@
   function trema(px) { document.body.style.transform = px ? 'translate(' + (Math.random() * 2 - 1) * px + 'px,' + (Math.random() * 2 - 1) * px + 'px)' : ''; }
 
   /* ---------- 1) rombo: tieni premuto il logo ---------- */
+  function giriRombo(t) {   // t in secondi dalla pressione
+    var el = t * 1000;
+    if (el < 1100) return 900 + Math.max(0, Math.sin(el / 1100 * Math.PI * 2)) * 2600;   // due colpi di gas
+    if (el < 3000) return 900 + Math.pow((el - 1100) / 1900, 1.4) * 8100;               // su fino in fondo
+    if (el < 3180) return 9500; if (el < 3350) return 2600; if (el < 3500) return 6200;  // BRAAAP
+    return Math.max(950, 3000 - (el - 3500) * 2.4);                                      // rilascio
+  }
+  var BANG_ROMBO = [3.56, 3.71, 3.83, 4.02];
   function rombo(logo) {
     logo.style.webkitTouchCallout = 'none'; logo.style.userSelect = 'none'; logo.draggable = false;
     logo.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-    var t0 = 0, raf = 0, eng = null, fatto = false;
-    function giu(e) {
-      t0 = Date.now(); fatto = false; eng = null;
+    var t0 = 0, raf = 0, snd = null, buf = null, fatto = false, tPrem = 0;
+    function giu() {
+      t0 = Date.now(); fatto = false; snd = null; audio();
+      if (!buf) try { buf = genera(4.6, giriRombo, function (t) { return t > 3.5 && t < 4.15; }, BANG_ROMBO.map(function (x) { return [x, 0.8 + Math.random() * 0.4]; })); } catch (e) { buf = null; }
       (function loop() {
-        var el = Date.now() - t0, k = Math.min(1, el / 3000), blip = el < 1100 ? Math.max(0, Math.sin(el / 1100 * Math.PI * 2)) * 2600 : 0, rpm = 900 + blip + (el < 1100 ? 0 : Math.pow((el - 1100) / 1900, 1.4) * 8100);
-        if (!eng && el > 300) eng = motore();
-        if (eng) eng.set(rpm, .05 + k * .2);
-        trema(k > .25 ? k * 7 : 0); logo.style.transform = 'scale(' + (1 + k * .06) + ')';
-        if (k > .2 && Math.random() < .15) vib(20 + k * 40);
+        var el = Date.now() - t0, k = Math.min(1, el / 3000);
+        if (!snd && el > 300 && buf) snd = suona(buf, 0.95, el / 1000);
+        trema(k > .3 ? k * 7 : 0); logo.style.transform = 'scale(' + (1 + k * .06) + ')';
+        if (k > .3 && Math.random() < .15) vib(20 + k * 40);
         if (k >= 1) { esplodi(); return; }
         raf = requestAnimationFrame(loop);
       })();
     }
     function esplodi() {
-      fatto = true; cancelAnimationFrame(raf); trema(0); logo.style.transform = '';
-      if (eng) { eng.set(9500, .32); var e2 = eng; setTimeout(function () { e2.set(2500, .25); }, 160); setTimeout(function () { e2.set(6000, .28); }, 320); setTimeout(function () { e2.stop(.3); raffica(4, 130); }, 520); eng = null; }
+      fatto = true; cancelAnimationFrame(raf); t0 = 0; trema(0); logo.style.transform = '';
       vib([120, 40, 120, 40, 300]);
-      var n = 0, s = setInterval(function () { trema(16 - n * 1.4); if (++n > 10) { clearInterval(s); trema(0); } }, 35);
+      var n = 0, sI = setInterval(function () { trema(16 - n * 1.4); if (++n > 10) { clearInterval(sI); trema(0); } }, 35);
       scritta('BRAAAP!', '🔥 Revved Up Rebels 🔥'); fiamme();
+      BANG_ROMBO.forEach(function (x) { setTimeout(function () { vib(60); fumata(); }, (x - 3) * 1000); });
+      snd = null; buf = null;   // il suono finisce da solo; al prossimo giro se ne genera uno nuovo (scoppi diversi)
     }
-    var tPrem = 0;
     function su() {
-      if (!t0) return; tPrem = t0; t0 = 0; cancelAnimationFrame(raf); trema(0); logo.style.transform = '';
-      if (eng) { eng.stop(.25); eng = null; if (Date.now() - tPrem > 1200) raffica(2, 150); }
+      if (!t0) return; tPrem = Date.now() - t0; t0 = 0; cancelAnimationFrame(raf); trema(0); logo.style.transform = '';
+      if (snd) { snd.stop(.06); snd = null; if (tPrem > 1200) soloBang(2); }
     }
     logo.addEventListener('pointerdown', giu);
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { logo.addEventListener(ev, su); });
@@ -186,24 +172,24 @@
     document.documentElement.appendChild(o);
     requestAnimationFrame(function () { o.style.opacity = 1; });
     var nd = o.querySelector('#rurNeedle'), tx = o.querySelector('#rurRpm'), sh = o.querySelector('#rurShift'), msg = o.querySelector('#rurTachTxt');
-    var eng = null; try { eng = motore(); } catch (e) {}
-    var t0 = Date.now(), stop = false, prossimoBang = 0;
+    var t0 = Date.now(), stop = false;
     function giri(t) {
       if (t < 2.6) { var k = t / 2.6; return 800 + Math.pow(k, 1.6) * 8200; }   // sale fino al limitatore
       return 9000 - (Math.floor((t - 2.6) * 14) % 2) * 450;                        // limitatore
     }
+    var BB = [], tb = 2.9; while (tb < 9) { BB.push([tb, 0.6 + Math.random() * 0.4]); tb += 0.3 + Math.random() * 0.6; }
+    var snd = null; try { snd = suona(genera(9.2, giri, function (t) { return t > 2.6 && (Math.floor((t - 2.6) * 14) % 2); }, BB), 0.95); } catch (e) {}
+    var timers = BB.map(function (x) { return setTimeout(function () { if (!stop) { vib(50); fumata(); } }, x[0] * 1000); });
     function frame() {
       if (stop) return;
       var t = (Date.now() - t0) / 1000, rpm = giri(t), ang = -135 + rpm / 1000 * 30;
       nd.setAttribute('transform', 'rotate(' + ang.toFixed(2) + ' 150 150)');
       tx.textContent = Math.round(rpm / 10) * 10;
       sh.setAttribute('fill', rpm > 8200 && (Math.floor(t * 10) % 2) ? '#ff3b30' : '#3a1012');
-      if (t > 2.6) { msg.textContent = t > 5.5 ? '🔥 Rebels al limitatore 🔥' : '🔴 ZONA ROSSA! 9000 giri 🔴'; msg.style.color = '#ff3b30'; trema(3); if (Math.random() < .3) vib(25); }
-      try { if (eng) eng.set(rpm, t > 2.6 && (Math.floor((t - 2.6) * 14) % 2) ? .04 : .08 + rpm / 9000 * .2); } catch (e) { eng = null; }
-      if (t > 2.6 && Date.now() > prossimoBang) { bang(.8 + Math.random() * .4); prossimoBang = Date.now() + 250 + Math.random() * 450; }
+      if (t > 2.6) { msg.textContent = t > 5.5 ? '🔥 Rebels al limitatore 🔥' : '🔴 ZONA ROSSA! 9000 giri 🔴'; msg.style.color = '#ff3b30'; trema(3); }
     }
     frame(); var iv = setInterval(frame, 33);
-    function chiudi() { stop = true; clearInterval(iv); trema(0); try { if (eng) { eng.stop(.4); raffica(3, 140); } } catch (e) {} o.style.opacity = 0; setTimeout(function () { o.remove(); }, 250); }
+    function chiudi() { stop = true; clearInterval(iv); trema(0); timers.forEach(clearTimeout); if (snd) { snd.stop(.05); soloBang(3); } o.style.opacity = 0; setTimeout(function () { o.remove(); }, 250); }
     o.addEventListener('click', chiudi);
     setTimeout(function () { if (!stop) chiudi(); }, 9000);
   }
@@ -215,6 +201,7 @@
     if (tocchi >= 7) { tocchi = 0; audio(); contagiri(); }
   });
 
+  if (/[?&]audiotest=1/.test(location.search)) window.__rur = { genera: genera, giriRombo: giriRombo, BANG_ROMBO: BANG_ROMBO };
   function avvia() {
     [].slice.call(document.querySelectorAll('img')).filter(function (i) { return /logo-(rur|xmas)\.png/.test(i.getAttribute('src') || ''); }).forEach(rombo);
   }
