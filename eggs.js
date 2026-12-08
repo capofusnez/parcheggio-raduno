@@ -6,19 +6,61 @@
   var AC = null;
   function audio() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; } return AC; }
   function vib(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
-  /* motore sintetico: due dente di sega + distorsione, frequenza = giri */
+  /* motore sintetico: scoppi a frequenza di accensione (rumore modulato) + rombo basso + distorsione */
+  var NOISE = null;
+  function rumore(ac) {
+    if (NOISE) return NOISE;
+    var n = ac.sampleRate * 2, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0), last = 0;
+    for (var i = 0; i < n; i++) { var w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = w * 0.6 + last * 3.5; } // rumore bianco + "marrone"
+    return NOISE = b;
+  }
   function motore() {
     var ac = audio(); if (!ac) return null;
-    var g = ac.createGain(); g.gain.value = 0;
-    var ws = ac.createWaveShaper(), cur = new Float32Array(256);
-    for (var i = 0; i < 256; i++) { var x = i / 128 - 1; cur[i] = Math.tanh(3 * x); } ws.curve = cur;
-    var lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
-    var o1 = ac.createOscillator(), o2 = ac.createOscillator(); o1.type = 'sawtooth'; o2.type = 'square';
-    o1.connect(ws); o2.connect(ws); ws.connect(lp); lp.connect(g); g.connect(ac.destination);
-    o1.start(); o2.start();
+    var out = ac.createGain(); out.gain.value = 0;
+    var comp = ac.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 6;
+    var master = ac.createBiquadFilter(); master.type = 'lowpass'; master.frequency.value = 600; master.Q.value = 0.7;
+    var ws = ac.createWaveShaper(), cur = new Float32Array(1024);
+    for (var i = 0; i < 1024; i++) { var x = i / 512 - 1; cur[i] = Math.tanh(4 * x) * 0.9; } ws.curve = cur; ws.oversample = '2x';
+    var mix = ac.createGain(); mix.gain.value = 1;
+    mix.connect(ws); ws.connect(master); master.connect(comp); comp.connect(out); out.connect(ac.destination);
+    // scoppi: rumore filtrato con ampiezza modulata alla frequenza di accensione
+    var nz = ac.createBufferSource(); nz.buffer = rumore(ac); nz.loop = true;
+    var bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 220; bp.Q.value = 0.9;
+    var am = ac.createGain(); am.gain.value = 0;
+    var puls = ac.createOscillator(); puls.type = 'sawtooth';
+    var pg = ac.createGain(); pg.gain.value = 1.1;
+    puls.connect(pg); pg.connect(am.gain);
+    nz.connect(bp); bp.connect(am); am.connect(mix);
+    // rombo: dente di sega + sub
+    var o1 = ac.createOscillator(); o1.type = 'sawtooth';
+    var lp1 = ac.createBiquadFilter(); lp1.type = 'lowpass'; lp1.frequency.value = 180;
+    var g1 = ac.createGain(); g1.gain.value = 0.55;
+    o1.connect(lp1); lp1.connect(g1); g1.connect(mix);
+    var o2 = ac.createOscillator(); o2.type = 'triangle';
+    var g2 = ac.createGain(); g2.gain.value = 0.6; o2.connect(g2); g2.connect(mix);
+    nz.start(); puls.start(); o1.start(); o2.start();
+    var T = function () { return ac.currentTime; };
     return {
-      set: function (rpm, vol) { var f = rpm / 60 * 2; o1.frequency.setTargetAtTime(f, ac.currentTime, .04); o2.frequency.setTargetAtTime(f * 1.01 / 2, ac.currentTime, .04); lp.frequency.setTargetAtTime(500 + rpm / 6, ac.currentTime, .05); g.gain.setTargetAtTime(vol, ac.currentTime, .05); },
-      stop: function (t) { g.gain.setTargetAtTime(0, ac.currentTime, (t || .15)); setTimeout(function () { try { o1.stop(); o2.stop(); } catch (e) {} }, 800); }
+      set: function (rpm, vol) {
+        var f = rpm / 60 * 2 * (1 + (Math.random() - .5) * 0.03);   // frequenza di accensione (rotativo/4 cilindri)
+        puls.frequency.setTargetAtTime(f, T(), .03);
+        o1.frequency.setTargetAtTime(f, T(), .03);
+        o2.frequency.setTargetAtTime(f / 2, T(), .03);
+        bp.frequency.setTargetAtTime(180 + rpm / 9, T(), .05);
+        lp1.frequency.setTargetAtTime(120 + rpm / 14, T(), .05);
+        master.frequency.setTargetAtTime(380 + rpm / 4, T(), .05);
+        out.gain.setTargetAtTime(vol * 1.6, T(), .05);
+      },
+      scoppietta: function () {   // borbottio allo stacco
+        for (var k = 0; k < 6; k++) {
+          var s = ac.createBufferSource(); s.buffer = rumore(ac);
+          var g = ac.createGain(), t = T() + 0.05 + k * (0.06 + Math.random() * 0.07);
+          var f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 600 + Math.random() * 900; f.Q.value = 1.5;
+          g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.9, t + 0.005); g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+          s.connect(f); f.connect(g); g.connect(ac.destination); s.start(t, Math.random()); s.stop(t + 0.1);
+        }
+      },
+      stop: function (t) { out.gain.setTargetAtTime(0, T(), (t || .15)); setTimeout(function () { try { nz.stop(); puls.stop(); o1.stop(); o2.stop(); } catch (e) {} }, 1200); }
     };
   }
   function scritta(txt, sub) {
@@ -62,7 +104,7 @@
     }
     function esplodi() {
       fatto = true; cancelAnimationFrame(raf); trema(0); logo.style.transform = '';
-      if (eng) { eng.set(9500, .32); var e2 = eng; setTimeout(function () { e2.set(2500, .25); }, 160); setTimeout(function () { e2.set(6000, .28); }, 320); setTimeout(function () { e2.stop(.3); }, 520); eng = null; }
+      if (eng) { eng.set(9500, .32); var e2 = eng; setTimeout(function () { e2.set(2500, .25); }, 160); setTimeout(function () { e2.set(6000, .28); }, 320); setTimeout(function () { e2.stop(.3); e2.scoppietta(); }, 520); eng = null; }
       vib([120, 40, 120, 40, 300]);
       var n = 0, s = setInterval(function () { trema(16 - n * 1.4); if (++n > 10) { clearInterval(s); trema(0); } }, 35);
       scritta('BRAAAP!', '🔥 Revved Up Rebels 🔥'); fiamme();
@@ -117,7 +159,7 @@
       try { if (eng) eng.set(rpm, .08 + rpm / 9000 * .2); } catch (e) { eng = null; }
     }
     frame(); var iv = setInterval(frame, 33);
-    function chiudi() { stop = true; clearInterval(iv); trema(0); try { if (eng) eng.stop(.4); } catch (e) {} o.style.opacity = 0; setTimeout(function () { o.remove(); }, 250); }
+    function chiudi() { stop = true; clearInterval(iv); trema(0); try { if (eng) { eng.stop(.4); eng.scoppietta(); } } catch (e) {} o.style.opacity = 0; setTimeout(function () { o.remove(); }, 250); }
     o.addEventListener('click', chiudi);
     setTimeout(function () { if (!stop) chiudi(); }, 9000);
   }
