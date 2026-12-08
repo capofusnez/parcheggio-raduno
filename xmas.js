@@ -47,13 +47,25 @@
     b.onclick = function () { b.remove(); };
     setTimeout(function () { b.style.opacity = 0; setTimeout(function () { b.remove(); }, 400); }, 5000);
   }
+  // logo natalizio: per ora solo sul sito, non nell'app
+  var C = window.Capacitor, APP = !!(C && C.isNativePlatform && C.isNativePlatform());
+  function logoNatale(logo) {
+    if (APP || !logo || logo.dataset.xmas) return; logo.dataset.xmas = 1;
+    var src = logo.getAttribute('src') || '', nuovo = src.replace(/logo-rur\.png/, 'logo-xmas.png');
+    if (nuovo === src) return;
+    var pre = new Image(); pre.onload = function () {
+      logo.style.transition = 'transform .5s, opacity .25s'; logo.style.opacity = 0;
+      setTimeout(function () { logo.src = nuovo; logo.style.opacity = 1; logo.style.transform = 'rotate(-4deg) scale(1.04)'; setTimeout(function () { logo.style.transform = ''; }, 500); }, 250);
+    }; pre.src = nuovo;
+  }
   function festa(logo) {
-    neve(12); slitta(); messaggio();
+    logoNatale(logo); neve(12); slitta(); messaggio();
     try { navigator.vibrate && navigator.vibrate([60, 80, 60, 80, 200]); } catch (e) {}
     try { localStorage.setItem(KEY, anno); } catch (e) {}
   }
   function avvia() {
     var logo = document.querySelector('img.logo'); if (!logo) return;
+    try { if (localStorage.getItem(KEY) == anno) logoNatale(logo); } catch (e) {}
     var n = 0, t = 0;
     logo.addEventListener('click', function () {
       var ora = Date.now(); n = ora - t < 700 ? n + 1 : 1; t = ora;
