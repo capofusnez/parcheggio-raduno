@@ -36,8 +36,8 @@ jobs:
           mkdir -p build/www
           cd build
           npm init -y > /dev/null
-          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 @capacitor/share@6 @capacitor/filesystem@6
-          cp ../index.html ../versione.js ../home.html ../iscrizione.html ../gara.html ../foto.html ../regolamento.html ../privacy.html ../manifest.webmanifest ../icon-192.png ../icon-512.png ../logo-rur.png ../locandina.jpg ../demo.js ../notifiche.js www/ && cp -r ../demo www/
+          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 @capacitor/share@6 @capacitor/filesystem@6 @capacitor/app@6
+          cp ../index.html ../versione.js ../home.html ../iscrizione.html ../gara.html ../foto.html ../regolamento.html ../privacy.html ../manifest.webmanifest ../icon-192.png ../icon-512.png ../logo-rur.png ../locandina.jpg ../demo.js ../notifiche.js ../deeplink.js www/ && cp -r ../demo www/
           echo "window.APP_VER=${{ github.run_number }};" > www/versione.js
 
       - name: Crea il progetto Android
@@ -68,6 +68,7 @@ jobs:
           done
           # schermo verticale
           sed -i 's#<activity#<activity android:screenOrientation="portrait"#' app/src/main/AndroidManifest.xml
+          sed -i 's#</activity>#    <intent-filter android:autoVerify="true">\n                <action android:name="android.intent.action.VIEW" />\n                <category android:name="android.intent.category.DEFAULT" />\n                <category android:name="android.intent.category.BROWSABLE" />\n                <data android:scheme="https" android:host="revveduprebels.pages.dev" />\n            </intent-filter>\n        </activity>#' app/src/main/AndroidManifest.xml
           sed -i 's#</manifest>#    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n</manifest>#' app/src/main/AndroidManifest.xml
 
       - name: Compila l'APK

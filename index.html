@@ -179,6 +179,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
   <p style="text-align:center">Qui si gestiscono ingressi, gara scarichi ed eventi dei Revved Up Rebels.<br>Per entrare usa il link personale che ti ha dato l'organizzatore: aprilo dal telefono oppure incollalo qui sotto.</p>
   <input id="linkIn" placeholder="Incolla qui il tuo link staff" autocomplete="off">
   <button class="btn w" id="linkGo">Entra nel box</button>
+  <button class="btn sec w" id="linkScan" style="margin-top:8px">📷 Inquadra il QR dello staff</button>
   <p class="note" id="setupErr"></p>
   <div class="mailbox">
     <h2>Sei un amministratore?</h2>
@@ -847,11 +848,11 @@ function apriPass(txt){const p3=String(txt).split('|');if(p3[0]!=='RUR'||p3.leng
   if(val(p,'entrato'))toast(name(p)+' ha già fatto il check-in alle '+(p.ora||'—'));
   try{navigator.vibrate&&navigator.vibrate([40,40,40])}catch(x){}
   mode==='gara'?openDb(p):openIn(p);return true}
-let scanStream=null,scanOn=false,detector=null;
-async function startScan(){
+let scanStream=null,scanOn=false,detector=null,scanLogin=false;
+async function startScan(e,login){scanLogin=!!login;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Fotocamera non disponibile: usa la ricerca');return}
   try{scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})}catch(x){toast('Permesso fotocamera negato: usa la ricerca');return}
-  $('scanV').srcObject=scanStream;await $('scanV').play().catch(()=>{});$('dScan').showModal();scanOn=true;$('scanTxt').textContent='Inquadra il QR del pass';
+  $('scanV').srcObject=scanStream;await $('scanV').play().catch(()=>{});$('dScan').showModal();scanOn=true;$('scanTxt').textContent=scanLogin?'Inquadra il QR dello staff (Menu → Condividi)':'Inquadra il QR del pass';
   if('BarcodeDetector' in window){try{detector=new BarcodeDetector({formats:['qr_code']})}catch(x){detector=null}}
   if(!detector&&!window.jsQR){await new Promise(ok=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';sc.onload=sc.onerror=ok;document.head.appendChild(sc)})}
   const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
@@ -859,11 +860,12 @@ async function startScan(){
     if(v.readyState>=2){let txt='';
       try{if(detector){const r=await detector.detect(v);if(r[0])txt=r[0].rawValue}
         else if(window.jsQR){const w=Math.min(640,v.videoWidth),h=Math.round(w*v.videoHeight/v.videoWidth);cv.width=w;cv.height=h;cx.drawImage(v,0,0,w,h);const r=jsQR(cx.getImageData(0,0,w,h).data,w,h);if(r)txt=r.data}}catch(x){}
-      if(txt){if(txt.startsWith('RUR|')){stopScan();apriPass(txt);return}$('scanTxt').textContent='Questo non è un pass Revved Up Rebels'}}
+      if(txt){if(scanLogin){if(/[#&]s=[^&]+&k=/.test(txt)){stopScan();$('linkIn').value=txt;$('linkGo').click();return}$('scanTxt').textContent=/iscrizione/.test(txt)?'Questo è il QR per le iscrizioni: serve quello Ingresso o Gara':'Questo non è un QR dello staff'}
+        else if(txt.startsWith('RUR|')){stopScan();apriPass(txt);return}else $('scanTxt').textContent='Questo non è un pass Revved Up Rebels'}}
     requestAnimationFrame(tick)};
   tick()}
 function stopScan(){scanOn=false;try{scanStream&&scanStream.getTracks().forEach(t=>t.stop())}catch(x){}scanStream=null;if($('dScan').open)$('dScan').close()}
-$('scanBtn').onclick=startScan;$('scanX').onclick=stopScan;$('dScan').addEventListener('close',()=>{if(scanOn)stopScan()});
+$('scanBtn').onclick=startScan;$('linkScan').onclick=e=>startScan(e,true);$('scanX').onclick=stopScan;$('dScan').addEventListener('close',()=>{if(scanOn)stopScan()});
 
 /* ---------- risultati contest ---------- */
 let votiTxt='';
@@ -888,5 +890,6 @@ show();
     document.body.prepend(b)}).catch(()=>{})})();
 }
 </script>
+<script src="deeplink.js"></script>
 </body>
 </html>

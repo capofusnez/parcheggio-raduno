@@ -45,8 +45,8 @@ jobs:
           mkdir -p build/www
           cd build
           npm init -y > /dev/null
-          npm install --no-audit --no-fund @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/local-notifications@8 @capacitor/share@8 @capacitor/filesystem@8
-          cp ../index.html ../home.html ../iscrizione.html ../gara.html ../foto.html ../regolamento.html ../privacy.html ../manifest.webmanifest ../icon-192.png ../icon-512.png ../logo-rur.png ../locandina.jpg ../demo.js ../notifiche.js www/ && cp -r ../demo www/
+          npm install --no-audit --no-fund @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/local-notifications@8 @capacitor/share@8 @capacitor/filesystem@8 @capacitor/app@8
+          cp ../index.html ../home.html ../iscrizione.html ../gara.html ../foto.html ../regolamento.html ../privacy.html ../manifest.webmanifest ../icon-192.png ../icon-512.png ../logo-rur.png ../locandina.jpg ../demo.js ../notifiche.js ../deeplink.js www/ && cp -r ../demo www/
           # versione dello Store: niente avviso di aggiornamento via APK (gli aggiornamenti arrivano dal Play Store)
           echo "window.APP_VER=${{ github.run_number }};window.APP_STORE='play';" > www/versione.js
 
@@ -77,6 +77,7 @@ jobs:
             cp "$dir/ic_launcher.png" "$dir/ic_launcher_round.png"
             cp "$dir/ic_launcher.png" "$dir/ic_launcher_foreground.png"
           done
+          sed -i 's#</activity>#    <intent-filter android:autoVerify="true">\n                <action android:name="android.intent.action.VIEW" />\n                <category android:name="android.intent.category.DEFAULT" />\n                <category android:name="android.intent.category.BROWSABLE" />\n                <data android:scheme="https" android:host="revveduprebels.pages.dev" />\n            </intent-filter>\n        </activity>#' app/src/main/AndroidManifest.xml
           sed -i 's#</manifest>#    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n</manifest>#' app/src/main/AndroidManifest.xml
 
       - name: Compila e firma l'AAB

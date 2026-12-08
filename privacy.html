@@ -79,5 +79,6 @@ a{color:#ddd}
   b.addEventListener('click',e=>{let ref='';try{ref=document.referrer?new URL(document.referrer).origin:''}catch(x){}
     if(history.length>1&&ref===location.origin){e.preventDefault();history.back()}});})();
 </script>
+<script src="deeplink.js"></script>
 </body>
 </html>

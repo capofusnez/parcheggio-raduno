@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "it.capofusnez.parcheggioraduno",
+      "sha256_cert_fingerprints": ["CF:7E:36:F0:1B:CF:EC:8F:F9:09:4E:87:58:FB:00:C9:73:52:1A:DD:95:4B:D9:32:3F:CF:5F:97:AD:21:E1:30"]
+    }
+  }
+]
