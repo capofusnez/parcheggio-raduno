@@ -72,7 +72,7 @@
   function suona(buffer, vol, da) {
     var ac = audio(); if (!ac || !buffer) return null;
     var src = ac.createBufferSource(); src.buffer = buffer;
-    var g = ac.createGain(); g.gain.value = vol || 0.9;
+    var g = ac.createGain(); g.gain.setValueAtTime(0, ac.currentTime); g.gain.linearRampToValueAtTime(vol || 0.9, ac.currentTime + 0.06);
     var cv = ac.createConvolver(); cv.buffer = riverbero(ac); var wg = ac.createGain(); wg.gain.value = 0.18;
     src.connect(g); g.connect(ac.destination); src.connect(cv); cv.connect(wg); wg.connect(ac.destination);
     src.start(0, da || 0);
@@ -108,22 +108,26 @@
   /* ---------- 1) rombo: tieni premuto il logo ---------- */
   function giriRombo(t) {   // t in secondi dalla pressione
     var el = t * 1000;
-    if (el < 1100) return 900 + Math.max(0, Math.sin(el / 1100 * Math.PI * 2)) * 2600;   // due colpi di gas
+    if (el < 250) return 900;                                                             // minimo
+    if (el < 1100) return 900 + Math.max(0, Math.sin((el - 250) / 850 * Math.PI * 2)) * 2600; // due colpi di gas
     if (el < 3000) return 900 + Math.pow((el - 1100) / 1900, 1.4) * 8100;               // su fino in fondo
     if (el < 3180) return 9500; if (el < 3350) return 2600; if (el < 3500) return 6200;  // BRAAAP
     return Math.max(950, 3000 - (el - 3500) * 2.4);                                      // rilascio
   }
   var BANG_ROMBO = [3.56, 3.71, 3.83, 4.02];
+  function preparaRombo() { try { return genera(4.6, giriRombo, function (t) { return t > 3.5 && t < 4.15; }, BANG_ROMBO.map(function (x) { return [x, 0.8 + Math.random() * 0.4]; })); } catch (e) { return null; } }
   function rombo(logo) {
-    logo.style.webkitTouchCallout = 'none'; logo.style.userSelect = 'none'; logo.draggable = false;
+    logo.style.webkitTouchCallout = 'none'; logo.style.userSelect = 'none'; logo.style.webkitUserSelect = 'none'; logo.style.touchAction = 'none'; logo.draggable = false;
+    logo.addEventListener('dragstart', function (e) { e.preventDefault(); });
     logo.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     var t0 = 0, raf = 0, snd = null, buf = null, fatto = false, tPrem = 0;
     function giu() {
+      if (t0) return;
       t0 = Date.now(); fatto = false; snd = null; audio();
-      if (!buf) try { buf = genera(4.6, giriRombo, function (t) { return t > 3.5 && t < 4.15; }, BANG_ROMBO.map(function (x) { return [x, 0.8 + Math.random() * 0.4]; })); } catch (e) { buf = null; }
+      if (!buf) buf = preparaRombo();
       (function loop() {
         var el = Date.now() - t0, k = Math.min(1, el / 3000);
-        if (!snd && el > 300 && buf) snd = suona(buf, 0.95, el / 1000);
+        if (!snd && el > 180 && buf) snd = suona(buf, 0.95, el / 1000);
         trema(k > .3 ? k * 7 : 0); logo.style.transform = 'scale(' + (1 + k * .06) + ')';
         if (k > .3 && Math.random() < .15) vib(20 + k * 40);
         if (k >= 1) { esplodi(); return; }
@@ -136,14 +140,15 @@
       var n = 0, sI = setInterval(function () { trema(16 - n * 1.4); if (++n > 10) { clearInterval(sI); trema(0); } }, 35);
       scritta('BRAAAP!', '🔥 Revved Up Rebels 🔥'); fiamme();
       BANG_ROMBO.forEach(function (x) { setTimeout(function () { vib(60); fumata(); }, (x - 3) * 1000); });
-      snd = null; buf = null;   // il suono finisce da solo; al prossimo giro se ne genera uno nuovo (scoppi diversi)
+      snd = null; buf = null; setTimeout(function () { if (!buf) buf = preparaRombo(); }, 2500);   // scoppi diversi al prossimo giro
     }
     function su() {
       if (!t0) return; tPrem = Date.now() - t0; t0 = 0; cancelAnimationFrame(raf); trema(0); logo.style.transform = '';
       if (snd) { snd.stop(.06); snd = null; if (tPrem > 1200) soloBang(2); }
     }
-    logo.addEventListener('pointerdown', giu);
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { logo.addEventListener(ev, su); });
+    logo.addEventListener('pointerdown', function (e) { if (e.button > 0) return; try { logo.setPointerCapture(e.pointerId); } catch (x) {} giu(); });
+    setTimeout(function () { if (!buf) buf = preparaRombo(); }, 1500);   // preparato prima, così la pressione parte subito
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { logo.addEventListener(ev, su); });
   }
 
   /* ---------- 2) contagiri: 7 tocchi sulla data ---------- */
