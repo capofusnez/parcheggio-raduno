@@ -38,14 +38,14 @@ const rows = persone.map((p, i) => {
 });
 
 const eventi = {
-  ev1: { id: 'ev1', nome: 'Rebels Xmas Meet', data: plus(7), ora: '17:00', luogo: 'Piazzale del Centro Commerciale, Pordenone', prezzo: 10, prezzoScarichi: 5,
+  ev1: { id: 'ev1', nome: 'Demo Xmas Meet', data: plus(7), ora: '17:00', luogo: 'Piazzale del Centro Commerciale, Pordenone', prezzo: 10, prezzoScarichi: 5,
     chiuse: false, locandina: 'locandina.jpg', info: 'Food truck: panini e birra artigianale\nSponsor: Officina Demo Motorsport\nProgramma: 17:00 ingresso · 19:00 gara scarichi · 21:00 premiazione',
     instagram: 'revveduprebels', fotografi: '', classifica: 'live', contest: 'voto', r: 'pubr1', maxIscritti: 12,
     sponsor: [{ n: 'Officina Demo Motorsport', u: 'https://example.com', logo: 'drive:SPONSOR0xxxxxxxxxxxxxxxxx' }, { n: 'Autolavaggio Splash', u: '', logo: 'drive:SPONSOR1xxxxxxxxxxxxxxxxx' }, { n: 'Bar La Sosta', u: 'https://example.com', logo: 'drive:SPONSOR2xxxxxxxxxxxxxxxxx' }] },
   ev2: { id: 'ev2', nome: 'Rebels Summer Night', data: plus(1), ora: '20:30', luogo: 'Parcheggio Fiera, Udine', prezzo: 5, prezzoScarichi: 0,
     chiuse: false, locandina: '', info: '', instagram: '', fotografi: '', classifica: 'off', contest: 'off', r: 'pubr2' },
   ev0: { id: 'ev0', nome: 'Rebels Autumn Meet', data: plus(-40), ora: '16:00', luogo: 'Area Eventi, Sacile', prezzo: 5, prezzoScarichi: 5,
-    chiuse: true, locandina: '', info: '', instagram: 'revveduprebels', fotografi: 'https://drive.google.com/drive/folders/DEMOFOLDERxxxxxxxxxx', classifica: 'fine', contest: 'fine', r: 'pubr0', archiviato: true },
+    chiuse: true, locandina: '', info: '', instagram: 'DemoDemo', fotografi: 'https://drive.google.com/drive/folders/DEMOFOLDERxxxxxxxxxx', classifica: 'fine', contest: 'fine', r: 'pubr0', archiviato: true },
 };
 const pub = e => { const o = Object.assign({}, e); if (e.maxIscritti) o.occupati = rows.filter(r => !r.stato).length; o.classificaLive = e.classifica === 'live'; o.votoAttivo = e.contest === 'voto'; if (e.archiviato) o.chiuse = true; return o; };
 const lista = (admin) => Object.values(eventi).filter(e => admin || !e.archiviato).map(e => Object.assign(pub(e), { iscritti: e.id === 'ev1' ? rows.length : e.id === 'ev0' ? 38 : 4, creato: 1 }));
