@@ -75,6 +75,7 @@ function creaLink() {
 function autorizza() {
   cartellaFoto_();
   UrlFetchApp.fetch('https://raw.githubusercontent.com/capofusnez/parcheggio-raduno/main/README.md', { muteHttpExceptions: true });
+  try { Logger.log('Alias Gmail disponibili come mittente: ' + (GmailApp.getAliases().join(', ') || 'nessuno')); } catch (x) {}
   Logger.log('Email: ' + MailApp.getRemainingDailyQuota() + ' invii disponibili oggi (serve per il codice di accesso).');
   Logger.log('Cartella "' + CARTELLA_FOTO + '" pronta nel tuo Drive.');
   Logger.log('Autorizzato. Ora: Gestisci deployment → matita → Nuova versione → Esegui il deployment.');
@@ -196,6 +197,7 @@ function gestisci_(p) {
     if (p.a === 'accessoNuovo') return admin ? nuovoAccesso_(p) : { ok: false, errore: 'permesso' };
     if (p.a === 'accessoVia') return admin ? togliAccesso_(p) : { ok: false, errore: 'permesso' };
     if (p.a === 'emailAdmin') return admin ? emailAdmin_(p) : { ok: false, errore: 'permesso' };
+    if (p.a === 'mittente') return admin ? mittente2_(p) : { ok: false, errore: 'permesso' };
     if (p.a === 'sponsorLogo') return admin ? logoSponsor_(p) : { ok: false, errore: 'permesso' };
     var tutti = eventi_();
     CUR_EV = tutti[String(p.e || '')] || primoEvento_(tutti);
@@ -689,7 +691,8 @@ function votiEvento_() {
 }
 function candidati_(p) {
   var d = righe_(), m = d.m, entrati = d.v.filter(function (r) { return flag_(r, m, 'entrato'); });
-  var lista = (entrati.length ? entrati : d.v).filter(function (r) { return String(r[m.id] || ''); }).map(function (r) {
+  var confermati = d.v.filter(function (r) { return !(m.stato >= 0 && stato_(r[m.stato])); });   // niente in attesa, scartati o annullati
+  var lista = (entrati.length ? entrati : confermati).filter(function (r) { return String(r[m.id] || ''); }).map(function (r) {
     return { id: String(r[m.id]), chi: etichetta_(r, m), auto: String(m.auto >= 0 ? r[m.auto] : '').trim(),
       foto: m.fotoAuto >= 0 ? fotoId_(String(r[m.fotoAuto] || '').split(/[,\s]+/)[0]) : '' };
   });
@@ -966,7 +969,7 @@ function confermaIscritto_(p) {
       var dep = PropertiesService.getScriptProperties().getProperty('ID_APP_WEB') || String(p.s || '');
       var link = 'https://revveduprebels.pages.dev/iscrizione#s=' + encodeURIComponent(dep) + '&e=' + encodeURIComponent(CUR_EV.id) + '&r=' + encodeURIComponent(CUR_EV.r || '');
       var quando = [CUR_EV.data ? Utilities.formatDate(new Date(CUR_EV.data + 'T12:00:00'), Session.getScriptTimeZone(), 'dd/MM/yyyy') : '', CUR_EV.ora || '', CUR_EV.luogo || ''].filter(String).join(' · ');
-      MailApp.sendEmail({ to: dati.email, subject: '🏁 Sei stato selezionato: ' + CUR_EV.nome, name: 'Revved Up Rebels',
+      inviaMail_({ to: dati.email, subject: '🏁 Sei stato selezionato: ' + CUR_EV.nome,
         htmlBody: '<div style="font-family:Arial,sans-serif;font-size:15px;color:#222">Ciao ' + dati.nome.replace(/</g, '') + ',<br><br>' +
           'lo staff ha confermato la tua iscrizione a <b>' + String(CUR_EV.nome).replace(/</g, '') + '</b>' + (quando ? ' (' + quando.replace(/</g, '') + ')' : '') + ' con la tua <b>' + dati.auto.replace(/</g, '') + '</b>.<br><br>' +
           'Apri la pagina dell\'evento dallo stesso telefono con cui ti sei iscritto: trovi il <b>pass con il QR</b> da mostrare all\'ingresso e la card <b>SELEZIONATO</b> da condividere nelle storie.<br><br>' +
@@ -1006,7 +1009,7 @@ function accessoDa_(k) {
 }
 function chiaveAccesso_() { return (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''); }
 function elencoAccessi_() {
-  return { ok: true, admin: adminEmails_(), accessi: accessi_().map(function (a) { return { id: a.id, n: a.n, r: a.r, tipo: a.tipo, c: a.c, u: a.u || 0 }; }).reverse() };
+  return { ok: true, admin: adminEmails_(), mittente: mittente_(), accessi: accessi_().map(function (a) { return { id: a.id, n: a.n, r: a.r, tipo: a.tipo, c: a.c, u: a.u || 0 }; }).reverse() };
 }
 // nuova persona dello staff con il suo link personale
 function nuovoAccesso_(p) {
@@ -1034,6 +1037,29 @@ function adminEmails_() {
   var io = ''; try { io = String(Session.getEffectiveUser().getEmail() || '').toLowerCase(); } catch (x) {}
   return io ? [io] : [];
 }
+/* ---------- mail in uscita ----------
+   Se è impostato un mittente (es. noreply.revveduprebels@gmail.com aggiunto in Gmail come "Invia messaggi come"),
+   le mail partono da quell'indirizzo e la Gmail personale non compare. Altrimenti partono dall'account dello script. */
+function mittente_() { return String(PropertiesService.getScriptProperties().getProperty('MAIL_DA') || '').trim(); }
+function inviaMail_(o) {   // o: { to, subject, htmlBody, body }
+  var da = mittente_(), testo = o.body || String(o.htmlBody || '').replace(/<br\s*\/?>/g, '\n').replace(/<[^>]+>/g, '');
+  if (da) {
+    try { GmailApp.sendEmail(o.to, o.subject, testo, { from: da, name: 'Revved Up Rebels', replyTo: da, htmlBody: o.htmlBody }); return da; } catch (x) {}
+  }
+  MailApp.sendEmail({ to: o.to, subject: o.subject, name: 'Revved Up Rebels', htmlBody: o.htmlBody, body: testo });
+  return 'script';
+}
+// imposta il mittente: deve essere tra gli alias "Invia messaggi come" della Gmail dello script
+function mittente2_(p) {
+  var em = String(p.mail || '').trim().toLowerCase(), pr = PropertiesService.getScriptProperties();
+  if (!em) { pr.deleteProperty('MAIL_DA'); return { ok: true, mittente: '' }; }
+  if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(em)) return { ok: false, errore: 'Email non valida' };
+  var al = []; try { al = GmailApp.getAliases().map(function (x) { return String(x).toLowerCase(); }); } catch (x) { return { ok: false, errore: 'Prima esegui autorizza nello script (permesso Gmail)' }; }
+  if (al.indexOf(em) < 0) return { ok: false, errore: 'Questo indirizzo non è ancora tra gli "Invia messaggi come" della Gmail dello script' };
+  pr.setProperty('MAIL_DA', em);
+  if (String(p.prova) === '1') { var me = Session.getEffectiveUser().getEmail(); inviaMail_({ to: me, subject: 'Prova mittente Revved Up Rebels', htmlBody: 'Questa mail è partita da <b>' + em + '</b>. Funziona! 🔥' }); }
+  return { ok: true, mittente: em };
+}
 function emailAdmin_(p) {
   var l = String(p.lista || '').split(/[,\s;]+/).map(function (x) { return x.trim().toLowerCase(); })
     .filter(function (x) { return /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(x); }).slice(0, 10);
@@ -1049,7 +1075,7 @@ function mandaCodice_(p) {
   var cod = String(Math.floor(100000 + Math.random() * 900000));
   c.put('COD_' + email, JSON.stringify({ cod: cod, tent: 0 }), 600);
   c.put('COD_ATTESA_' + email, '1', 60);
-  MailApp.sendEmail({ to: email, subject: 'Codice di accesso Revved Up Rebels: ' + cod,
+  inviaMail_({ to: email, subject: 'Codice di accesso Revved Up Rebels: ' + cod,
     body: 'Il tuo codice per entrare come amministratore è: ' + cod + '\n\nVale 10 minuti. Se non l\'hai chiesto tu, ignora questa email: senza il codice nessuno può entrare.\n\nRevved Up Rebels' });
   return { ok: true };
 }

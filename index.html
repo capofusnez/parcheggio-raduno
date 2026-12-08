@@ -108,6 +108,33 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:6;box-shadow:0 6px 20px #0008;border-radius:99px;padding:14px 22px}
 dialog{border:0;border-radius:18px;padding:0;width:min(520px,94vw);max-height:92vh;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #000a}
 dialog::backdrop{background:#000c}
+#dSel{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0;background:var(--bg)}
+#dSel .shead{position:sticky;top:0;z-index:2;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 14px 8px;border-bottom:1px solid var(--line)}
+#dSel .shead h2{margin:0;font:800 30px/1 "Barlow Condensed",sans-serif;letter-spacing:.5px}
+#dSel .ssub{color:var(--mut);font-size:14px;margin:4px 0 10px}
+#dSel .stabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#dSel .stabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;min-height:46px;font:700 15px Barlow,sans-serif}
+#dSel .stabs button b{display:block;font:800 22px/1 "Barlow Condensed",sans-serif}
+#dSel .stabs button.on{border-color:var(--red);background:#2a1214}
+#dSel .sbarra{height:8px;border-radius:6px;background:var(--card);overflow:hidden;margin-top:10px}#dSel .sbarra i{display:block;height:100%;background:var(--ok)}
+#dSel .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding:12px 14px calc(90px + env(safe-area-inset-bottom))}
+.scard{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.scard .ph{aspect-ratio:4/3;background:#000 center/cover no-repeat;position:relative}
+.scard .ph span{position:absolute;inset:auto 8px 8px auto;background:#000a;border-radius:8px;padding:2px 8px;font-size:12px}
+.scard .bd{padding:10px 12px;flex:1}
+.scard h4{margin:0;font:800 22px/1.05 "Barlow Condensed",sans-serif}
+.scard .mt{color:var(--mut);font-size:14px;margin-top:3px}
+.scard .mt a{color:#ff8a8f;text-decoration:none}
+.scard .warn{margin-top:6px;font-size:13px;color:#ffcf5a}
+.scard .ac{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 12px 12px}
+.scard .ac .btn{min-height:46px;font-size:16px}
+.scard.fatto{opacity:.45;pointer-events:none;transition:opacity .3s}
+#dSel .sfoot{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);display:flex;gap:8px}
+#dSel input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);min-height:46px}
+#dSel .sfoot .btn,a.btn{display:grid;place-items:center;text-decoration:none}
+.scard .ph img{width:100%;height:100%;object-fit:cover;display:block}
+#dSel .vuoto{grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 10px;font-size:16px}
+.selBan{display:flex;align-items:center;gap:10px;margin:8px 0 0;padding:10px 12px;border-radius:12px;background:#2a2410;border:1px solid #6b5a1a;color:#ffdf7a;font-weight:700;cursor:pointer}
 .dl{padding:18px}
 .dl h2{margin:0;font-size:28px;line-height:1.1}
 .dl .car{margin:2px 0 14px}
@@ -202,7 +229,8 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
   <div class="top"><img class="logo-rur" src="logo-rur.png" alt="Revved Up Rebels"><span style="flex:1"></span><a class="ico" id="homeBtn" href="home" aria-label="Home pubblica" title="Home pubblica" style="display:grid;place-items:center;text-decoration:none">🏠</a><button class="ico" id="menuBtn" aria-label="Menu">☰</button></div>
   <div><span class="mode" id="modeTag">INGRESSO</span> <span class="mode iscr" id="iscrTag"></span><button class="evbtn" id="evBtn" aria-label="Cambia evento"><h1 id="titolo">Rebels Xmas Meet</h1><span class="evsub" id="evSub"></span></button></div>
   <div class="sub"><span class="dot wait" id="dot"></span><span id="stato">Collegamento…</span></div>
-  <div class="stats" id="stats"></div>
+  <div class="selBan" id="selBan" hidden></div>
+<div class="stats" id="stats"></div>
 </header>
 <div class="bar">
   <div style="display:flex;gap:8px"><input id="q" type="search" placeholder="Cerca targa, nome, auto o Instagram…" autocomplete="off" enterkeyhint="search" style="flex:1"><button class="btn" id="scanBtn" type="button" style="flex:none;padding:0 16px;font-size:15px" aria-label="Scansiona pass">📷 Pass</button></div>
@@ -218,6 +246,16 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
 <div class="toast" id="toast" popover="manual"><span id="tmsg"></span><button id="undo">Annulla</button></div>
 
 <!-- ingresso: domande al cancello -->
+<dialog id="dSel">
+  <div class="shead"><div style="display:flex;align-items:center;gap:10px"><h2 style="flex:1">🏁 Selezioni</h2><button class="ico" id="selClose" aria-label="Chiudi">✕</button></div>
+    <div class="ssub" id="selSub"></div>
+    <div class="stabs" id="selTabs"><button data-t="att" class="on"><b id="selNA">0</b>⏳ Da valutare</button><button data-t="ok"><b id="selNO">0</b>✅ Selezionati</button><button data-t="no"><b id="selNN">0</b>❌ Scartati</button></div>
+    <div class="sbarra" id="selBar" hidden><i></i></div>
+    <input id="selQ" placeholder="Cerca nome, auto, targa o Instagram…" style="margin-top:10px">
+  </div>
+  <div class="sgrid" id="selGrid"></div>
+  <div class="sfoot"><a class="btn sec" id="selDir" target="_blank" rel="noopener" style="flex:1" hidden>📁 Card su Drive</a><button class="btn sec" id="selClose2" style="flex:1">Chiudi</button></div>
+</dialog>
 <dialog id="dCard"><form method="dialog" class="dl" style="text-align:center">
   <h3>Card SELEZIONATO</h3><img id="cardImg" alt="Card" style="width:100%;max-height:60vh;object-fit:contain;border-radius:12px;background:#000">
   <div class="note" style="margin:8px 0">Salvata anche nella cartella Drive dell'evento, in "Card selezionati".</div>
@@ -385,7 +423,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
   </div>
   <div class="sect" id="lsSect">
     <h3>Liste</h3>
-    <div class="acts" style="justify-content:flex-start;margin-top:0"><button type="button" class="btn sec" id="votiBtn">🏆 Risultati contest</button><button type="button" class="btn sec" id="statsBtn">📊 Statistiche</button><button type="button" class="btn sec" id="accBtn">👥 Accessi</button><button type="button" class="btn sec" id="updBtn">🔄 Aggiorna server</button></div>
+    <div class="acts" style="justify-content:flex-start;margin-top:0"><button type="button" class="btn sec" id="votiBtn">🏆 Risultati contest</button><button type="button" class="btn sec" id="selBtn">🏁 Selezioni</button><button type="button" class="btn sec" id="statsBtn">📊 Statistiche</button><button type="button" class="btn sec" id="accBtn">👥 Accessi</button><button type="button" class="btn sec" id="updBtn">🔄 Aggiorna server</button></div>
     <div class="note">Aprono l'elenco dell'evento scelto, da leggere o mandare su WhatsApp.</div>
     <div class="acts" style="justify-content:flex-start"><button type="button" class="btn sec" id="copyScar">Classifica scarichi</button><button type="button" class="btn sec" id="copyFoto">📸 Chi vuole le foto con le pin-up</button></div>
   </div>
@@ -544,6 +582,8 @@ function renderIngresso(){
   $('stats').style.setProperty('--n',st.length);
   $('stats').innerHTML=st.map(([f,v,l])=>`<div class="st${filter===f&&l!==W.tot?' on':''}" data-f="${f}"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
   chips();
+  {const nd=rows.filter(p=>stato(p)==='DA_CONFERMARE').length,b=$('selBan');
+   if(b){b.hidden=!(ruolo==='admin'&&(cfg.conferma||nd));b.innerHTML=`<span style="flex:1">⏳ ${nd} iscrizion${nd===1?'e':'i'} da valutare</span><span>Apri selezioni →</span>`}}
   let list=rows.filter(FILT.ingresso[filter][1]).filter(matchQ);
   list=filter==='attesa'?list.sort((a,b)=>(a.attesa||1e9)-(b.attesa||1e9)):list.sort(byName);
 
@@ -637,6 +677,41 @@ $('fIn').onsubmit=e=>{e.preventDefault();const p=cur,was={entrato:!!val(p,'entra
 $('inOut').onclick=()=>{const p=cur;write(p.id,'entrato',0);$('dIn').close();commit();toast(`${name(p)}: check-in annullato`,()=>{write(p.id,'entrato',1);commit()})};
 $('inClose').onclick=()=>$('dIn').close();
 $('inAnn').onclick=()=>{const p=cur,prima=stato(p);$('dIn').close();ask('Annullare l\'iscrizione?',`${name(p)} esce dalla lista${cfg.maxIscritti?' e il posto passa al primo in lista d\'attesa':''}. Puoi riattivarla in seguito con il check-in.`,'Annulla iscrizione').then(y=>{if(!y)return;write(p.id,'stato','ANNULLATO');commit();toast(`${name(p)}: iscrizione annullata`,()=>{write(p.id,'stato',prima);commit()})})};
+/* ---------- pagina Selezioni (solo admin) ---------- */
+let selTab='att',selDir='';
+const fotoSel=p=>{const f=String(p.fotoAuto||'');if(/^demo\//.test(f))return [f];const id=driveId(f);return id?['https://drive.google.com/thumbnail?id='+id+'&sz=w600','https://lh3.googleusercontent.com/d/'+id+'=w600']:[]};
+function fotoAlt(i){const l=JSON.parse(i.dataset.alt||'[]');if(l.length){i.src=l.shift();i.dataset.alt=JSON.stringify(l)}else i.replaceWith(Object.assign(document.createElement('div'),{textContent:'🚗',style:'display:grid;place-items:center;height:100%;font-size:54px'}))}
+function apriSel(){selTab=rows.some(p=>stato(p)==='DA_CONFERMARE')?'att':'ok';$('selQ').value='';paintSel();$('dMenu').open&&$('dMenu').close();$('dSel').showModal()}
+function paintSel(){
+  const att=rows.filter(p=>stato(p)==='DA_CONFERMARE'),ok=rows.filter(p=>!stato(p)),no=rows.filter(p=>stato(p)==='RIFIUTATO');
+  $('selNA').textContent=att.length;$('selNO').textContent=ok.length;$('selNN').textContent=no.length;
+  document.querySelectorAll('#selTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===selTab));
+  const max=+cfg.maxIscritti||0;$('selSub').textContent=(cfg.nome||'')+(max?` · ${ok.length} su ${max} posti`:` · ${ok.length} selezionati`)+(cfg.conferma?'':' · ⚠ conferma non attiva per questo evento');
+  $('selBar').hidden=!max;if(max)$('selBar').firstChild.style.width=Math.min(100,ok.length/max*100)+'%';
+  $('selDir').hidden=!selDir;if(selDir)$('selDir').href=selDir;
+  const q=$('selQ').value.trim().toLowerCase(),L=(selTab==='att'?att:selTab==='ok'?ok:no).filter(p=>!q||[name(p),carTxt(p),ig(p),p.gruppo].join(' ').toLowerCase().includes(q)).sort(byName);
+  $('selGrid').innerHTML=L.length?L.map(p=>{const f=fotoSel(p),i=ig(p),n=String(p.note||'');
+    return `<div class="scard" data-id="${esc(p.id)}"><div class="ph">${f.length?`<img alt="" loading="lazy" src="${esc(f[0])}" data-alt='${esc(JSON.stringify(f.slice(1)))}' onerror="fotoAlt(this)">`:'<div style="display:grid;place-items:center;height:100%;font-size:54px">🚗</div>'}${val(p,'scarichi')?'<span>🔊 Gara</span>':''}</div>
+      <div class="bd"><h4>${esc(name(p))}</h4><div class="mt">${esc(carTxt(p))}</div><div class="mt">${i?`<a href="https://instagram.com/${esc(i.slice(1))}" target="_blank" rel="noopener">${esc(i)}</a>`:'senza Instagram'}${p.gruppo?' · '+esc(p.gruppo):''}</div>
+      ${/stesso telefono/.test(n)?`<div class="warn">⚠ ${esc(n.split(' · ').filter(x=>/stesso telefono/.test(x))[0].replace(/^⚠\s*/,''))}</div>`:''}</div>
+      <div class="ac">${selTab==='att'?'<button class="btn ok" data-a="ok">✅ Seleziona</button><button class="btn del" data-a="no">❌ Scarta</button>'
+        :selTab==='ok'?'<button class="btn" data-a="card">📸 Card</button><button class="btn sec" data-a="no">❌ Scarta</button>'
+        :'<button class="btn ok" data-a="ok">✅ Seleziona</button><button class="btn sec" data-a="att">↩ Rivaluta</button>'}</div></div>`}).join('')
+    :`<div class="vuoto">${selTab==='att'?'Nessuna iscrizione da valutare 🎉':selTab==='ok'?'Ancora nessun selezionato':'Nessuno scartato'}</div>`}
+$('selBtn').onclick=apriSel;$('selBan').onclick=apriSel;
+$('selClose').onclick=$('selClose2').onclick=()=>$('dSel').close();
+$('selQ').oninput=paintSel;
+$('selTabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;selTab=b.dataset.t;paintSel()};
+$('selGrid').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const c=b.closest('.scard'),p=rows.find(x=>x.id===c.dataset.id);if(!p)return;const a=b.dataset.a;
+  if(a==='card'){const w=attesaMsg('Preparo la card…');try{mostraCard(await cardSelezionato(p),p,selDir)}catch(x){toast('Card non riuscita')}w.remove();return}
+  if(a==='att'){c.classList.add('fatto');try{await callPost({a:'set',id:p.id,f:'stato',v:'DA_CONFERMARE',e:ev});p.stato='DA_CONFERMARE'}catch(x){toast('Non riuscito')}paintSel();render();return}
+  if(a==='no'){c.classList.add('fatto');try{await callPost({a:'confermaIscritto',id:p.id,ok:0,e:ev});p.stato='RIFIUTATO';toast(`${name(p)}: scartato`)}catch(x){c.classList.remove('fatto');toast('Non riuscito: '+(x.message||x));return}paintSel();render();return}
+  if(a==='ok'){c.classList.add('fatto');const w=attesaMsg('Seleziono '+name(p)+'…');
+    try{let card='';try{card=await cardSelezionato(p)}catch(x){}
+      const j=await callPost({a:'confermaIscritto',id:p.id,ok:1,e:ev,s:conn.s,card});p.stato='';if(j.cartella)selDir=j.cartella;
+      toast(`${name(p)}: selezionato`+(j.email?' · mail inviata':' · nessuna mail'));w.remove();paintSel();render();if(card)mostraCard(card,p,j.cartella)}
+    catch(x){w.remove();c.classList.remove('fatto');toast('Non riuscito: '+(x.message||x))}}};
+function attesaMsg(t){const w=document.createElement('div');w.className='cardwait';w.textContent=t;document.body.appendChild(w);return w}
 /* conferma dell'amministratore: card SELEZIONATO salvata su Drive + mail al partecipante */
 async function cardSelezionato(p){let foto=null;
   try{const j=await callPost({a:'fotoIscritto',id:p.id,e:ev});if(j.b64)foto='data:'+(j.tipo||'image/jpeg')+';base64,'+j.b64}catch(e){}
@@ -718,7 +793,7 @@ function applyRuolo(){const adm=ruolo==='admin';
   if(!adm&&shareM!=='iscrizione'&&shareM!==ruolo)shareM='iscrizione';
   $('copyScar').hidden=!adm;$('lsSect').querySelector('.note').hidden=!adm;
   if(ruolo==='ingresso'&&mode!=='ingresso')setMode('ingresso');
-  $('evNew').hidden=!adm;$('evForm').hidden=!adm;$('scanBtn').hidden=ruolo==='gara';$('votiBtn').hidden=!adm;$('statsBtn').hidden=!adm;$('accBtn').hidden=!adm;$('updBtn').hidden=!adm||!conn||conn.s==='DEMO';
+  $('evNew').hidden=!adm;$('evForm').hidden=!adm;$('scanBtn').hidden=ruolo==='gara';$('votiBtn').hidden=!adm;$('statsBtn').hidden=!adm;$('selBtn').hidden=!adm;$('accBtn').hidden=!adm;$('updBtn').hidden=!adm||!conn||conn.s==='DEMO';
   if(ruolo==='gara'&&mode!=='gara')setMode('gara');}
 $('fMenu').addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m){setMode(m.dataset.m);paintMenu();$('dMenu').close();return}
   const s=e.target.closest('[data-s]');if(s){shareM=s.dataset.s;paintMenu()}});
