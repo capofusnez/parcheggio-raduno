@@ -332,7 +332,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
     <label for="fPag">Ingresso</label><select id="fPag" class="sel"><option value="gratis">🆓 Gratuito</option><option value="donazione">🤝 Donazione libera</option><option value="quota">🎟 Contributo</option></select>
     <div class="note" id="fPagNote"></div>
     <div class="two" id="fPrezzi"><div><label for="fPrezzo" id="fPrezzoL">Donazione ingresso (€)</label><input id="fPrezzo" type="number" min="0" step="0.5" inputmode="decimal"></div><div><label for="fPrezzoS" id="fPrezzoSL">Donazione gara (€)</label><input id="fPrezzoS" type="number" min="0" step="0.5" inputmode="decimal"></div></div>
-    <button type="button" class="opt" id="fConf" style="margin-top:12px"><span class="ck"></span><div><b>Iscrizioni da confermare</b><span>Chi si iscrive aspetta l'ok dell'amministratore: solo dopo riceve il pass (e una mail) e la card SELEZIONATO</span></div></button>
+    <button type="button" class="opt" id="fConfIsc" style="margin-top:12px"><span class="ck"></span><div><b>Iscrizioni da confermare</b><span>Chi si iscrive aspetta l'ok dell'amministratore: solo dopo riceve il pass (e una mail) e la card SELEZIONATO</span></div></button>
     <label for="fMax">Posti massimi</label><input id="fMax" type="number" min="0" step="1" inputmode="numeric" placeholder="0 = senza limite">
     <div class="note">Quando i posti finiscono, chi si iscrive va in <b>lista d'attesa</b> ed entra da solo se qualcuno annulla. Lascia vuoto o 0 per nessun limite.</div>
     <label for="fInfo">Info utili (food truck, programma…)</label><textarea id="fInfo" rows="3" placeholder="Food truck: …&#10;Sponsor: …"></textarea>
@@ -826,7 +826,7 @@ $('logout').onclick=()=>{['conn','rows','queue','ev','eventi','ruolo','chiavi'].
 
 /* ---------- eventi ---------- */
 let evEdit=null,evChiuse=false,evConf=false;
-function paintConf(){$('fConf').classList.toggle('on',evConf);$('fConf').querySelector('.ck').textContent=evConf?'✓':''}
+function paintConf(){$('fConfIsc').classList.toggle('on',evConf);$('fConfIsc').querySelector('.ck').textContent=evConf?'✓':''}
 function paintEv(){const l=eventi.filter(x=>!x.archiviato).concat(eventi.filter(x=>x.archiviato));
   $('evList').innerHTML=l.map(x=>`<button type="button" class="evl${x.id===ev?' on':''}" data-ev="${esc(x.id)}" style="${x.archiviato?'opacity:.55':''}"><div style="flex:1"><b>${esc(x.nome)}</b><span>${esc([fmtData(x.data),x.luogo,x.iscritti!=null?x.iscritti+' iscritti':''].filter(Boolean).join(' · ')||'—')}</span></div><span class="tag ${x.archiviato?'np':x.chiuse?'np':'pg'}">${x.archiviato?'Archiviato':x.chiuse?'Chiuse':'Aperte'}</span></button>`).join('')||'<div class="note">Nessun evento.</div>'}
 function formEv(x){evEdit=x;$('evForm').style.display='';$('evFormT').textContent=x?'Modifica evento':'Nuovo evento';
@@ -926,7 +926,7 @@ $('evBtn').onclick=()=>{paintEv();if(ruolo==='admin')formEv(curEv());$('dEv').sh
 $('evClose').onclick=()=>$('dEv').close();
 $('evNew').onclick=()=>formEv(null);
 $('fChiuse').onclick=()=>{evChiuse=!evChiuse;paintChiuse()};
-$('fConf').onclick=()=>{evConf=!evConf;paintConf()};
+$('fConfIsc').onclick=()=>{evConf=!evConf;paintConf()};
 $('evList').onclick=e=>{const b=e.target.closest('[data-ev]');if(!b)return;if(b.dataset.ev!==ev){selEv(b.dataset.ev)}paintEv();if(ruolo==='admin')formEv(curEv());else $('dEv').close()};
 function selEv(id){ev=id;store.set('ev',ev);rows=[];lastSig='';const x=curEv();if(x)cfg=Object.assign({},cfg,x);render();refresh()}
 async function saveEv(extra){const d=Object.assign({a:'evento',id:evEdit?evEdit.id:'',nome:$('fNome').value.trim(),data:$('fData').value,ora:$('fOra').value.trim(),luogo:$('fLuogo').value.trim(),pag:$('fPag').value,prezzo:$('fPag').value==='gratis'?0:+$('fPrezzo').value||0,prezzoScarichi:$('fPag').value==='gratis'?0:+$('fPrezzoS').value||0,chiuse:evChiuse?1:0,info:$('fInfo').value,instagram:$('fIg').value.trim(),fotografi:$('fFot').value,classifica:evClass,contest:evVoto,risalva:1},extra||{});
