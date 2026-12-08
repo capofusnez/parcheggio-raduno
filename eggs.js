@@ -1,0 +1,136 @@
+/* Easter egg (per ora solo sul sito):
+   1) tieni premuto il logo 3 secondi -> il motore sale di giri e fa BRAAAP
+   2) tocca 7 volte la data di un evento -> contagiri in zona rossa con limitatore */
+(function () {
+  var C = window.Capacitor; if (C && C.isNativePlatform && C.isNativePlatform()) return;
+  var AC = null;
+  function audio() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; } return AC; }
+  function vib(p) { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+  /* motore sintetico: due dente di sega + distorsione, frequenza = giri */
+  function motore() {
+    var ac = audio(); if (!ac) return null;
+    var g = ac.createGain(); g.gain.value = 0;
+    var ws = ac.createWaveShaper(), cur = new Float32Array(256);
+    for (var i = 0; i < 256; i++) { var x = i / 128 - 1; cur[i] = Math.tanh(3 * x); } ws.curve = cur;
+    var lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
+    var o1 = ac.createOscillator(), o2 = ac.createOscillator(); o1.type = 'sawtooth'; o2.type = 'square';
+    o1.connect(ws); o2.connect(ws); ws.connect(lp); lp.connect(g); g.connect(ac.destination);
+    o1.start(); o2.start();
+    return {
+      set: function (rpm, vol) { var f = rpm / 60 * 2; o1.frequency.setTargetAtTime(f, ac.currentTime, .04); o2.frequency.setTargetAtTime(f * 1.01 / 2, ac.currentTime, .04); lp.frequency.setTargetAtTime(500 + rpm / 6, ac.currentTime, .05); g.gain.setTargetAtTime(vol, ac.currentTime, .05); },
+      stop: function (t) { g.gain.setTargetAtTime(0, ac.currentTime, (t || .15)); setTimeout(function () { try { o1.stop(); o2.stop(); } catch (e) {} }, 800); }
+    };
+  }
+  function scritta(txt, sub) {
+    var b = document.createElement('div');
+    b.innerHTML = '<div style="font:900 clamp(54px,16vw,110px)/1 \'Barlow Condensed\',Impact,sans-serif;letter-spacing:2px;color:#ffd23f;text-shadow:0 0 18px #ff5a1f,0 0 40px #e3262f,4px 4px 0 #000">' + txt + '</div>' + (sub ? '<div style="margin-top:8px;font:700 18px Barlow,system-ui,sans-serif;color:#f3efe9;text-shadow:0 2px 6px #000">' + sub + '</div>' : '');
+    b.style.cssText = 'position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.3) rotate(-8deg);opacity:0;z-index:10000;text-align:center;pointer-events:none;transition:transform .25s cubic-bezier(.2,1.6,.4,1),opacity .2s';
+    document.documentElement.appendChild(b);
+    requestAnimationFrame(function () { b.style.opacity = 1; b.style.transform = 'translate(-50%,-50%) scale(1) rotate(-8deg)'; });
+    setTimeout(function () { b.style.opacity = 0; setTimeout(function () { b.remove(); }, 300); }, 1800);
+  }
+  function fiamme() {
+    var c = document.createElement('div'); c.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:0;z-index:9999;pointer-events:none';
+    document.documentElement.appendChild(c);
+    for (var i = 0; i < 26; i++) {
+      var f = document.createElement('span'); f.textContent = i % 3 ? '🔥' : '💨';
+      var x = Math.random() * 100, d = 700 + Math.random() * 700;
+      f.style.cssText = 'position:absolute;bottom:-40px;left:' + x + '%;font-size:' + (26 + Math.random() * 30) + 'px;transition:transform ' + d + 'ms ease-out,opacity ' + d + 'ms';
+      c.appendChild(f);
+      (function (f) { requestAnimationFrame(function () { requestAnimationFrame(function () { f.style.transform = 'translateY(-' + (140 + Math.random() * 380) + 'px) scale(1.4)'; f.style.opacity = 0; }); }); })(f);
+    }
+    setTimeout(function () { c.remove(); }, 1600);
+  }
+  function trema(px) { document.body.style.transform = px ? 'translate(' + (Math.random() * 2 - 1) * px + 'px,' + (Math.random() * 2 - 1) * px + 'px)' : ''; }
+
+  /* ---------- 1) rombo: tieni premuto il logo ---------- */
+  function rombo(logo) {
+    logo.style.webkitTouchCallout = 'none'; logo.style.userSelect = 'none'; logo.draggable = false;
+    logo.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    var t0 = 0, raf = 0, eng = null, fatto = false;
+    function giu(e) {
+      t0 = Date.now(); fatto = false; eng = null;
+      (function loop() {
+        var el = Date.now() - t0, k = Math.min(1, el / 3000), rpm = 900 + k * k * 8100;
+        if (!eng && el > 300) eng = motore();
+        if (eng) eng.set(rpm, .05 + k * .2);
+        trema(k > .25 ? k * 7 : 0); logo.style.transform = 'scale(' + (1 + k * .06) + ')';
+        if (k > .2 && Math.random() < .15) vib(20 + k * 40);
+        if (k >= 1) { esplodi(); return; }
+        raf = requestAnimationFrame(loop);
+      })();
+    }
+    function esplodi() {
+      fatto = true; cancelAnimationFrame(raf); trema(0); logo.style.transform = '';
+      if (eng) { eng.set(9500, .32); var e2 = eng; setTimeout(function () { e2.set(2500, .25); }, 160); setTimeout(function () { e2.set(6000, .28); }, 320); setTimeout(function () { e2.stop(.3); }, 520); eng = null; }
+      vib([120, 40, 120, 40, 300]);
+      var n = 0, s = setInterval(function () { trema(16 - n * 1.4); if (++n > 10) { clearInterval(s); trema(0); } }, 35);
+      scritta('BRAAAP!', '🔥 Revved Up Rebels 🔥'); fiamme();
+    }
+    function su() {
+      if (!t0) return; t0 = 0; cancelAnimationFrame(raf); trema(0); logo.style.transform = '';
+      if (eng) { eng.stop(.25); eng = null; }
+    }
+    logo.addEventListener('pointerdown', giu);
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { logo.addEventListener(ev, su); });
+  }
+
+  /* ---------- 2) contagiri: 7 tocchi sulla data ---------- */
+  function contagiri() {
+    if (document.getElementById('rurTach')) return;
+    var o = document.createElement('div'); o.id = 'rurTach';
+    o.style.cssText = 'position:fixed;inset:0;z-index:10000;background:radial-gradient(circle at 50% 45%,#1d1d22 0,#050506 70%);display:grid;place-items:center;opacity:0;transition:opacity .25s';
+    var tacche = '', num = '';
+    for (var i = 0; i <= 90; i++) {
+      var a = (-225 + i * 3) * Math.PI / 180, big = i % 10 === 0, r1 = big ? 118 : 126, r2 = 138, red = i >= 70;
+      tacche += '<line x1="' + (150 + r1 * Math.cos(a)).toFixed(1) + '" y1="' + (150 + r1 * Math.sin(a)).toFixed(1) + '" x2="' + (150 + r2 * Math.cos(a)).toFixed(1) + '" y2="' + (150 + r2 * Math.sin(a)).toFixed(1) + '" stroke="' + (red ? '#e3262f' : '#f3efe9') + '" stroke-width="' + (big ? 4 : 1.6) + '"/>';
+      if (big) num += '<text x="' + (150 + 100 * Math.cos(a)).toFixed(1) + '" y="' + (150 + 100 * Math.sin(a) + 8).toFixed(1) + '" fill="' + (red ? '#e3262f' : '#f3efe9') + '" font-size="22" font-weight="800" text-anchor="middle" font-family="Barlow Condensed,Impact,sans-serif">' + (i / 10) + '</text>';
+    }
+    var ar = function (deg) { var a = deg * Math.PI / 180; return (150 + 132 * Math.cos(a)).toFixed(1) + ' ' + (150 + 132 * Math.sin(a)).toFixed(1); };
+    o.innerHTML = '<div style="text-align:center;width:min(86vw,380px)"><svg viewBox="0 0 300 300" style="width:100%;display:block">' +
+      '<circle cx="150" cy="150" r="146" fill="#0b0b0d" stroke="#2a2a30" stroke-width="4"/>' +
+      '<path d="M ' + ar(-15) + ' A 132 132 0 0 1 ' + ar(45) + '" stroke="#e3262f" stroke-width="10" fill="none" opacity=".55"/>' +
+      tacche + num +
+      '<text x="150" y="208" fill="#a7a3a0" font-size="13" text-anchor="middle" font-family="Barlow,sans-serif">x1000 r/min</text>' +
+      '<text id="rurRpm" x="150" y="245" fill="#f3efe9" font-size="30" font-weight="800" text-anchor="middle" font-family="Barlow Condensed,Impact,sans-serif">0</text>' +
+      '<g id="rurNeedle"><line x1="150" y1="150" x2="150" y2="28" stroke="#ff3b30" stroke-width="5" stroke-linecap="round"/><line x1="150" y1="150" x2="150" y2="176" stroke="#ff3b30" stroke-width="8" stroke-linecap="round"/></g>' +
+      '<circle cx="150" cy="150" r="13" fill="#1b1b1f" stroke="#e3262f" stroke-width="3"/>' +
+      '<circle id="rurShift" cx="150" cy="92" r="9" fill="#3a1012"/></svg>' +
+      '<div id="rurTachTxt" style="margin-top:14px;font:800 28px \'Barlow Condensed\',Impact,sans-serif;color:#f3efe9;min-height:34px"></div>' +
+      '<div style="margin-top:6px;font:14px Barlow,system-ui,sans-serif;color:#8d8984">Tocca per chiudere</div></div>';
+    document.documentElement.appendChild(o);
+    requestAnimationFrame(function () { o.style.opacity = 1; });
+    var nd = o.querySelector('#rurNeedle'), tx = o.querySelector('#rurRpm'), sh = o.querySelector('#rurShift'), msg = o.querySelector('#rurTachTxt');
+    var eng = motore(), t0 = performance.now(), raf, stop = false;
+    function giri(t) {
+      if (t < 2.6) { var k = t / 2.6; return 800 + Math.pow(k, 1.6) * 8200; }   // sale fino al limitatore
+      return 9000 - (Math.floor((t - 2.6) * 14) % 2) * 450;                        // limitatore
+    }
+    (function loop(now) {
+      if (stop) return;
+      var t = (now - t0) / 1000, rpm = giri(t);
+      nd.setAttribute('transform', 'rotate(' + (-135 + rpm / 1000 * 30) + ' 150 150)');
+      tx.textContent = Math.round(rpm / 10) * 10;
+      sh.setAttribute('fill', rpm > 8200 ? ((Math.floor(t * 10) % 2) ? '#ff3b30' : '#3a1012') : '#3a1012');
+      if (eng) eng.set(rpm, .08 + rpm / 9000 * .2);
+      if (t > 2.6) { msg.textContent = '🔴 ZONA ROSSA! 9000 giri 🔴'; msg.style.color = '#ff3b30'; trema(3); if (Math.random() < .3) vib(25); }
+      if (t > 5.5) { msg.textContent = '🔥 Rebels al limitatore 🔥'; }
+      raf = requestAnimationFrame(loop);
+    })(t0);
+    function chiudi() { stop = true; cancelAnimationFrame(raf); trema(0); if (eng) eng.stop(.4); o.style.opacity = 0; setTimeout(function () { o.remove(); }, 250); }
+    o.addEventListener('click', chiudi);
+    setTimeout(function () { if (!stop) chiudi(); }, 9000);
+  }
+  var tocchi = 0, ult = 0;
+  document.addEventListener('click', function (e) {
+    var d = e.target.closest && e.target.closest('.ev .date, #evWhen');
+    if (!d) return;
+    var ora = Date.now(); tocchi = ora - ult < 800 ? tocchi + 1 : 1; ult = ora;
+    if (tocchi >= 7) { tocchi = 0; audio(); contagiri(); }
+  });
+
+  function avvia() {
+    [].slice.call(document.querySelectorAll('img')).filter(function (i) { return /logo-(rur|xmas)\.png/.test(i.getAttribute('src') || ''); }).forEach(rombo);
+  }
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', avvia) : avvia();
+})();
