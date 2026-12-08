@@ -199,7 +199,8 @@ load();
 </script>
 <script src="deeplink.js"></script>
 <script src="xmas.js"></script>
-<script src="eggs.js">
+<script src="eggs.js"></script>
+<script>
 /* iscrizioni in attesa di conferma: se nel frattempo lo staff ha confermato, avviso subito */
 async function controllaConferme(evs){try{
   const att=JSON.parse(localStorage.getItem('rur-iscr.daConf')||'{}'),dev=JSON.parse(localStorage.getItem('rur-iscr.dev')||'""');
