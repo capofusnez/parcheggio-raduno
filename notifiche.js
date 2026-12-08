@@ -49,6 +49,11 @@
     if (!LN || ls.get('rur-notif.off', false) || (await permesso()) !== 'granted') return;
     try { await LN.cancel({ notifications: [{ id: hash(e.id + ':iscriviti') }] }); const l = piano(e, url, true); if (l.length) await LN.schedule({ notifications: l }); } catch (x) {}
   }
+  // avviso immediato (es. iscrizione confermata dallo staff)
+  async function subito(titolo, testo, url) {
+    if (!LN || ls.get('rur-notif.off', false) || (await permesso()) !== 'granted') return;
+    try { await LN.schedule({ notifications: [{ id: hash('subito:' + titolo + Date.now()), title: titolo, body: testo, smallIcon: 'ic_stat_rur', schedule: { at: new Date(Date.now() + 1500) }, extra: { url: url } }] }); } catch (x) {}
+  }
   async function attiva() {
     if (!LN) return false;
     let p = await permesso();
@@ -60,7 +65,7 @@
 
   if (LN) LN.addListener('localNotificationActionPerformed', a => { const u = a && a.notification && a.notification.extra && a.notification.extra.url; if (u) location.href = u; });
 
-  window.RURNotif = { disponibile: !!LN, permesso, pianifica, iscritto, attiva, spegni,
+  window.RURNotif = { disponibile: !!LN, permesso, pianifica, iscritto, subito, attiva, spegni,
     daChiedere: async () => !!LN && !ls.get('rur-notif.chiesto', false) && (await permesso()) !== 'granted',
     attive: async () => !!LN && !ls.get('rur-notif.off', false) && (await permesso()) === 'granted' };
 })();

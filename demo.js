@@ -62,6 +62,8 @@ const acc = [{ id: 'd1', n: 'Tommy', r: 'ingresso', tipo: 'persona', c: Date.now
 rows[0].staff = 'Check-in: Tommy 17:04 · Donazione: Tommy 17:04 · dB: Luca 19:12';
 function handle(p){
   const a = p.a, adm = true;
+  if (a === 'fotoIscritto') return { ok: true };
+  if (a === 'confermaIscritto') { const r = rows.find(x => String(x.id) === String(p.id)); if (r) r.stato = String(p.ok) === '1' ? '' : 'RIFIUTATO'; return { ok: true, email: String(p.ok) === '1' }; }
   if (a === 'stats') return { ok: true, persone: 41, totAbituali: 9, eventi: [
       { id: 'ev1', nome: 'Rebels Xmas Meet', data: plus(7), iscritti: 12, presenti: 8, attesa: 2, annullati: 1, gara: 7, foto: 6, donazioni: 100, senzaDonazione: 1, record: 121.7, max: 12 },
       { id: 'ev2', nome: 'Rebels Summer Night', data: plus(1), iscritti: 4, presenti: 0, attesa: 0, annullati: 0, gara: 0, foto: 0, donazioni: 0, senzaDonazione: 0, record: null, max: 0 },

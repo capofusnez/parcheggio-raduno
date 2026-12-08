@@ -165,6 +165,7 @@ function giaIscritto(lista){let fatte={},dev='';
 async function load(){
   try{
     const r=await fetch('https://script.google.com/macros/s/'+SCRIPT_ID+'/exec?a=pubblici');const j=await r.json();
+    controllaConferme(j.eventi||[]);
     if(!j.ok)throw new Error(j.errore||'errore');
     const oggi=new Date();oggi.setHours(0,0,0,0);
     const ev=j.eventi.slice().sort((a,b)=>(parse(a.data)||9e15)-(parse(b.data)||9e15));
@@ -198,6 +199,21 @@ load();
 </script>
 <script src="deeplink.js"></script>
 <script src="xmas.js"></script>
-<script src="eggs.js"></script>
+<script src="eggs.js">
+/* iscrizioni in attesa di conferma: se nel frattempo lo staff ha confermato, avviso subito */
+async function controllaConferme(evs){try{
+  const att=JSON.parse(localStorage.getItem('rur-iscr.daConf')||'{}'),dev=JSON.parse(localStorage.getItem('rur-iscr.dev')||'""');
+  const ids=[...new Set(Object.keys(att).map(k=>k.split('|')[0]))];if(!ids.length||!dev)return;
+  for(const e of ids){const ev=evs.find(x=>x.id===e);if(!ev)continue;
+    const j=await (await fetch('https://script.google.com/macros/s/'+SCRIPT_ID+'/exec?a=controlla&e='+encodeURIComponent(e)+'&r='+encodeURIComponent(ev.r||'')+'&dev='+encodeURIComponent(dev))).json();
+    (j.pass||[]).forEach(p=>{const k=p.ev+'|'+p.id;if(!att[k]||p.daConfermare)return;delete att[k];
+      if(p.rifiutato||p.annullato)return;
+      const app=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),link=(app?'iscrizione.html':'iscrizione')+'#s='+encodeURIComponent(SCRIPT_ID)+'&e='+encodeURIComponent(e)+'&r='+encodeURIComponent(ev.r||'');
+      if(window.RURNotif&&RURNotif.subito)RURNotif.subito('🏁 Sei stato selezionato!','La tua iscrizione a '+ev.nome+' è confermata: apri il pass.',link);
+      const b=document.createElement('a');b.href=link;b.textContent='🏁 Sei stato selezionato per '+ev.nome+'! Tocca per il pass';
+      b.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60;background:#1b1b1f;border:2px solid #2fbf71;color:#f3efe9;border-radius:14px;padding:12px 16px;font:700 16px Barlow,sans-serif;box-shadow:0 8px 30px #000a;max-width:92vw;text-align:center;text-decoration:none';
+      document.body.appendChild(b);setTimeout(()=>b.remove(),9000)})}
+  localStorage.setItem('rur-iscr.daConf',JSON.stringify(att))}catch(e){}}
+</script>
 </body>
 </html>

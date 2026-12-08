@@ -314,7 +314,7 @@ $('vGo').onclick=async()=>{const dd=store.get('dati',{})||{};
 function sumHtml(d){if(d.serv)return `<b>${String(d.nome||'').replace(/[<>&"']/g,'')}</b><br>${String(d.auto||'').replace(/[<>&"']/g,'')} · ${String(d.targa||'').replace(/[<>&"']/g,'')}<br><span style="color:#a7a3a0">Iscrizione fatta da questo telefono</span>`;const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   return `<b>${esc(d.nome)}</b><br>${esc(d.auto)} · ${esc(d.targa)}<br>${d.scarichi?'Gara scarichi ✓'+(d.alim?' ('+esc(d.alim)+')':''):'Niente gara scarichi'} · ${d.fotoRagazze?'Foto ✓':'Niente foto'}`}
 let lastGia=null;
-function giaView(d){lastGia=d;$('giaT').textContent=Object.values(passi).some(p=>p.attesa)?'Sei in lista d\'attesa':'Sei già iscritto ✓';$('giaSum').innerHTML=sumHtml(d);show('stGia');$('giaMod').hidden=$('giaAltra').hidden=!!EV.chiuse}
+function giaView(d){lastGia=d;const PV=Object.values(passi);$('giaT').textContent=PV.some(p=>p.daConfermare)?'In attesa di conferma ⏳':PV.some(p=>p.rifiutato)&&!PV.some(p=>!p.rifiutato&&!p.annullato)?'Iscrizione non confermata':PV.some(p=>p.attesa)?'Sei in lista d\'attesa':EV.conferma?'Sei stato selezionato ✓':'Sei già iscritto ✓';cardBtns();$('giaSum').innerHTML=sumHtml(d);show('stGia');$('giaMod').hidden=$('giaAltra').hidden=!!EV.chiuse}
 $('giaMod').onclick=()=>openForm(store.get('fatte',{})[E]||lastGia,true);
 $('giaAltra').onclick=()=>openForm({nome:(store.get('dati',{})||{}).nome,insta:(store.get('dati',{})||{}).insta,email:(store.get('dati',{})||{}).email,gruppo:(store.get('dati',{})||{}).gruppo},true);
 
@@ -345,7 +345,7 @@ function shrink(file,max,q){return new Promise((ok,ko)=>{const url=URL.createObj
 let conferma=false;
 $('stForm').onsubmit=async e=>{e.preventDefault();
   const d={nome:$('nome').value.trim(),insta:$('insta').value.trim(),gruppo:$('gruppo').value.trim(),email:$('email').value.trim(),auto:$('auto').value.trim(),targa:$('targa').value.toUpperCase().replace(/\s+/g,''),scarichi:sel.scarichi,fotoRagazze:sel.fotoRagazze,alim:sel.scarichi?sel.alim:''};
-  const miss=[!d.nome&&'nome e cognome',!d.auto&&'modello dell\'auto',!d.targa&&'targa'].filter(Boolean);
+  const miss=[!d.nome&&'nome e cognome',!d.auto&&'modello dell\'auto',!d.targa&&'targa',EV.conferma&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)&&'email (serve per avvisarti quando lo staff conferma)'].filter(Boolean);
   if(miss.length){$('formErr').textContent='Manca: '+miss.join(', ')+'.';return}
   if(sel.scarichi&&!sel.alim){$('formErr').textContent='Per la gara scarichi scegli Benzina o Diesel.';return}
   if(!sel.regolamento){$('formErr').textContent='Per iscriverti devi accettare il regolamento.';return}
@@ -364,9 +364,10 @@ function fatto(d,j){const prima=store.get('dati',{})||{};
       fotoId:j.fotoId||(prima.targa===d.targa?prima.fotoId:'')||''});
     const fatte=store.get('fatte',{});fatte[E]=Object.assign({quando:Date.now(),id:j.id||''},d);store.set('fatte',fatte);
     if(j.pass)renderPasses([j.pass]);
-    if(window.RURNotif&&!j.attesa)RURNotif.iscritto(EV,location.pathname.split('/').pop()+'#s='+encodeURIComponent(S)+'&e='+encodeURIComponent(E)+'&r='+encodeURIComponent(R));
-    $('doneT').textContent=j.attesa?'Sei in lista d\'attesa':j.aggiornata?'Iscrizione aggiornata!':'Iscrizione ricevuta!';
-    $('doneX').textContent=j.attesa?`I posti sono esauriti: sei in lista d'attesa${j.pass&&j.pass.posizione?' (posizione '+j.pass.posizione+')':''}. Se si libera un posto entri in automatico e il pass diventa valido qui.`
+    if(window.RURNotif&&!j.attesa&&!j.daConfermare)RURNotif.iscritto(EV,location.pathname.split('/').pop()+'#s='+encodeURIComponent(S)+'&e='+encodeURIComponent(E)+'&r='+encodeURIComponent(R));
+    $('doneT').textContent=j.daConfermare?'Iscrizione ricevuta: in attesa di conferma':j.attesa?'Sei in lista d\'attesa':j.aggiornata?'Iscrizione aggiornata!':'Iscrizione ricevuta!';
+    $('doneX').textContent=j.daConfermare?'Lo staff valuterà la tua iscrizione. Se viene confermata ricevi una mail'+(d.email?' a '+d.email:'')+' e su questa pagina compare il pass con il QR, insieme alla card SELEZIONATO da condividere.'
+      :j.attesa?`I posti sono esauriti: sei in lista d'attesa${j.pass&&j.pass.posizione?' (posizione '+j.pass.posizione+')':''}. Se si libera un posto entri in automatico e il pass diventa valido qui.`
       :[EV.data||EV.luogo?'Ci vediamo '+[fmtData(EV.data),EV.ora].filter(Boolean).join(' '):'',EV.pag!=='gratis'&&(EV.prezzo||d.scarichi&&+EV.prezzoScarichi)?(EV.pag==='quota'?'Il contributo di ':'La donazione di ')+eur((+EV.prezzo||0)+(d.scarichi?+EV.prezzoScarichi||0:0))+(EV.pag==='quota'?' si paga all\'ingresso.':' si lascia all\'ingresso.'):''].filter(Boolean).join('. ');
     $('doneSum').innerHTML=sumHtml(d);show('stDone');scrollTo({top:0})}
 $('doneMod').onclick=()=>openForm(store.get('fatte',{})[E],true);
@@ -416,42 +417,32 @@ function mappaView(){const z=String(EV.zone||'').split('\n').map(x=>x.trim()).fi
   $('zone').innerHTML=z.map(x=>`<div>${escH(x)}</div>`).join('')}
 /* ---------- card "Io ci sarò" per Instagram (1080x1920) ---------- */
 function caricaImg(src){return new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=src})}
-async function creaCard(){const pass=Object.values(passi).find(p=>p&&!p.annullato)||{},dd=store.get('dati',{})||{};
+// chi aspettava la conferma e ora è confermato: notifica (nell'app) e promemoria dell'evento
+function avvisoConferma(){const att=store.get('daConf',{})||{};let cambia=false;
+  Object.values(passi).forEach(p=>{const k=p.ev+'|'+p.id;
+    if(p.daConfermare){if(!att[k]){att[k]=1;cambia=true}}
+    else if(att[k]){delete att[k];cambia=true;
+      if(!p.rifiutato&&!p.annullato){toastConf('🏁 Sei stato selezionato! Ecco il tuo pass.');
+        const link=location.pathname.split('/').pop()+'#s='+encodeURIComponent(S)+'&e='+encodeURIComponent(E)+'&r='+encodeURIComponent(R);
+        if(window.RURNotif){RURNotif.iscritto(EV,link);if(RURNotif.subito)RURNotif.subito('🏁 Sei stato selezionato!','La tua iscrizione a '+EV.nome+' è confermata: apri il pass.',link)}}}});
+  if(cambia)store.set('daConf',att)}
+function toastConf(t){const b=document.createElement('div');b.textContent=t;b.style.cssText='position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:60;background:#1b1b1f;border:2px solid #2fbf71;color:#f3efe9;border-radius:14px;padding:12px 16px;font:700 16px Barlow,sans-serif;box-shadow:0 8px 30px #000a;max-width:90vw;text-align:center';document.body.appendChild(b);setTimeout(()=>b.remove(),6000)}
+function passOk(){return Object.values(passi).find(p=>p&&!p.annullato&&!p.daConfermare&&!p.rifiutato&&!p.attesa)}
+function cardBtns(){const ok=!!passOk()||(!Object.keys(passi).length&&!EV.conferma);
+  ['giaCard','doneCard'].forEach(k=>{$(k).hidden=!ok;$(k).textContent=EV.conferma?'📸 Card SELEZIONATO per Instagram':'📸 Crea la card per Instagram'})}
+async function creaCard(){const pass=passOk()||{},dd=store.get('dati',{})||{};
   const w=document.createElement('div');w.className='cardwait';w.textContent='Preparo la card…';document.body.appendChild(w);
-  try{await Promise.all(['800 120px "Barlow Condensed"','800 60px "Barlow Condensed"','600 40px Barlow','700 40px Barlow'].map(f=>document.fonts.load(f).catch(()=>{})));
-    const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');
-    const g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#0b0b0d');g.addColorStop(1,'#1a0d0f');x.fillStyle=g;x.fillRect(0,0,1080,1920);
-    x.fillStyle='#e3262f';for(let i=0;i<1080;i+=90){x.fillRect(i,0,58,16);x.fillRect(i,1904,58,16)}
-    try{const lg=await caricaImg(IN_APP?'logo-rur.png':'/logo-rur.png');x.drawImage(lg,390,70,300,300*lg.height/lg.width)}catch(e){}
-    const txt=(t,y,f,col,max)=>{x.font=f;x.fillStyle=col;x.textAlign='center';let s=String(t);while(x.measureText(s).width>(max||960)&&s.length>4)s=s.slice(0,-2)+'…';x.fillText(s,540,y)};
-    txt('IO CI SARÒ',500,'800 150px "Barlow Condensed"','#f3efe9');
-    txt(EV.nome.toUpperCase(),600,'800 74px "Barlow Condensed"','#e3262f');
-    // foto dell'auto
-    let foto=null;
-    if(pass.id){try{const j=await get({a:'fotoMia',dev:DEV,id:pass.id});if(j.b64)foto=await caricaImg('data:'+(j.tipo||'image/jpeg')+';base64,'+j.b64)}catch(e){}}
-    const fy=660,fh=760;x.save();x.beginPath();x.roundRect?x.roundRect(80,fy,920,fh,40):x.rect(80,fy,920,fh);x.clip();
-    if(foto){const k=Math.max(920/foto.width,fh/foto.height),iw=foto.width*k,ih=foto.height*k;x.drawImage(foto,80+(920-iw)/2,fy+(fh-ih)/2,iw,ih)}
-    else{x.fillStyle='#202024';x.fillRect(80,fy,920,fh);x.font='220px serif';x.textAlign='center';x.fillText('🚗',540,fy+fh/2+80)}
-    x.restore();x.strokeStyle='#e3262f';x.lineWidth=8;x.beginPath();x.roundRect?x.roundRect(80,fy,920,fh,40):x.rect(80,fy,920,fh);x.stroke();
-    const auto=pass.auto||dd.auto||'',ig=(dd.insta||'').replace(/^@*/,'');
-    txt(auto,1510,'800 70px "Barlow Condensed"','#f3efe9');
-    if(ig)txt('@'+ig,1575,'600 44px Barlow','#c9c4be');
-    const dataTxt=EV.data?new Date(EV.data+'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}):'';
-    txt([dataTxt,EV.ora].filter(Boolean).join(' · ').toUpperCase(),1680,'700 48px Barlow','#f3efe9');
-    txt(EV.luogo||'',1745,'600 38px Barlow','#a7a3a0');
-    txt('#REVVEDUPREBELS',1850,'800 52px "Barlow Condensed"','#e3262f');
-    const dataUrl=c.toDataURL('image/jpeg',.9),nome='io-ci-saro-revvedup.jpg';
-    w.remove();await condividiCard(dataUrl,nome)}
+  try{let foto=null;
+    if(pass.id){try{const j=await get({a:'fotoMia',dev:DEV,id:pass.id});if(j.b64)foto='data:'+(j.tipo||'image/jpeg')+';base64,'+j.b64}catch(e){}}
+    const sel=!!EV.conferma,dataUrl=await RURCard.disegna({titolo:sel?'SELEZIONATO':'IO CI SARÒ',timbro:sel,ev:EV,auto:pass.auto||dd.auto||'',insta:dd.insta||'',foto,logo:IN_APP?'logo-rur.png':'/logo-rur.png'});
+    const nome=sel?'selezionato-revvedup.jpg':'io-ci-saro-revvedup.jpg';
+    w.remove();
+    if(await RURCard.condividi(dataUrl,nome,sel?'Selezionato':'Io ci sarò',(sel?'Selezionato per il ':'Ci vediamo al ')+EV.nome+'! #revveduprebels'))return;
+    lb(`<img alt="Card" src="${dataUrl}" style="max-height:80vh"><div style="text-align:center;margin-top:10px"><a class="mini" href="${dataUrl}" download="${nome}" style="display:inline-flex;padding:0 18px">⬇ Scarica la card</a><div class="note" style="color:#ccc;margin-top:6px">Oppure tieni premuto sull'immagine per salvarla.</div></div>`)}
   catch(e){w.remove();alert('Non sono riuscito a creare la card. Riprova.')}}
-async function condividiCard(dataUrl,nome){
-  const C=window.Capacitor,P=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins;
-  if(P&&P.Filesystem&&P.Share){try{const r=await P.Filesystem.writeFile({path:nome,data:dataUrl.split(',')[1],directory:'CACHE'});
-    await P.Share.share({title:'Io ci sarò',text:'Ci vediamo al '+EV.nome+'! #revveduprebels',files:[r.uri],dialogTitle:'Condividi la card'});return}catch(e){if(/cancel/i.test(String(e&&e.message)))return}}
-  try{const blob=await (await fetch(dataUrl)).blob(),f=new File([blob],nome,{type:'image/jpeg'});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Io ci sarò',text:'Ci vediamo al '+EV.nome+'! #revveduprebels'});return}}catch(e){if(e&&e.name==='AbortError')return}
-  lb(`<img alt="Card Io ci sarò" src="${dataUrl}" style="max-height:80vh"><div style="text-align:center;margin-top:10px"><a class="mini" href="${dataUrl}" download="${nome}" style="display:inline-flex;padding:0 18px">⬇ Scarica la card</a><div class="note" style="color:#ccc;margin-top:6px">Oppure tieni premuto sull'immagine per salvarla.</div></div>`)}
 $('giaCard').onclick=creaCard;$('doneCard').onclick=creaCard;
 function extras(){meteo();mappaView();
+  if(EV.conferma){const l=document.querySelector('label[for=email]');if(l)l.textContent='Email * (ti avvisiamo qui quando lo staff conferma)'}
   const t=quando();
   if(t||EV.luogo){$('evBar').hidden=false;countdown();setInterval(countdown,30000)}
   if(EV.luogo)$('mapBtn').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(EV.luogo);else $('mapBtn').hidden=true;
@@ -500,13 +491,15 @@ function qrCanvas(text,size){const tmp=document.createElement('div');
     const lw=b*.86,lh=lw*logoImg.height/logoImg.width;x.drawImage(logoImg,(size-lw)/2,(size-lh)/2,lw,lh)}
   return c}
 let passi={};
-async function renderPasses(list){(list||[]).forEach(p=>{if(p&&p.id)passi[p.id]=p});const l=Object.values(passi);if(!l.length){$('passBox').innerHTML='';return}
+async function renderPasses(list){(list||[]).forEach(p=>{if(p&&p.id)passi[p.id]=p});avvisoConferma();cardBtns();const l=Object.values(passi);if(!l.length){$('passBox').innerHTML='';return}
   await logoP;if(!window.QRCode){$('passBox').innerHTML='';return}
   $('passBox').innerHTML='';
-  l.forEach(p=>{const d=document.createElement('div');d.className='pass'+(p.attesa?' att':p.annullato?' ann':'');
-    const testa=`<img src="${IN_APP?'logo-rur.png':'/logo-rur.png'}" alt="" style="width:74px;display:block;margin:6px auto 0"><div class="ptag">${p.attesa?'LISTA D\'ATTESA':p.annullato?'ISCRIZIONE ANNULLATA':'PASS D\'INGRESSO'} · ${escH(EV.nome.toUpperCase())}</div><h3>${escH(p.nome)}</h3><div class="pcar">${escH(p.auto)} · ${escH(p.targa)}</div>`;
+  l.forEach(p=>{const d=document.createElement('div');d.className='pass'+(p.attesa||p.daConfermare?' att':p.annullato||p.rifiutato?' ann':'');
+    const testa=`<img src="${IN_APP?'logo-rur.png':'/logo-rur.png'}" alt="" style="width:74px;display:block;margin:6px auto 0"><div class="ptag">${p.daConfermare?'IN ATTESA DI CONFERMA':p.rifiutato?'ISCRIZIONE NON CONFERMATA':p.attesa?'LISTA D\'ATTESA':p.annullato?'ISCRIZIONE ANNULLATA':'PASS D\'INGRESSO'} · ${escH(EV.nome.toUpperCase())}</div><h3>${escH(p.nome)}</h3><div class="pcar">${escH(p.auto)} · ${escH(p.targa)}</div>`;
     const puoAnnullare=!p.entrato&&!p.annullato&&!EV.chiuse&&!EV.archiviato;
-    if(p.attesa)d.innerHTML=testa+`<div class="attbox"><b>${p.posizione?'Posizione '+p.posizione:'In attesa'}</b>I posti sono esauriti. Se si libera un posto entri in automatico e qui compare il pass con il QR.</div>`;
+    if(p.daConfermare)d.innerHTML=testa+`<div class="attbox"><b>⏳ Lo staff sta valutando</b>La tua iscrizione deve essere confermata dagli organizzatori. Quando arriva l'ok ricevi una mail${p.email===false?'':''} e qui compare il pass con il QR, insieme alla card SELEZIONATO.</div>`;
+    else if(p.rifiutato)d.innerHTML=testa+`<div class="note" style="margin:12px 0">Lo staff non ha confermato la tua iscrizione a questo evento. Per informazioni scrivi agli organizzatori.</div>`;
+    else if(p.attesa)d.innerHTML=testa+`<div class="attbox"><b>${p.posizione?'Posizione '+p.posizione:'In attesa'}</b>I posti sono esauriti. Se si libera un posto entri in automatico e qui compare il pass con il QR.</div>`;
     else if(p.annullato)d.innerHTML=testa+`<div class="note" style="margin:12px 0">Hai annullato questa iscrizione. Se cambi idea puoi iscriverti di nuovo${+EV.maxIscritti?' (se i posti sono finiti, in lista d\'attesa)':''}.</div>`;
     else{d.innerHTML=testa+`<div class="qr" title="Ingrandisci"></div><div class="pills">${p.entrato?'<span class="pill g">Ingresso fatto ✓</span>':''}${p.scarichi?'<span class="pill r">Gara scarichi</span>':''}${p.foto?'<span class="pill b">Foto</span>':''}</div><div class="note" style="margin-top:8px">Mostra questo QR allo staff all'ingresso. Fai uno screenshot per averlo anche senza campo.</div>`;
       const cv=qrCanvas('RUR|'+p.ev+'|'+p.id,600);d.querySelector('.qr').appendChild(cv);
@@ -531,6 +524,7 @@ load();
   b.addEventListener('click',e=>{let ref='';try{ref=document.referrer?new URL(document.referrer).origin:''}catch(x){}
     if(history.length>1&&ref===location.origin){e.preventDefault();history.back()}});})();
 </script>
+<script src="card.js"></script>
 <script src="deeplink.js"></script>
 <script src="xmas.js"></script>
 <script src="eggs.js"></script>

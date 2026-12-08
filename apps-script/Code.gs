@@ -207,6 +207,8 @@ function gestisci_(p) {
     }
     if (p.a === 'add') return ruolo === 'gara' ? { ok: false, errore: 'permesso' } : aggiungi_(p);
     if (p.a === 'cfg') return admin ? (p.id = CUR_EV.id, salvaEvento_(p)) : { ok: false, errore: 'permesso' };
+    if (p.a === 'confermaIscritto') return admin ? confermaIscritto_(p) : { ok: false, errore: 'permesso' };
+    if (p.a === 'fotoIscritto') return admin ? fotoIscritto_(p) : { ok: false, errore: 'permesso' };
     return elenco_();
   } catch (x) {
     return { ok: false, errore: String(x && x.message || x) };
@@ -259,7 +261,7 @@ function pubblico_(e) {
   return { id: e.id, nome: e.nome, data: e.data || '', ora: e.ora || '', luogo: e.luogo || '', prezzo: +e.prezzo || 0, prezzoScarichi: +e.prezzoScarichi || 0, pag: pagTipo_(e), chiuse: !!e.chiuse, locandina: e.locandina || '',
     info: e.info || '', instagram: e.instagram || '', fotografi: e.fotografi || '', classifica: modoClass_(e), contest: modoContest_(e),
     classificaLive: modoClass_(e) === 'live', votoAttivo: modoContest_(e) === 'voto',
-    maxIscritti: +e.maxIscritti || 0, sponsor: Array.isArray(e.sponsor) ? e.sponsor : [], mappa: e.mappa || '', zone: e.zone || '' };
+    maxIscritti: +e.maxIscritti || 0, conferma: !!e.conferma, sponsor: Array.isArray(e.sponsor) ? e.sponsor : [], mappa: e.mappa || '', zone: e.zone || '' };
 }
 // gara scarichi: off = nascosta, live = in tempo reale, fine = risultati finali salvati
 function modoClass_(e) { return e.classifica || (e.classificaLive ? 'live' : 'off'); }
@@ -307,6 +309,7 @@ function salvaEvento_(p) {
     if (p.info !== undefined) e.info = String(p.info).slice(0, 2000);
     if (p.instagram !== undefined) e.instagram = String(p.instagram).replace(/^@+/, '').replace(/[^\w.]/g, '').slice(0, 40);
     if (p.fotografi !== undefined) e.fotografi = String(p.fotografi).slice(0, 2000);
+    if (p.conferma !== undefined) e.conferma = String(p.conferma) === '1' || p.conferma === true;
     if (p.maxIscritti !== undefined) e.maxIscritti = Math.max(0, Math.min(5000, Math.floor(+p.maxIscritti || 0)));
     if (p.sponsor !== undefined) e.sponsor = pulisciSponsor_(p.sponsor);
     var votoPrima = modoContest_(e) === 'voto', classPrima = modoClass_(e), contPrima = modoContest_(e);
@@ -542,8 +545,9 @@ function iscrivi_(p) {
     if (riga < 0 && m.timestamp >= 0) r[m.timestamp] = new Date();
     // posti limitati: se sono finiti si entra in lista d'attesa (chi aveva annullato e si riscrive rientra dal fondo)
     var max = +CUR_EV.maxIscritti || 0, statoPrima = riga > 0 ? stato_(r[m.stato]) : 'NUOVO';
-    if (statoPrima === 'NUOVO' || statoPrima === 'ANNULLATO') {
-      r[m.stato] = max > 0 && contaPosti_().confermati >= max ? 'ATTESA' : '';
+    if (statoPrima === 'NUOVO' || statoPrima === 'ANNULLATO' || statoPrima === 'RIFIUTATO') {
+      // evento con conferma dello staff: l'iscrizione aspetta l'ok dell'amministratore
+      r[m.stato] = CUR_EV.conferma ? 'DA_CONFERMARE' : max > 0 && contaPosti_().confermati >= max ? 'ATTESA' : '';
     }
     var put = function (k, v) { if (m[k] >= 0 && v !== '') r[m[k]] = v; };
     put('nome', nome); put('insta', t('insta', 60)); put('email', t('email', 100)); put('gruppo', t('gruppo', 80));
@@ -573,7 +577,7 @@ function iscrivi_(p) {
     }
     var ps = passDi_(r, m);
     if (ps.attesa) ps.posizione = posizioneAttesa_(String(r[m.id]));
-    return { ok: true, aggiornata: riga > 0, fotoNonSalvata: fotoErr, id: String(r[m.id]), pass: ps, attesa: !!ps.attesa,
+    return { ok: true, aggiornata: riga > 0, fotoNonSalvata: fotoErr, id: String(r[m.id]), pass: ps, attesa: !!ps.attesa, daConfermare: !!ps.daConfermare,
       fotoId: fotoId_(fotoUrl || (m.fotoAuto >= 0 ? r[m.fotoAuto] : '')) };
   } finally { lock.releaseLock(); }
 }
@@ -624,6 +628,7 @@ function passDi_(r, m) {
     auto: String(m.auto >= 0 ? r[m.auto] : '').trim(), targa: String(m.targa >= 0 ? r[m.targa] : '').toUpperCase().replace(/\s+/g, ''),
     scarichi: flag_(r, m, 'scarichi'), foto: flag_(r, m, 'foto'), entrato: flag_(r, m, 'entrato'),
     alim: alim_(m.alim >= 0 ? r[m.alim] : ''), attesa: stato_(m.stato >= 0 ? r[m.stato] : '') === 'ATTESA', annullato: stato_(m.stato >= 0 ? r[m.stato] : '') === 'ANNULLATO',
+    daConfermare: stato_(m.stato >= 0 ? r[m.stato] : '') === 'DA_CONFERMARE', rifiutato: stato_(m.stato >= 0 ? r[m.stato] : '') === 'RIFIUTATO', conferma: !!CUR_EV.conferma,
     fotoId: fotoId_(m.fotoAuto >= 0 ? r[m.fotoAuto] : '') };
 }
 function passTelefono_(dev) {
@@ -754,16 +759,16 @@ function risultatiPub_() {
 
 
 /* ---------- posti limitati e lista d'attesa ---------- */
-// stato dell'iscrizione nella colonna "Stato": vuoto = confermata, ATTESA, ANNULLATO
-function stato_(v) { v = String(v || '').trim().toUpperCase(); return v === 'ATTESA' || v === 'ANNULLATO' ? v : ''; }
+// stato dell'iscrizione nella colonna "Stato": vuoto = confermata, ATTESA, ANNULLATO, DA_CONFERMARE (aspetta lo staff), RIFIUTATO
+function stato_(v) { v = String(v || '').trim().toUpperCase().replace(/\s+/g, '_'); return ['ATTESA', 'ANNULLATO', 'DA_CONFERMARE', 'RIFIUTATO'].indexOf(v) >= 0 ? v : ''; }
 function contaPosti_() {
-  var d = righe_(), m = d.m, c = 0, a = 0;
+  var d = righe_(), m = d.m, c = 0, a = 0, dc = 0;
   d.v.forEach(function (r) {
     if (!String(m.id >= 0 ? r[m.id] : '') && r.every(function (x) { return x === '' || x === null; })) return;
     var st = m.stato >= 0 ? stato_(r[m.stato]) : '';
-    if (st === 'ATTESA') a++; else if (st !== 'ANNULLATO') c++;
+    if (st === 'ATTESA') a++; else if (st === 'DA_CONFERMARE') dc++; else if (!st) c++;
   });
-  return { confermati: c, attesa: a };
+  return { confermati: c, attesa: a, daConfermare: dc };
 }
 function posizioneAttesa_(id) {
   var d = righe_(), m = d.m, n = 0;
@@ -780,7 +785,7 @@ function promuovi_(sh, head, m) {
   v.forEach(function (r, i) {
     if (r.every(function (x) { return x === '' || x === null; })) return;
     var st = stato_(r[m.stato]);
-    if (st === 'ATTESA') att.push(i); else if (st !== 'ANNULLATO') conf++;
+    if (st === 'ATTESA') att.push(i); else if (!st) conf++;
   });
   var liberi = max > 0 ? max - conf : att.length, fatti = 0;
   for (var k = 0; k < att.length && fatti < liberi; k++, fatti++) {
@@ -888,6 +893,8 @@ function statistiche_() {
           var st = m.stato >= 0 ? stato_(r[m.stato]) : '';
           if (st === 'ANNULLATO') { o.annullati++; return; }
           if (st === 'ATTESA') { o.attesa++; return; }
+          if (st === 'DA_CONFERMARE') { o.daConfermare = (o.daConfermare || 0) + 1; return; }
+          if (st === 'RIFIUTATO') { o.rifiutati = (o.rifiutati || 0) + 1; return; }
           o.iscritti++;
           var dentro = fl(r, 'entrato'), sc = fl(r, 'scarichi', 'scarichiForm');
           if (dentro) o.presenti++;
@@ -919,6 +926,56 @@ function statistiche_() {
 // gara scarichi: categoria di alimentazione (podio separato)
 function alim_(v) { v = String(v || '').trim().toLowerCase(); if (/^d|gasol/.test(v)) return 'Diesel'; if (/^b|benz/.test(v)) return 'Benzina'; return ''; }
 
+
+/* ---------- conferma delle iscrizioni da parte dello staff ---------- */
+// foto dell'auto per creare la card "SELEZIONATO" (solo amministratore)
+function fotoIscritto_(p) {
+  var id = String(p.id || ''), d = righe_(), m = d.m;
+  var r = d.v.filter(function (x) { return String(x[m.id]) === id; })[0];
+  if (!r || m.fotoAuto < 0) return { ok: true };
+  var fid = fotoId_(r[m.fotoAuto]); if (!fid) return { ok: true };
+  var b = DriveApp.getFileById(fid).getBlob(); if (b.getBytes().length > 4000000) return { ok: true };
+  return { ok: true, tipo: b.getContentType() || 'image/jpeg', b64: Utilities.base64Encode(b.getBytes()) };
+}
+// ok = confermato (riceve il pass) / no = rifiutato. La card, se arriva, va in "Card selezionati" nella cartella dell'evento
+function confermaIscritto_(p) {
+  var id = String(p.id || ''), ok = String(p.ok) === '1';
+  if (!id) return { ok: false, errore: 'dati' };
+  var dati = null, riga, lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    var sh = getSheet_(), head = preparaColonne_(), m = mappa_(head); riga = trovaRiga_(sh, m, id);
+    if (riga < 2) return { ok: false, errore: 'non trovato' };
+    sh.getRange(riga, m.stato + 1).setValue(ok ? '' : 'RIFIUTATO');
+    segnaStaff_(sh, riga, m, 'Conferma', false); segnaStaff_(sh, riga, m, ok ? 'Confermato' : 'Rifiutato', true);
+    var r = sh.getRange(riga, 1, 1, head.length).getValues()[0];
+    dati = { nome: String(m.nome >= 0 ? r[m.nome] : '').trim(), email: String(m.email >= 0 ? r[m.email] : '').trim(), auto: String(m.auto >= 0 ? r[m.auto] : '').trim() };
+  } finally { lock.releaseLock(); }
+  var out = { ok: true, stato: ok ? '' : 'RIFIUTATO' };
+  if (ok && p.card) {
+    try {
+      var dir = cartellaEvento_(CUR_EV), it = dir.getFoldersByName('Card selezionati'), sub = it.hasNext() ? it.next() : dir.createFolder('Card selezionati');
+      var nome = nomeCartella_(dati.nome + ' - ' + dati.auto) + '.jpg', vecchi = sub.getFilesByName(nome);
+      while (vecchi.hasNext()) vecchi.next().setTrashed(true);
+      var f = sub.createFile(Utilities.newBlob(Utilities.base64Decode(String(p.card).replace(/^data:image\/\w+;base64,/, '')), 'image/jpeg', nome));
+      f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      out.card = 'https://drive.google.com/open?id=' + f.getId(); out.cartella = sub.getUrl();
+    } catch (x) { out.cardErr = String(x.message || x); }
+  }
+  if (ok && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(dati.email)) {
+    try {
+      var dep = PropertiesService.getScriptProperties().getProperty('ID_APP_WEB') || String(p.s || '');
+      var link = 'https://revveduprebels.pages.dev/iscrizione#s=' + encodeURIComponent(dep) + '&e=' + encodeURIComponent(CUR_EV.id) + '&r=' + encodeURIComponent(CUR_EV.r || '');
+      var quando = [CUR_EV.data ? Utilities.formatDate(new Date(CUR_EV.data + 'T12:00:00'), Session.getScriptTimeZone(), 'dd/MM/yyyy') : '', CUR_EV.ora || '', CUR_EV.luogo || ''].filter(String).join(' · ');
+      MailApp.sendEmail({ to: dati.email, subject: '🏁 Sei stato selezionato: ' + CUR_EV.nome, name: 'Revved Up Rebels',
+        htmlBody: '<div style="font-family:Arial,sans-serif;font-size:15px;color:#222">Ciao ' + dati.nome.replace(/</g, '') + ',<br><br>' +
+          'lo staff ha confermato la tua iscrizione a <b>' + String(CUR_EV.nome).replace(/</g, '') + '</b>' + (quando ? ' (' + quando.replace(/</g, '') + ')' : '') + ' con la tua <b>' + dati.auto.replace(/</g, '') + '</b>.<br><br>' +
+          'Apri la pagina dell\'evento dallo stesso telefono con cui ti sei iscritto: trovi il <b>pass con il QR</b> da mostrare all\'ingresso e la card <b>SELEZIONATO</b> da condividere nelle storie.<br><br>' +
+          '<a href="' + link + '" style="display:inline-block;background:#e3262f;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">Apri il mio pass</a><br><br>Ci vediamo al raduno! 🔥<br>Revved Up Rebels</div>' });
+      out.email = true;
+    } catch (x) { out.emailErr = String(x.message || x); }
+  }
+  return out;
+}
 
 /* ---------- chi ha fatto cosa ---------- */
 // colonna "Staff": es. "Check-in: Tommy 17:32 · dB: Luca 19:05"
