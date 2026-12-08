@@ -24,13 +24,13 @@
       attiva: (oggi >= new Date(P - 61 * G) && oggi <= new Date(P - 47 * G)) || /[?&]carnevale=1/.test(q),
       anno: Y, logo: 'logo-carnevale.png', chiave: 'rur-carnevale',
       msg: '🎭 <b>Buon Carnevale dai Revved Up Rebels!</b><br><small>A Carnevale ogni scarico vale 🔥</small>',
-      effetto: function () { coriandoli(10); corteo('🎉🏎️🎭'); }
+      effetto: function () { coriandoli(10); festone(); }
     },
     pasqua: {
       attiva: (oggi >= new Date(P - 7 * G) && oggi <= new Date(+P + 1 * G)) || /[?&]pasqua=1/.test(q),
       anno: Y, logo: 'logo-pasqua.png', chiave: 'rur-pasqua',
       msg: '🐣 <b>Buona Pasqua dai Revved Up Rebels!</b> 🥚<br><small>Uova piene di cavalli: ci vediamo a Pasquetta 🔥</small>',
-      effetto: function () { ovetti(10); corteo('💨🏎️🐰'); }
+      effetto: function () { ovetti(10); coniglio(); }
     }
   };
   var F = null, prova = (q.match(/[?&](xmas|carnevale|pasqua)=1/) || [])[1];
@@ -69,10 +69,14 @@
     anima(sec, function (T, el) {
       if (!pz.length) {
         for (var i = 0; i < 170; i++) pz.push({ x: Math.random() * T.W, y: Math.random() * -T.H, s: (4 + Math.random() * 5) * T.dpr, v: (1 + Math.random() * 2.2) * T.dpr, a: Math.random() * 6, va: (Math.random() - .5) * .2, c: COL[i % COL.length], tondo: Math.random() < .4 });
+        for (var b = 0; b < 140; b++) { var sx = b % 2 ? 0 : T.W, dir = b % 2 ? 1 : -1;   // due sparacoriandoli dagli angoli
+          pz.push({ x: sx, y: T.H, s: (4 + Math.random() * 5) * T.dpr, vx: dir * (3 + Math.random() * 7) * T.dpr, vy: -(10 + Math.random() * 9) * T.dpr, a: Math.random() * 6, va: (Math.random() - .5) * .3, c: COL[b % COL.length], tondo: Math.random() < .4, sparo: true }); }
         for (var j = 0; j < 9; j++) fil.push({ x: Math.random() * T.W, y: -Math.random() * T.H * .6, v: (1.2 + Math.random()) * T.dpr, c: COL[j % COL.length], ph: Math.random() * 6 });
       }
       pz.forEach(function (p) {
-        p.y += p.v; p.x += Math.sin(p.y / 30 + p.a) * 0.8 * T.dpr; p.a += p.va; if (p.y > T.H) { p.y = -10; p.x = Math.random() * T.W; }
+        if (p.sparo) { p.x += p.vx; p.y += p.vy; p.vy += 0.32 * T.dpr; p.vx *= 0.985; if (p.vy > 2.2 * T.dpr) { p.sparo = false; p.v = p.vy; } }
+        else { p.y += p.v; p.x += Math.sin(p.y / 30 + p.a) * 0.8 * T.dpr; if (p.y > T.H) { p.y = -10; p.x = Math.random() * T.W; } }
+        p.a += p.va;
         T.x.fillStyle = p.c; T.x.save(); T.x.translate(p.x, p.y); T.x.rotate(p.a);
         if (p.tondo) { T.x.beginPath(); T.x.arc(0, 0, p.s / 2, 0, 6.3); T.x.fill(); } else T.x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2 * (0.4 + Math.abs(Math.sin(p.a))));
         T.x.restore();
@@ -103,6 +107,52 @@
         T.x.restore();
       });
     });
+  }
+  /* Carnevale: festone di bandierine che scende dall'alto e ondeggia */
+  function festone() {
+    var n = 14, W = 1000, flags = '';
+    for (var i = 0; i < n; i++) {
+      var x = i * W / n + 8, y = 24 + Math.sin((i + .5) / n * Math.PI) * 38, c = COL[i % COL.length];
+      flags += '<path d="M' + x.toFixed(1) + ' ' + y.toFixed(1) + ' L' + (x + W / n - 16).toFixed(1) + ' ' + (y + 2).toFixed(1) + ' L' + (x + W / n / 2 - 8).toFixed(1) + ' ' + (y + 62).toFixed(1) + 'Z" fill="' + c + '" stroke="#151a17" stroke-width="3" stroke-linejoin="round"/>';
+    }
+    var g = document.createElement('div');
+    g.innerHTML = '<svg viewBox="0 0 1000 130" preserveAspectRatio="none" style="width:100%;height:100%;overflow:visible"><path d="M0 20 Q500 100 1000 20" stroke="#f3efe9" stroke-width="4" fill="none"/>' + flags + '</svg>';
+    g.style.cssText = 'position:fixed;left:-2%;width:104%;top:0;height:min(22vw,130px);z-index:9999;pointer-events:none;transform-origin:50% 0';
+    document.documentElement.appendChild(g);
+    var an = g.animate([{ transform: 'translateY(-120%)' }, { transform: 'translateY(6%) rotate(.6deg)', offset: .55 }, { transform: 'translateY(-3%) rotate(-.5deg)', offset: .75 }, { transform: 'translateY(0)' }], { duration: 1100, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
+    an.onfinish = function () {
+      var sw = g.animate([{ transform: 'rotate(.7deg)' }, { transform: 'rotate(-.7deg)' }], { duration: 900, iterations: 5, direction: 'alternate', easing: 'ease-in-out' });
+      sw.onfinish = function () { g.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-130%)' }], { duration: 600, easing: 'ease-in', fill: 'forwards' }).onfinish = function () { g.remove(); }; };
+    };
+  }
+  /* Pasqua: coniglietto (stile del logo) che attraversa lo schermo a salti, lasciando ovetti */
+  var CONIGLIO = '<svg viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg"><g stroke="#151a17" stroke-width="6" stroke-linejoin="round">' +
+    '<path d="M66 40 C60 6 70 -2 78 4 C84 10 80 30 74 44Z" fill="#f0e8d6"/><path d="M78 42 C80 8 92 2 98 8 C102 16 92 34 84 46Z" fill="#f0e8d6"/>' +
+    '<ellipse cx="50" cy="74" rx="38" ry="28" fill="#f0e8d6"/><circle cx="84" cy="56" r="22" fill="#f0e8d6"/><circle cx="14" cy="70" r="10" fill="#fff"/>' +
+    '<ellipse cx="62" cy="99" rx="14" ry="7" fill="#f0e8d6"/><ellipse cx="30" cy="98" rx="12" ry="7" fill="#f0e8d6"/></g>' +
+    '<path d="M69 36 C66 14 70 8 74 10 C77 14 76 28 73 38Z" fill="#ec96aa"/><path d="M82 38 C84 16 90 10 94 13 C96 18 90 30 86 40Z" fill="#ec96aa"/>' +
+    '<circle cx="90" cy="52" r="4" fill="#151a17"/><circle cx="104" cy="60" r="4" fill="#ec96aa"/></svg>';
+  function coniglio() {
+    var b = document.createElement('div'); b.innerHTML = CONIGLIO;
+    var sz = Math.min(150, innerWidth * .32);
+    b.style.cssText = 'position:fixed;left:0;bottom:12%;width:' + sz + 'px;height:' + sz + 'px;z-index:9999;pointer-events:none;filter:drop-shadow(0 6px 10px #0008)';
+    document.documentElement.appendChild(b);
+    var salti = 6, dur = 5200, frames = [], x0 = -sz, x1 = innerWidth + sz;
+    for (var i = 0; i <= salti * 4; i++) {
+      var f = i / (salti * 4), ph = (i % 4) / 4, h = Math.sin(ph * Math.PI) * sz * 1.1, sq = ph === 0 ? 'scale(1.08,.88)' : 'scale(1,1)';
+      frames.push({ transform: 'translate(' + (x0 + (x1 - x0) * f) + 'px,' + (-h) + 'px) ' + sq + ' rotate(' + (ph === .25 ? -8 : ph === .75 ? 8 : 0) + 'deg)', offset: f });
+    }
+    b.animate(frames, { duration: dur, easing: 'linear', fill: 'forwards' }).onfinish = function () { b.remove(); };
+    for (var k = 1; k < salti; k++) (function (k) {   // a ogni atterraggio lascia un ovetto
+      setTimeout(function () {
+        var x = x0 + (x1 - x0) * (k / salti) + sz * .3, e = document.createElement('div');
+        var c1 = COL[k % COL.length], c2 = COL[(k + 3) % COL.length];
+        e.innerHTML = '<svg viewBox="0 0 40 50"><ellipse cx="20" cy="26" rx="15" ry="20" fill="' + c1 + '" stroke="#151a17" stroke-width="3"/><path d="M6 24 Q20 32 34 24 L34 30 Q20 38 6 30Z" fill="' + c2 + '"/></svg>';
+        e.style.cssText = 'position:fixed;left:' + x + 'px;bottom:12%;width:' + (sz * .32) + 'px;z-index:9998;pointer-events:none';
+        document.documentElement.appendChild(e);
+        e.animate([{ transform: 'scale(0) translateY(10px)' }, { transform: 'scale(1.2)', offset: .3 }, { transform: 'scale(1)', offset: .5 }, { transform: 'scale(1)', opacity: 1, offset: .85 }, { transform: 'scale(.6) translateY(20px)', opacity: 0 }], { duration: 2600, fill: 'forwards' }).onfinish = function () { e.remove(); };
+      }, dur * k / salti);
+    })(k);
   }
   function corteo(txt) {   // auto che attraversa lo schermo
     var s = document.createElement('div'); s.textContent = txt;
