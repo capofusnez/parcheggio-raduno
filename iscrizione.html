@@ -100,6 +100,17 @@ dialog.lb .lbA.p{left:8px}dialog.lb .lbA.n{right:8px}
 dialog.lb .x{z-index:2;position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;width:48px;height:48px;border-radius:99px;border:0;background:#fff2;color:#fff;font-size:24px;cursor:pointer}
 .qrfull{background:#fff;display:grid;place-items:center}
 .veloce{border-color:var(--ok)}
+.btn.card-ig{background:linear-gradient(90deg,#f58529,#dd2a7b 50%,#8134af);color:#fff;border:0;margin-top:12px}
+.meteo{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+.meteo .ic{font-size:54px;line-height:1}
+.meteo b{display:block;font:800 30px/1 "Barlow Condensed",sans-serif}
+.meteo span{color:var(--mut);font-size:14px}
+.meteo .h{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px;grid-column:1/-1}
+.meteo .h div{background:var(--bg);border-radius:10px;padding:8px 4px;text-align:center;font-size:13px}
+.meteo .h div i{display:block;font-style:normal;font-size:22px}
+#mappaImg{width:100%;border-radius:12px;cursor:zoom-in;display:block;margin-top:8px;background:#000}
+.zone{display:grid;gap:6px;margin-top:10px}.zone div{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:15px}
+.cardwait{position:fixed;inset:0;background:#000c;display:grid;place-items:center;color:#fff;font:800 22px "Barlow Condensed",sans-serif;z-index:50}
 .alim{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:-2px 0 10px}
 .alim[hidden]{display:none}
 .alim button{min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:800 19px "Barlow Condensed",sans-serif;cursor:pointer}
@@ -145,6 +156,7 @@ dialog.lb .x{z-index:2;position:fixed;top:calc(12px + env(safe-area-inset-top));
   <div class="card" id="stGia" hidden>
     <h2 id="giaT">Sei già iscritto ✓</h2>
     <div class="sum" id="giaSum"></div>
+<button class="btn card-ig" id="giaCard" type="button">📸 Crea la card per Instagram</button>
     <button class="btn sec" id="giaMod">Modifica la mia iscrizione</button>
     <button class="btn sec" id="giaAltra">Iscrivi un'altra auto</button>
   </div>
@@ -208,12 +220,15 @@ dialog.lb .x{z-index:2;position:fixed;top:calc(12px + env(safe-area-inset-top));
     <h2 id="doneT">Iscrizione ricevuta!</h2>
     <div class="note" id="doneX"></div>
     <div class="sum" id="doneSum"></div>
+<button class="btn card-ig" id="doneCard" type="button">📸 Crea la card per Instagram</button>
     <button class="btn sec" id="doneMod">Modifica</button>
     <button class="btn sec" id="doneAltra">Iscrivi un'altra auto</button>
   </div>
 
   <div class="card sec" id="secInfo" hidden><h2>Info utili</h2><div class="infotxt" id="infoTxt"></div><a class="mini" id="igBtn" target="_blank" rel="noopener" style="margin-top:12px" hidden></a></div>
   <div class="card sec" id="secFoto" hidden><h2>📸 Foto dell'evento <small id="galN" style="font:600 14px Barlow,sans-serif;color:var(--mut)"></small></h2><div class="links" id="fotoLinks"></div><div class="gal" id="gal" style="margin-top:10px"></div></div>
+  <div class="card sec" id="secMeteo" hidden><h2>🌤 Meteo dell'evento</h2><div id="meteo"></div><div class="note" style="margin-top:8px">Previsioni Open-Meteo, si aggiornano ogni volta che apri la pagina.</div></div>
+  <div class="card sec" id="secMappa" hidden><h2>🗺 Mappa del parcheggio</h2><img id="mappaImg" alt="Mappa del parcheggio" hidden><div class="zone" id="zone"></div></div>
   <div class="card sec" id="secSpons" hidden><h2>🤝 Sponsor</h2><div class="note">Grazie a chi rende possibile il raduno.</div><div class="spons" id="spons"></div></div>
   <img class="loc" alt="Locandina dell'evento" id="loc" hidden>
 </main>
@@ -374,7 +389,68 @@ function logoUrl(v){v=String(v||'');return v.startsWith('drive:')?'https://drive
 function sponsorView(){const l=(EV.sponsor||[]).filter(x=>x&&(x.n||x.logo));if(!l.length)return;$('secSpons').hidden=false;
   $('spons').innerHTML=l.map(x=>{const inner=(x.logo?`<img src="${escH(logoUrl(x.logo))}" alt="${escH(x.n||'Sponsor')}" loading="lazy">`:'')+(x.n?`<span>${escH(x.n)}</span>`:'');
     return x.u?`<a href="${escH(x.u)}" target="_blank" rel="noopener"${x.logo?'':' class="nologo"'}>${inner}</a>`:`<div${x.logo?'':' class="nologo"'}>${inner}</div>`}).join('')}
-function extras(){
+/* ---------- meteo (Open-Meteo, gratuito e senza chiave) ---------- */
+const WMO={0:['☀️','Sereno'],1:['🌤','Poco nuvoloso'],2:['⛅','Parz. nuvoloso'],3:['☁️','Nuvoloso'],45:['🌫','Nebbia'],48:['🌫','Nebbia'],51:['🌦','Pioviggine'],53:['🌦','Pioviggine'],55:['🌦','Pioviggine'],56:['🌧','Pioggia gelata'],57:['🌧','Pioggia gelata'],61:['🌧','Pioggia debole'],63:['🌧','Pioggia'],65:['🌧','Pioggia forte'],66:['🌧','Pioggia gelata'],67:['🌧','Pioggia gelata'],71:['🌨','Neve debole'],73:['🌨','Neve'],75:['❄️','Neve forte'],77:['🌨','Neve'],80:['🌦','Rovesci'],81:['🌧','Rovesci'],82:['⛈','Rovesci forti'],85:['🌨','Rovesci di neve'],86:['❄️','Rovesci di neve'],95:['⛈','Temporale'],96:['⛈','Temporale'],99:['⛈','Temporale']};
+async function meteo(){try{
+  if(!EV.data||!EV.luogo||EV.archiviato)return;
+  const giorno=new Date(EV.data+'T12:00'),diff=(giorno-new Date())/864e5;if(diff<-1||diff>15)return;
+  let geo=null;const pezzi=EV.luogo.split(',').map(x=>x.trim()).filter(Boolean);
+  for(const q of [pezzi[pezzi.length-1],EV.luogo,...pezzi.slice(0,-1)]){if(!q)continue;
+    const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=it&name='+encodeURIComponent(q.replace(/^(stazione|bar|parcheggio|piazzale)\b.*?\b(di|a)\s+/i,'')));const j=await r.json();
+    if(j.results&&j.results.length){geo=j.results[0];break}}
+  if(!geo)return;
+  const u=`https://api.open-meteo.com/v1/forecast?latitude=${geo.latitude}&longitude=${geo.longitude}&hourly=temperature_2m,precipitation_probability,weather_code&timezone=Europe%2FRome&start_date=${EV.data}&end_date=${EV.data}`;
+  const j=await (await fetch(u)).json();if(!j.hourly||!j.hourly.time)return;
+  const h0=Math.max(0,Math.min(23,parseInt((EV.ora||'18:00').slice(0,2))||18));
+  const at=i=>({t:Math.round(j.hourly.temperature_2m[i]),p:j.hourly.precipitation_probability?j.hourly.precipitation_probability[i]:null,w:WMO[j.hourly.weather_code[i]]||['🌡','']});
+  const x=at(h0),ore=[0,1,2,3].map(k=>h0+k*2).filter(i=>i<24);
+  $('meteo').innerHTML=`<div class="meteo"><div class="ic">${x.w[0]}</div><div><b>${x.t}° · ${escH(x.w[1])}</b><span>${escH(geo.name)} alle ${String(h0).padStart(2,'0')}:00${x.p!=null?' · pioggia '+x.p+'%':''}</span></div>
+    <div class="h">${ore.map(i=>{const y=at(i);return `<div>${String(i).padStart(2,'0')}:00<i>${y.w[0]}</i>${y.t}°${y.p!=null?'<br><small>'+y.p+'%</small>':''}</div>`}).join('')}</div></div>`;
+  $('secMeteo').hidden=false}catch(e){}}
+/* ---------- mappa del parcheggio ---------- */
+function mappaView(){const z=String(EV.zone||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  if(!EV.mappa&&!z.length)return;$('secMappa').hidden=false;
+  if(EV.mappa){const u='https://drive.google.com/thumbnail?id='+encodeURIComponent(String(EV.mappa).replace(/^drive:/,''))+'&sz=w1600';$('mappaImg').src=u;$('mappaImg').hidden=false;
+    $('mappaImg').onclick=()=>lb(`<img alt="Mappa del parcheggio" src="${escH(u.replace('w1600','w2600'))}">`)}
+  $('zone').innerHTML=z.map(x=>`<div>${escH(x)}</div>`).join('')}
+/* ---------- card "Io ci sarò" per Instagram (1080x1920) ---------- */
+function caricaImg(src){return new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=src})}
+async function creaCard(){const pass=Object.values(passi).find(p=>p&&!p.annullato)||{},dd=store.get('dati',{})||{};
+  const w=document.createElement('div');w.className='cardwait';w.textContent='Preparo la card…';document.body.appendChild(w);
+  try{await Promise.all(['800 120px "Barlow Condensed"','800 60px "Barlow Condensed"','600 40px Barlow','700 40px Barlow'].map(f=>document.fonts.load(f).catch(()=>{})));
+    const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');
+    const g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#0b0b0d');g.addColorStop(1,'#1a0d0f');x.fillStyle=g;x.fillRect(0,0,1080,1920);
+    x.fillStyle='#e3262f';for(let i=0;i<1080;i+=90){x.fillRect(i,0,58,16);x.fillRect(i,1904,58,16)}
+    try{const lg=await caricaImg(IN_APP?'logo-rur.png':'/logo-rur.png');x.drawImage(lg,390,70,300,300*lg.height/lg.width)}catch(e){}
+    const txt=(t,y,f,col,max)=>{x.font=f;x.fillStyle=col;x.textAlign='center';let s=String(t);while(x.measureText(s).width>(max||960)&&s.length>4)s=s.slice(0,-2)+'…';x.fillText(s,540,y)};
+    txt('IO CI SARÒ',500,'800 150px "Barlow Condensed"','#f3efe9');
+    txt(EV.nome.toUpperCase(),600,'800 74px "Barlow Condensed"','#e3262f');
+    // foto dell'auto
+    let foto=null;
+    if(pass.id){try{const j=await get({a:'fotoMia',dev:DEV,id:pass.id});if(j.b64)foto=await caricaImg('data:'+(j.tipo||'image/jpeg')+';base64,'+j.b64)}catch(e){}}
+    const fy=660,fh=760;x.save();x.beginPath();x.roundRect?x.roundRect(80,fy,920,fh,40):x.rect(80,fy,920,fh);x.clip();
+    if(foto){const k=Math.max(920/foto.width,fh/foto.height),iw=foto.width*k,ih=foto.height*k;x.drawImage(foto,80+(920-iw)/2,fy+(fh-ih)/2,iw,ih)}
+    else{x.fillStyle='#202024';x.fillRect(80,fy,920,fh);x.font='220px serif';x.textAlign='center';x.fillText('🚗',540,fy+fh/2+80)}
+    x.restore();x.strokeStyle='#e3262f';x.lineWidth=8;x.beginPath();x.roundRect?x.roundRect(80,fy,920,fh,40):x.rect(80,fy,920,fh);x.stroke();
+    const auto=pass.auto||dd.auto||'',ig=(dd.insta||'').replace(/^@*/,'');
+    txt(auto,1510,'800 70px "Barlow Condensed"','#f3efe9');
+    if(ig)txt('@'+ig,1575,'600 44px Barlow','#c9c4be');
+    const dataTxt=EV.data?new Date(EV.data+'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}):'';
+    txt([dataTxt,EV.ora].filter(Boolean).join(' · ').toUpperCase(),1680,'700 48px Barlow','#f3efe9');
+    txt(EV.luogo||'',1745,'600 38px Barlow','#a7a3a0');
+    txt('#REVVEDUPREBELS',1850,'800 52px "Barlow Condensed"','#e3262f');
+    const dataUrl=c.toDataURL('image/jpeg',.9),nome='io-ci-saro-revvedup.jpg';
+    w.remove();await condividiCard(dataUrl,nome)}
+  catch(e){w.remove();alert('Non sono riuscito a creare la card. Riprova.')}}
+async function condividiCard(dataUrl,nome){
+  const C=window.Capacitor,P=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins;
+  if(P&&P.Filesystem&&P.Share){try{const r=await P.Filesystem.writeFile({path:nome,data:dataUrl.split(',')[1],directory:'CACHE'});
+    await P.Share.share({title:'Io ci sarò',text:'Ci vediamo al '+EV.nome+'! #revveduprebels',files:[r.uri],dialogTitle:'Condividi la card'});return}catch(e){if(/cancel/i.test(String(e&&e.message)))return}}
+  try{const blob=await (await fetch(dataUrl)).blob(),f=new File([blob],nome,{type:'image/jpeg'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Io ci sarò',text:'Ci vediamo al '+EV.nome+'! #revveduprebels'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  lb(`<img alt="Card Io ci sarò" src="${dataUrl}" style="max-height:80vh"><div style="text-align:center;margin-top:10px"><a class="mini" href="${dataUrl}" download="${nome}" style="display:inline-flex;padding:0 18px">⬇ Scarica la card</a><div class="note" style="color:#ccc;margin-top:6px">Oppure tieni premuto sull'immagine per salvarla.</div></div>`)}
+$('giaCard').onclick=creaCard;$('doneCard').onclick=creaCard;
+function extras(){meteo();mappaView();
   const t=quando();
   if(t||EV.luogo){$('evBar').hidden=false;countdown();setInterval(countdown,30000)}
   if(EV.luogo)$('mapBtn').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(EV.luogo);else $('mapBtn').hidden=true;

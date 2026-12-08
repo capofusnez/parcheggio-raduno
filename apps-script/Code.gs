@@ -74,6 +74,7 @@ function creaLink() {
 // esegui una volta dopo aver incollato lo script: chiede il permesso per il Drive (foto delle auto)
 function autorizza() {
   cartellaFoto_();
+  UrlFetchApp.fetch('https://raw.githubusercontent.com/capofusnez/parcheggio-raduno/main/README.md', { muteHttpExceptions: true });
   Logger.log('Email: ' + MailApp.getRemainingDailyQuota() + ' invii disponibili oggi (serve per il codice di accesso).');
   Logger.log('Cartella "' + CARTELLA_FOTO + '" pronta nel tuo Drive.');
   Logger.log('Autorizzato. Ora: Gestisci deployment → matita → Nuova versione → Esegui il deployment.');
@@ -153,7 +154,7 @@ function gestisci_(p) {
           if (+e.maxIscritti > 0 && !e.archiviato && !e.chiuse) { try { CUR_EV = e; o.occupati = contaPosti_().confermati; } catch (x) {} }
           return o; }) };
     }
-    if (['iscrivi', 'info', 'controlla', 'classifica', 'candidati', 'vota', 'galleria', 'annulla'].indexOf(p.a) >= 0) {
+    if (['iscrivi', 'info', 'controlla', 'classifica', 'candidati', 'vota', 'galleria', 'annulla', 'fotoMia'].indexOf(p.a) >= 0) {
       var ev = eventi_()[String(p.e || '')];
       if (!ev || !ev.chiave || p.r !== ev.chiave) return { ok: false, errore: 'chiave' };
       // evento archiviato: si consulta (info, pass, risultati, galleria) ma non ci si iscrive e non si vota
@@ -161,6 +162,7 @@ function gestisci_(p) {
       CUR_EV = ev;
       if (p.a === 'info') { var pe = pubblico_(ev); if (ev.archiviato) { pe.archiviato = true; pe.chiuse = true; } if (+ev.maxIscritti > 0) pe.occupati = contaPosti_().confermati; return { ok: true, evento: pe }; }
       if (p.a === 'annulla') return annullaPubblico_(p);
+      if (p.a === 'fotoMia') return fotoMia_(p);
       if (p.a === 'controlla') return controlla_(p);
       if (p.a === 'classifica') {
         var mc = modoClass_(ev);
@@ -189,6 +191,7 @@ function gestisci_(p) {
     if (p.a === 'voti') { var tv = eventi_(); CUR_EV = tv[String(p.e || '')] || primoEvento_(tv); return admin ? risultatiVoto_() : { ok: false, errore: 'permesso' }; }
     if (p.a === 'chiavi') return admin ? chiaviStaff_(String(p.nuove) === '1') : { ok: false, errore: 'permesso' };
     if (p.a === 'stats') return admin ? statistiche_() : { ok: false, errore: 'permesso' };
+    if (p.a === 'aggiornaServer') return admin ? aggiornaServer_(p) : { ok: false, errore: 'permesso' };
     if (p.a === 'accessi') return admin ? elencoAccessi_() : { ok: false, errore: 'permesso' };
     if (p.a === 'accessoNuovo') return admin ? nuovoAccesso_(p) : { ok: false, errore: 'permesso' };
     if (p.a === 'accessoVia') return admin ? togliAccesso_(p) : { ok: false, errore: 'permesso' };
@@ -256,7 +259,7 @@ function pubblico_(e) {
   return { id: e.id, nome: e.nome, data: e.data || '', ora: e.ora || '', luogo: e.luogo || '', prezzo: +e.prezzo || 0, prezzoScarichi: +e.prezzoScarichi || 0, chiuse: !!e.chiuse, locandina: e.locandina || '',
     info: e.info || '', instagram: e.instagram || '', fotografi: e.fotografi || '', classifica: modoClass_(e), contest: modoContest_(e),
     classificaLive: modoClass_(e) === 'live', votoAttivo: modoContest_(e) === 'voto',
-    maxIscritti: +e.maxIscritti || 0, sponsor: Array.isArray(e.sponsor) ? e.sponsor : [] };
+    maxIscritti: +e.maxIscritti || 0, sponsor: Array.isArray(e.sponsor) ? e.sponsor : [], mappa: e.mappa || '', zone: e.zone || '' };
 }
 // gara scarichi: off = nascosta, live = in tempo reale, fine = risultati finali salvati
 function modoClass_(e) { return e.classifica || (e.classificaLive ? 'live' : 'off'); }
@@ -320,6 +323,18 @@ function salvaEvento_(p) {
       f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
       t = eventi_(); e = t[e.id]; e.locandina = 'drive:' + f.getId();
     } else if (p.locandina !== undefined) e.locandina = String(p.locandina).slice(0, 200);
+    // mappa del parcheggio: immagine come la locandina, più le zone scritte a mano
+    if (p.mappaImg) {
+      var mb = String(p.mappaImg).replace(/^data:image\/\w+;base64,/, '');
+      if (mb.length > 6000000) return { ok: false, errore: 'Mappa troppo grande' };
+      pr.setProperty('EVENTI', JSON.stringify(t));
+      var md = cartellaEvento_(e), vm = md.getFilesByName('Mappa parcheggio.jpg');
+      while (vm.hasNext()) vm.next().setTrashed(true);
+      var mf = md.createFile(Utilities.newBlob(Utilities.base64Decode(mb), 'image/jpeg', 'Mappa parcheggio.jpg'));
+      mf.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      t = eventi_(); e = t[e.id]; e.mappa = 'drive:' + mf.getId();
+    } else if (p.mappa !== undefined) e.mappa = /^drive:[\w-]+$/.test(String(p.mappa)) ? String(p.mappa) : '';
+    if (p.zone !== undefined) e.zone = String(p.zone).slice(0, 800);
     pr.setProperty('EVENTI', JSON.stringify(t));
     CUR_EV = e;
     if (modoContest_(e) !== 'off' && !votoPrima) { try { condividiFotoAuto_(); } catch (x) {} }
@@ -929,7 +944,7 @@ function accessoDa_(k) {
   }
   return null;
 }
-function nuovaChiave_() { return (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''); }
+function chiaveAccesso_() { return (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''); }
 function elencoAccessi_() {
   return { ok: true, admin: adminEmails_(), accessi: accessi_().map(function (a) { return { id: a.id, n: a.n, r: a.r, tipo: a.tipo, c: a.c, u: a.u || 0 }; }).reverse() };
 }
@@ -938,7 +953,7 @@ function nuovoAccesso_(p) {
   var n = String(p.n || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 40), r = String(p.r || '');
   if (!n) return { ok: false, errore: 'Scrivi il nome' };
   if (['admin', 'ingresso', 'gara'].indexOf(r) < 0) return { ok: false, errore: 'ruolo' };
-  var l = accessi_(), a = { id: Utilities.getUuid().slice(0, 8), t: nuovaChiave_(), n: n, r: r, tipo: 'persona', c: Date.now(), u: 0 };
+  var l = accessi_(), a = { id: Utilities.getUuid().slice(0, 8), t: chiaveAccesso_(), n: n, r: r, tipo: 'persona', c: Date.now(), u: 0 };
   l.push(a); salvaAccessi_(l);
   var id = PropertiesService.getScriptProperties().getProperty('ID_APP_WEB') || '';
   return { ok: true, id: a.id, chiave: a.t, link: APP_URL + '#s=' + (p.s || id) + '&k=' + a.t + (r === 'gara' ? '&m=gara' : '') };
@@ -992,7 +1007,54 @@ function entraCodice_(p) {
   c.remove('COD_' + email);
   // questo telefono resta autorizzato: riceve una chiave personale che si può togliere da "Accessi"
   var disp = String(p.disp || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 30) || 'telefono';
-  var l = accessi_(), a = { id: Utilities.getUuid().slice(0, 8), t: nuovaChiave_(), n: email.split('@')[0] + ' · ' + disp, r: 'admin', tipo: 'telefono', c: Date.now(), u: Date.now() };
+  var l = accessi_(), a = { id: Utilities.getUuid().slice(0, 8), t: chiaveAccesso_(), n: email.split('@')[0] + ' · ' + disp, r: 'admin', tipo: 'telefono', c: Date.now(), u: Date.now() };
   l.push(a); salvaAccessi_(l);
   return { ok: true, chiave: a.t };
+}
+
+
+/* ---------- card "Io ci sarò": la foto della propria auto, solo dal telefono che ha fatto l'iscrizione ---------- */
+function fotoMia_(p) {
+  var dev = String(p.dev || '').replace(/[^\w-]/g, '').slice(0, 40), id = String(p.id || '');
+  if (!dev || !id) return { ok: false, errore: 'dati' };
+  var d = righe_(), m = d.m;
+  if (m.dev < 0 || m.fotoAuto < 0) return { ok: false, errore: 'nessuna foto' };
+  var r = d.v.filter(function (x) { return String(x[m.id]) === id && String(x[m.dev]) === dev; })[0];
+  if (!r) return { ok: false, errore: 'permesso' };
+  var fid = fotoId_(r[m.fotoAuto]);
+  if (!fid) return { ok: false, errore: 'nessuna foto' };
+  var b = DriveApp.getFileById(fid).getBlob();
+  if (b.getBytes().length > 4000000) return { ok: false, errore: 'foto troppo grande' };
+  return { ok: true, tipo: b.getContentType() || 'image/jpeg', b64: Utilities.base64Encode(b.getBytes()) };
+}
+
+/* ---------- aggiornamento dello script da GitHub con un tocco (solo amministratore) ----------
+   Serve una volta: interruttore "API Google Apps Script" attivo su script.google.com/home/usersettings
+   e il file appsscript.json del progetto con i permessi indicati nel repository. */
+var REPO_RAW = 'https://raw.githubusercontent.com/capofusnez/parcheggio-raduno/main/apps-script/';
+function aggiornaServer_(p) {
+  var pr = PropertiesService.getScriptProperties(), dep = pr.getProperty('ID_APP_WEB') || String((p || {}).s || '').replace(/[^\w-]/g, '');
+  if (!dep) return { ok: false, errore: 'ID del deployment mancante: esegui creaLink una volta' };
+  var tok = ScriptApp.getOAuthToken(), sid = ScriptApp.getScriptId(), api = 'https://script.googleapis.com/v1/projects/' + sid;
+  var h = { Authorization: 'Bearer ' + tok };
+  var get = function (u) { var r = UrlFetchApp.fetch(u, { muteHttpExceptions: true, headers: { 'Cache-Control': 'no-cache' } }); if (r.getResponseCode() !== 200) throw new Error('GitHub ' + r.getResponseCode()); return r.getContentText(); };
+  var codice = get(REPO_RAW + 'Code.gs?t=' + Date.now()), manifest = get(REPO_RAW + 'appsscript.json?t=' + Date.now());
+  if (codice.indexOf('function gestisci_') < 0) return { ok: false, errore: 'Il file scaricato non sembra lo script giusto' };
+  JSON.parse(manifest);
+  var chiama = function (metodo, u, corpo) {
+    var r = UrlFetchApp.fetch(u, { method: metodo, contentType: 'application/json', headers: h, muteHttpExceptions: true, payload: corpo ? JSON.stringify(corpo) : undefined });
+    var c = r.getResponseCode(), t = r.getContentText();
+    if (c >= 300) {
+      if (c === 403 && /has not been used|disabled|SERVICE_DISABLED|User has not enabled/i.test(t)) throw new Error('Attiva l\'API Google Apps Script su script.google.com/home/usersettings');
+      throw new Error('Apps Script ' + c + ': ' + t.slice(0, 160));
+    }
+    return t ? JSON.parse(t) : {};
+  };
+  var att = chiama('get', api + '/content'), files = (att.files || []).filter(function (f) { return f.name !== 'Code' && f.name !== 'appsscript'; });
+  files.push({ name: 'Code', type: 'SERVER_JS', source: codice });
+  files.push({ name: 'appsscript', type: 'JSON', source: manifest });
+  chiama('put', api + '/content', { files: files });
+  var ver = chiama('post', api + '/versions', { description: 'Aggiornamento dall\'app ' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm') });
+  chiama('put', api + '/deployments/' + dep, { deploymentConfig: { scriptId: sid, versionNumber: ver.versionNumber, manifestFileName: 'appsscript', description: 'Versione ' + ver.versionNumber } });
+  return { ok: true, versione: ver.versionNumber };
 }

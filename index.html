@@ -285,6 +285,11 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
     <label for="fFot">📸 Link alle foto (Google Foto, Drive, fotografi)</label><textarea id="fFot" rows="2" placeholder="https://photos.app.goo.gl/…&#10;Mario Foto | https://…"></textarea>
     <div class="note">Incolla il link condiviso dell'album (Google Foto: Condividi → Crea link). Uno per riga; se vuoi un nome scrivi <b>Nome | link</b>. Compare come pulsante "📸 Foto" nella home e nella pagina dell'evento.</div>
     <div class="note">Galleria: le foto che metti nella cartella Drive <b>Foto raduni → nome evento → Galleria</b> compaiono da sole nella pagina dell'evento.</div>
+    <label style="margin-top:14px">🗺 Mappa del parcheggio</label>
+    <label class="locbox" for="fMap"><img id="fMapPrev" alt="" hidden><span id="fMapTxt">📷 Scegli la piantina (foto, disegno o screenshot)</span></label>
+    <input id="fMap" type="file" accept="image/*" hidden>
+    <button type="button" class="btn sec" id="fMapDel" style="margin-top:6px;min-height:40px;font-size:14px" hidden>Togli la mappa</button>
+    <label for="fZone">Zone (una per riga)</label><textarea id="fZone" rows="3" maxlength="800" placeholder="🔊 Gara scarichi: in fondo a destra&#10;🚗 Esposizione: piazzale centrale&#10;🍔 Food truck: vicino al bar"></textarea>
     <label style="margin-top:14px">🤝 Sponsor (loghi nella home e nella pagina dell'evento)</label>
     <div class="spl" id="spList"></div>
     <div class="spadd" id="spAdd">
@@ -365,7 +370,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
   </div>
   <div class="sect">
     <h3>Liste</h3>
-    <div class="acts" style="justify-content:flex-start;margin-top:0"><button type="button" class="btn sec" id="votiBtn">🏆 Risultati contest</button><button type="button" class="btn sec" id="statsBtn">📊 Statistiche</button><button type="button" class="btn sec" id="accBtn">👥 Accessi</button></div>
+    <div class="acts" style="justify-content:flex-start;margin-top:0"><button type="button" class="btn sec" id="votiBtn">🏆 Risultati contest</button><button type="button" class="btn sec" id="statsBtn">📊 Statistiche</button><button type="button" class="btn sec" id="accBtn">👥 Accessi</button><button type="button" class="btn sec" id="updBtn">🔄 Aggiorna server</button></div>
     <div class="note">Aprono l'elenco dell'evento scelto, da leggere o mandare su WhatsApp.</div>
     <div class="acts" style="justify-content:flex-start"><button type="button" class="btn sec" id="copyScar">Classifica scarichi</button><button type="button" class="btn sec" id="copyFoto">Lista foto</button></div>
   </div>
@@ -665,7 +670,7 @@ $('rotate').onclick=async()=>{if(!await ask('Cambiare i link dello staff?','I li
   try{const j=await call({a:'chiavi',nuove:1});if(!j.chiavi)throw new Error('campo');chiavi=j.chiavi;store.set('chiavi',chiavi);paintMenu();toast('Link dello staff cambiati: mandali di nuovo')}catch(x){toast('Non riuscito: '+x.message)}};
 function applyRuolo(){const adm=ruolo==='admin';
   document.querySelectorAll('#fMenu .sect').forEach((x,i)=>{if(x.querySelector('#shareSeg'))x.hidden=!adm;if(x.querySelector('[data-m]'))x.hidden=ruolo==='gara'});
-  $('evNew').hidden=!adm;$('evForm').hidden=!adm;$('scanBtn').hidden=ruolo==='gara';$('votiBtn').hidden=!adm;$('statsBtn').hidden=!adm;$('accBtn').hidden=!adm;
+  $('evNew').hidden=!adm;$('evForm').hidden=!adm;$('scanBtn').hidden=ruolo==='gara';$('votiBtn').hidden=!adm;$('statsBtn').hidden=!adm;$('accBtn').hidden=!adm;$('updBtn').hidden=!adm||conn.s==='DEMO';
   if(ruolo==='gara'&&mode!=='gara')setMode('gara');}
 $('fMenu').addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m){setMode(m.dataset.m);paintMenu();$('dMenu').close();return}
   const s=e.target.closest('[data-s]');if(s){shareM=s.dataset.s;paintMenu()}});
@@ -697,7 +702,7 @@ function paintEv(){const l=eventi.filter(x=>!x.archiviato).concat(eventi.filter(
 function formEv(x){evEdit=x;$('evForm').style.display='';$('evFormT').textContent=x?'Modifica evento':'Nuovo evento';
   $('fNome').value=x?x.nome:'';$('fData').value=x&&/^\d{4}-/.test(x.data)?x.data:'';$('fOra').value=x?x.ora:'';$('fLuogo').value=x?x.luogo:'';
   $('fMax').value=x&&+x.maxIscritti?x.maxIscritti:'';spons=x&&Array.isArray(x.sponsor)?x.sponsor.map(y=>Object.assign({},y)):[];spLogo='';paintSpons();
-  $('fPrezzo').value=x?(x.prezzo||''):'';$('fPrezzoS').value=x?(x.prezzoScarichi||''):'';evChiuse=x?!!x.chiuse:false;locNew=null;locDel=false;paintLoc(x&&x.locandina);
+  $('fPrezzo').value=x?(x.prezzo||''):'';$('fPrezzoS').value=x?(x.prezzoScarichi||''):'';evChiuse=x?!!x.chiuse:false;locNew=null;locDel=false;paintLoc(x&&x.locandina);mapNew=null;mapDel=false;mapV=x&&x.mappa||'';paintMap();$('fZone').value=x&&x.zone||'';
   $('fArch').style.display=x?'':'none';$('fDel').style.display=x?'':'none';$('fArch').textContent=x&&x.archiviato?'Ripristina':'Archivia';paintChiuse();
   $('fInfo').value=x?(x.info||''):'';$('fIg').value=x&&x.instagram?'@'+x.instagram:'';$('fFot').value=x?(x.fotografi||''):'';evClass=x?(x.classifica||(x.classificaLive?'live':'off')):'off';evVoto=x?(x.contest||(x.votoAttivo?'voto':'off')):'off';paintFlags()}
 let evClass='off',evVoto='off';
@@ -713,6 +718,10 @@ function shrinkImg(file,max,q){return new Promise((ok,ko)=>{const url=URL.create
   im.onerror=()=>{URL.revokeObjectURL(url);ko()};im.src=url})}
 $('fLoc').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{locNew=await shrinkImg(f,1600,.85);locDel=false;paintLoc()}catch(x){toast('Immagine non leggibile')}};
 $('fLocDel').onclick=()=>{locNew=null;locDel=true;paintLoc()};
+let mapNew=null,mapDel=false,mapV='';
+function paintMap(){const u=mapNew||(!mapDel&&imgUrl(mapV)),im=$('fMapPrev');im.hidden=!u;if(u)im.src=u;$('fMapTxt').hidden=!!u;$('fMapDel').hidden=!u}
+$('fMap').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{mapNew=await shrinkImg(f,2000,.85);mapDel=false;paintMap()}catch(x){toast('Immagine non leggibile')}};
+$('fMapDel').onclick=()=>{mapNew=null;mapDel=true;paintMap()};
 /* sponsor dell'evento: logo caricato subito su Drive, elenco salvato con "Salva" */
 let spons=[],spLogo='';
 // logo: ridotto a 600 px su fondo bianco (i loghi trasparenti restano leggibili)
@@ -731,6 +740,12 @@ $('spGo').onclick=async()=>{if(!evEdit)return;const n=$('spNome').value.trim(),u
   if(spLogo){$('spGo').textContent='Carico il logo…';try{const j=await callPost({a:'sponsorLogo',e:evEdit.id,nome:n,img:spLogo});logo=j.logo||''}catch(x){$('spGo').disabled=false;$('spGo').textContent='+ Aggiungi sponsor';toast('Logo non caricato: '+x.message);return}}
   spons.push({n,u,logo});spLogo='';$('spNome').value='';$('spLink').value='';$('spPrev').hidden=true;$('spTxt').hidden=false;
   $('spGo').disabled=false;$('spGo').textContent='+ Aggiungi sponsor';paintSpons();toast('Sponsor aggiunto: ricordati di toccare Salva')};
+/* aggiornamento dello script Google da GitHub */
+$('updBtn').onclick=async()=>{if(!await ask('Aggiornare il server?','Lo script Google scarica l\'ultima versione e la pubblica, con lo stesso link di sempre. Ci vogliono circa 20 secondi.','Aggiorna'))return;
+  $('updBtn').disabled=true;$('updBtn').textContent='🔄 Aggiorno…';
+  try{const j=await callPost({a:'aggiornaServer',s:conn.s});toast('Server aggiornato: versione '+j.versione);}
+  catch(x){const m=String(x.message||'');toast(m==='campo'||m==='errore'?'Prima aggiorna lo script a mano una volta (con il nuovo file appsscript.json)':'Non aggiornato: '+m)}
+  $('updBtn').disabled=false;$('updBtn').textContent='🔄 Aggiorna server'};
 /* accessi personali */
 let accR='ingresso',accLink='';
 $('accRuolo').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;accR=b.dataset.r;$('accRuolo').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
@@ -785,9 +800,10 @@ function selEv(id){ev=id;store.set('ev',ev);rows=[];lastSig='';const x=curEv();i
 async function saveEv(extra){const d=Object.assign({a:'evento',id:evEdit?evEdit.id:'',nome:$('fNome').value.trim(),data:$('fData').value,ora:$('fOra').value.trim(),luogo:$('fLuogo').value.trim(),prezzo:+$('fPrezzo').value||0,prezzoScarichi:+$('fPrezzoS').value||0,chiuse:evChiuse?1:0,info:$('fInfo').value,instagram:$('fIg').value.trim(),fotografi:$('fFot').value,classifica:evClass,contest:evVoto,risalva:1},extra||{});
   if(!evEdit&&!d.nome){toast('Scrivi il nome dell\'evento');return}
   if(locNew)d.locandinaImg=locNew;else if(locDel)d.locandina='';
+  if(mapNew)d.mappaImg=mapNew;else if(mapDel)d.mappa='';d.zone=$('fZone').value.trim();
   d.maxIscritti=Math.max(0,Math.floor(+$('fMax').value||0));d.sponsor=JSON.stringify(spons);
-  $('fSave').disabled=true;$('fSave').textContent=locNew?'Carico…':'Salva';
-  try{const j=await (locNew||(d.info+d.fotografi+d.sponsor).length>600?callPost(d):call(d));if(!j.eventi)throw new Error('campo');eventi=j.eventi;store.set('eventi',eventi);
+  $('fSave').disabled=true;$('fSave').textContent=locNew||mapNew?'Carico…':'Salva';
+  try{const j=await (locNew||mapNew||(d.info+d.fotografi+d.sponsor+d.zone).length>600?callPost(d):call(d));if(!j.eventi)throw new Error('campo');eventi=j.eventi;store.set('eventi',eventi);
     const arch=extra&&extra.archiviato==='1',alt=eventi.find(x=>!x.archiviato);
     if(!evEdit)selEv(j.id);else if(arch&&alt&&evEdit.id===ev)selEv(alt.id);else{const x=curEv();if(x){cfg=Object.assign({},cfg,x);render()}}
     paintEv();formEv(curEv());toast(!evEdit?'Evento creato':arch?'Evento archiviato':extra&&extra.archiviato==='0'?'Evento ripristinato':'Evento salvato')}
