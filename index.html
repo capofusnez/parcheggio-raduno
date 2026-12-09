@@ -261,7 +261,8 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
 <dialog id="dCard"><form method="dialog" class="dl" style="text-align:center">
   <h3>Card SELEZIONATO</h3><img id="cardImg" alt="Card" style="width:100%;max-height:60vh;object-fit:contain;border-radius:12px;background:#000">
   <div class="note" style="margin:8px 0">Salvata anche nella cartella Drive dell'evento, in "Card selezionati".</div>
-  <button type="button" class="btn w" id="cardShare">📤 Pubblica / condividi</button>
+  <div class="two"><button type="button" class="btn w" id="cardIg">📷 Instagram</button><button type="button" class="btn sec" id="cardDl">⬇ Scarica</button></div>
+  <button type="button" class="btn sec" id="cardShare" style="margin-top:8px;width:100%">📤 Altre app</button>
   <div class="two" style="margin-top:8px"><a class="btn sec" id="cardDir" target="_blank" rel="noopener">📁 Cartella card</a><button class="btn sec">Chiudi</button></div>
 </form></dialog>
 <dialog id="dIn"><form class="dl" id="fIn">
@@ -740,6 +741,11 @@ $('inNo').onclick=()=>{const p=cur;$('dIn').close();ask('Rifiutare l\'iscrizione
 function mostraCard(url,p,cartella){const d=$('dCard');$('cardImg').src=url;$('cardDir').hidden=!cartella;if(cartella)$('cardDir').href=cartella;
   $('cardShare').onclick=async()=>{const n='selezionato-'+String(name(p)).replace(/[^\w]+/g,'-').toLowerCase()+'.jpg';
     if(!await RURCard.condividi(url,n,'Selezionato',name(p)+' è dei nostri! 🔥 #revveduprebels')){const a=document.createElement('a');a.href=url;a.download=n;a.click()}};
+  const nomeC=()=>'selezionato-'+String(name(p)).replace(/[^\w]+/g,'-').toLowerCase()+'.jpg',txtC=name(p)+' è dei nostri! 🔥 #revveduprebels';
+  $('cardIg').onclick=async()=>{const r=await RURCard.instagram(url,nomeC(),'Selezionato',txtC);
+    if(r==='noig')toast('Instagram non è installato su questo telefono');else if(r==='salvata')toast('Card salvata: in Instagram scegli la foto appena scaricata');else if(r==='mostra')toast('Tieni premuto sull\'immagine per salvarla')};
+  $('cardDl').onclick=async()=>{const r=await RURCard.scarica(url,nomeC(),'Selezionato',txtC);
+    const m=r==='galleria'?'✓ Salvata nella galleria':r==='scaricata'?'✓ Card scaricata':r==='mostra'?'Tieni premuto sull\'immagine e scegli "Salva"':'';if(m)toast(m)};
   d.showModal()}
 $('inEdit').onclick=()=>{$('dIn').close();openEdit(cur)};
 

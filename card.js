@@ -46,5 +46,33 @@
     catch (e) { if (e && e.name === 'AbortError') return true; }
     return false;
   }
-  window.RURCard = { disegna: disegna, condividi: condividi };
+  // plugin nativo dell'app (APK/AAB nuovi): apre Instagram con la card / salva in galleria
+  function nativo() { var C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.isPluginAvailable && C.isPluginAvailable('RurInsta') && C.Plugins.RurInsta; }
+  function ua() { return navigator.userAgent || ''; }
+  function scaricaWeb(dataUrl, nome) { var a = document.createElement('a'); a.href = dataUrl; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); }
+  // risultato: 'ok' | 'salvata' | 'condivisa' | 'noig' | 'mostra' (la pagina mostra l'immagine da tenere premuta)
+  async function instagram(dataUrl, nome, titolo, testo) {
+    var N = nativo();
+    if (N) { try { await N.instagram({ data: dataUrl.split(',')[1], nome: nome }); return 'ok'; }
+      catch (e) { if (/NO_IG/.test(String(e && (e.code || e.message)))) return 'noig'; } }
+    var C = window.Capacitor;
+    if (C && C.isNativePlatform && C.isNativePlatform()) return (await condividi(dataUrl, nome, titolo, testo)) ? 'condivisa' : 'mostra';   // app vecchia
+    if (/iPhone|iPad|iPod/.test(ua())) return (await condividi(dataUrl, nome, titolo, testo)) ? 'condivisa' : 'mostra';                    // iPhone: Instagram è nel menu Condividi
+    scaricaWeb(dataUrl, nome);
+    setTimeout(function () {
+      location.href = /Android/.test(ua())
+        ? 'intent://story-camera#Intent;scheme=instagram;package=com.instagram.android;S.browser_fallback_url=' + encodeURIComponent('https://www.instagram.com/') + ';end'
+        : 'https://www.instagram.com/';
+    }, 700);
+    return 'salvata';
+  }
+  async function scarica(dataUrl, nome, titolo, testo) {
+    var N = nativo();
+    if (N) { try { await N.salva({ data: dataUrl.split(',')[1], nome: nome }); return 'galleria'; } catch (e) {} }
+    var C = window.Capacitor;
+    if (C && C.isNativePlatform && C.isNativePlatform()) return (await condividi(dataUrl, nome, titolo, testo)) ? 'condivisa' : 'mostra';
+    if (/iPhone|iPad|iPod/.test(ua())) return 'mostra';   // Safari: tieni premuto sull'immagine → Salva nelle foto
+    scaricaWeb(dataUrl, nome); return 'scaricata';
+  }
+  window.RURCard = { disegna: disegna, condividi: condividi, instagram: instagram, scarica: scarica };
 })();

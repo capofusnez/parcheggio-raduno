@@ -79,6 +79,8 @@ jobs:
           done
           sed -i 's#</activity>#    <intent-filter android:autoVerify="true">\n                <action android:name="android.intent.action.VIEW" />\n                <category android:name="android.intent.category.DEFAULT" />\n                <category android:name="android.intent.category.BROWSABLE" />\n                <data android:scheme="https" android:host="revveduprebels.pages.dev" />\n            </intent-filter>\n        </activity>#' app/src/main/AndroidManifest.xml
           sed -i 's#</manifest>#    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n</manifest>#' app/src/main/AndroidManifest.xml
+          # card "Mostra che ci sei": apre Instagram con la card / salva in galleria
+          bash ../../android-res/rur-plugin.sh it.capofusnez.revveduprebels
 
       - name: Compila e firma l'AAB
         working-directory: build/android

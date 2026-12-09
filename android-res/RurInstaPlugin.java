@@ -1,0 +1,76 @@
+package PACCHETTO;
+
+// Card "Mostra che ci sei": apre Instagram con l'immagine già dentro, oppure la salva nella galleria.
+import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.ContentValues;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.util.Base64;
+import androidx.core.content.FileProvider;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+
+@CapacitorPlugin(name = "RurInsta")
+public class RurInstaPlugin extends Plugin {
+
+    private byte[] dati(PluginCall call) {
+        String b64 = call.getString("data", "");
+        return Base64.decode(b64, Base64.DEFAULT);
+    }
+
+    private String nome(PluginCall call) {
+        String n = call.getString("nome", "card-revvedup.jpg");
+        return n.replaceAll("[^A-Za-z0-9._-]", "-");
+    }
+
+    @PluginMethod
+    public void instagram(PluginCall call) {
+        try {
+            File f = new File(getContext().getCacheDir(), nome(call));
+            try (FileOutputStream o = new FileOutputStream(f)) { o.write(dati(call)); }
+            Uri u = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", f);
+            Intent i = new Intent(Intent.ACTION_SEND);
+            i.setType("image/jpeg");
+            i.putExtra(Intent.EXTRA_STREAM, u);
+            i.setClipData(ClipData.newRawUri("card", u));
+            i.setPackage("com.instagram.android");
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            getActivity().startActivity(i);
+            call.resolve();
+        } catch (ActivityNotFoundException e) {
+            call.reject("Instagram non installato", "NO_IG");
+        } catch (Exception e) {
+            call.reject(String.valueOf(e.getMessage()), "ERRORE");
+        }
+    }
+
+    @PluginMethod
+    public void salva(PluginCall call) {
+        if (Build.VERSION.SDK_INT < 29) { call.reject("Android troppo vecchio", "VECCHIO"); return; }
+        try {
+            ContentValues v = new ContentValues();
+            v.put(MediaStore.Images.Media.DISPLAY_NAME, nome(call));
+            v.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+            v.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Revved Up Rebels");
+            v.put(MediaStore.Images.Media.IS_PENDING, 1);
+            Uri u = getContext().getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+            if (u == null) throw new Exception("galleria non disponibile");
+            try (OutputStream o = getContext().getContentResolver().openOutputStream(u)) { o.write(dati(call)); }
+            v.clear();
+            v.put(MediaStore.Images.Media.IS_PENDING, 0);
+            getContext().getContentResolver().update(u, v, null, null);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject(String.valueOf(e.getMessage()), "ERRORE");
+        }
+    }
+}

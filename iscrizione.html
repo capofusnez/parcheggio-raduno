@@ -262,6 +262,7 @@ async function get(p){const r=await fetch(API+'?'+new URLSearchParams(Object.ass
 async function load(){
   if(!S||!E||!R)return fail('Link incompleto','Apri il link di iscrizione che hai ricevuto dagli organizzatori.');
   show('stLoad');
+  const ctrlP=get({a:'controlla',dev:DEV}).catch(()=>null);   // in parallelo con le info dell'evento
   try{const j=await get({a:'info'});EV=j.evento}
   catch(e){return e.srv?fail('Link non valido','Questo link di iscrizione non è più attivo. Chiedi quello nuovo agli organizzatori.'):fail('Nessuna connessione','Controlla la rete e riprova.',true)}
   $('evNome').textContent=EV.nome;document.title='Iscrizione · '+EV.nome;
@@ -271,7 +272,8 @@ async function load(){
   if(EV.prezzoScarichi)$('scTxt').textContent='Misuriamo i dB: vince il più rumoroso · +'+eur(EV.prezzoScarichi);
   extras();postiView();
   const fatte=store.get('fatte',{});let tel=null;
-  try{const c=await get({a:'controlla',dev:DEV});tel=c.telefono;if(c.pass)renderPasses(c.pass)}catch(x){}
+  try{const c=await ctrlP;if(c){tel=c.telefono;if(c.pass)renderPasses(c.pass)}}catch(x){}
+  sorveglia();
   if(EV.chiuse&&!fatte[E]&&!tel)return fail('Iscrizioni chiuse','Le iscrizioni per questo evento sono chiuse. Per informazioni scrivi agli organizzatori.');
   if(fatte[E]){giaView(fatte[E]);return}
   if(tel){giaView({nome:tel.nome,auto:tel.auto,targa:tel.targa,serv:true});return}
@@ -363,7 +365,7 @@ function fatto(d,j){const prima=store.get('dati',{})||{};
     store.set('dati',{nome:d.nome,insta:d.insta,gruppo:d.gruppo,email:d.email,auto:d.auto,targa:d.targa,scarichi:!!d.scarichi,fotoRagazze:!!d.fotoRagazze,alim:d.alim||sel.alim||prima.alim||'',
       fotoId:j.fotoId||(prima.targa===d.targa?prima.fotoId:'')||''});
     const fatte=store.get('fatte',{});fatte[E]=Object.assign({quando:Date.now(),id:j.id||''},d);store.set('fatte',fatte);
-    if(j.pass)renderPasses([j.pass]);
+    if(j.pass){renderPasses([j.pass]);sorveglia()}
     if(window.RURNotif&&!j.attesa&&!j.daConfermare)RURNotif.iscritto(EV,location.pathname.split('/').pop()+'#s='+encodeURIComponent(S)+'&e='+encodeURIComponent(E)+'&r='+encodeURIComponent(R));
     $('doneT').textContent=j.daConfermare?'Iscrizione ricevuta: in attesa di conferma':j.attesa?'Sei in lista d\'attesa':j.aggiornata?'Iscrizione aggiornata!':'Iscrizione ricevuta!';
     $('doneX').textContent=j.daConfermare?'Lo staff valuterà la tua iscrizione. Se viene confermata ricevi una mail'+(d.email?' a '+d.email:'')+' e su questa pagina compare il pass con il QR, insieme alla card SELEZIONATO da condividere.'
@@ -427,9 +429,16 @@ function avvisoConferma(){const att=store.get('daConf',{})||{};let cambia=false;
         if(window.RURNotif){RURNotif.iscritto(EV,link);if(RURNotif.subito)RURNotif.subito('🏁 Sei stato selezionato!','La tua iscrizione a '+EV.nome+' è confermata: apri il pass.',link)}}}});
   if(cambia)store.set('daConf',att)}
 function toastConf(t){const b=document.createElement('div');b.textContent=t;b.style.cssText='position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:60;background:#1b1b1f;border:2px solid #2fbf71;color:#f3efe9;border-radius:14px;padding:12px 16px;font:700 16px Barlow,sans-serif;box-shadow:0 8px 30px #000a;max-width:90vw;text-align:center';document.body.appendChild(b);setTimeout(()=>b.remove(),6000)}
+// in attesa di conferma: controlla da solo ogni 20 s (e quando si torna sulla pagina) e aggiorna il pass
+let sorvT=0,sorvBusy=false;
+function inAttesa(){return Object.values(passi).some(p=>p&&p.daConfermare)}
+async function ricontrolla(){if(sorvBusy||document.hidden||!inAttesa())return;sorvBusy=true;
+  try{const c=await get({a:'controlla',dev:DEV});if(c.pass){renderPasses(c.pass);if(lastGia&&!$('stGia').hidden)giaView(lastGia);if(!$('stDone').hidden&&!inAttesa()&&passOk()){$('doneT').textContent='Sei stato selezionato ✓';$('doneX').textContent='Ecco il tuo pass con il QR: mostralo all\'ingresso.'}}}catch(x){}
+  sorvBusy=false}
+function sorveglia(){if(!sorvT){sorvT=setInterval(ricontrolla,20000);document.addEventListener('visibilitychange',ricontrolla)}}
 function passOk(){return Object.values(passi).find(p=>p&&!p.annullato&&!p.daConfermare&&!p.rifiutato&&!p.attesa)}
 function cardBtns(){const ok=!!passOk()||(!Object.keys(passi).length&&!EV.conferma);
-  ['giaCard','doneCard'].forEach(k=>{$(k).hidden=!ok;$(k).textContent=EV.conferma?'📸 Card SELEZIONATO per Instagram':'📸 Crea la card per Instagram'})}
+  ['giaCard','doneCard'].forEach(k=>{$(k).hidden=!ok;$(k).textContent='🔥 Mostra che ci sei'})}
 async function creaCard(){const pass=passOk()||{},dd=store.get('dati',{})||{};
   const w=document.createElement('div');w.className='cardwait';w.textContent='Preparo la card…';document.body.appendChild(w);
   try{let foto=null;
@@ -437,8 +446,14 @@ async function creaCard(){const pass=passOk()||{},dd=store.get('dati',{})||{};
     const sel=!!EV.conferma,dataUrl=await RURCard.disegna({titolo:sel?'SELEZIONATO':'IO CI SARÒ',timbro:sel,ev:EV,auto:pass.auto||dd.auto||'',insta:dd.insta||'',foto,logo:IN_APP?'logo-rur.png':'/logo-rur.png'});
     const nome=sel?'selezionato-revvedup.jpg':'io-ci-saro-revvedup.jpg';
     w.remove();
-    if(await RURCard.condividi(dataUrl,nome,sel?'Selezionato':'Io ci sarò',(sel?'Selezionato per il ':'Ci vediamo al ')+EV.nome+'! #revveduprebels'))return;
-    lb(`<img alt="Card" src="${dataUrl}" style="max-height:80vh"><div style="text-align:center;margin-top:10px"><a class="mini" href="${dataUrl}" download="${nome}" style="display:inline-flex;padding:0 18px">⬇ Scarica la card</a><div class="note" style="color:#ccc;margin-top:6px">Oppure tieni premuto sull'immagine per salvarla.</div></div>`)}
+    const tit=sel?'Selezionato':'Io ci sarò',txt=(sel?'Selezionato per il ':'Ci vediamo al ')+EV.nome+'! #revveduprebels';
+    lb(`<img alt="Card" src="${dataUrl}" style="max-height:62vh;display:block;margin:0 auto;border-radius:12px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px auto 0;max-width:min(88vw,420px)"><button type="button" class="mini" id="cIg">📷 Instagram</button><button type="button" class="mini" id="cDl">⬇ Scarica</button><button type="button" class="mini" id="cSh" style="grid-column:1/-1">📤 Altre app</button></div><div class="note" id="cNote" style="color:#ccc;margin-top:8px;text-align:center"></div>`);
+    const nota=t=>{$('cNote').textContent=t};
+    $('cIg').onclick=async()=>{const r=await RURCard.instagram(dataUrl,nome,tit,txt);
+      nota(r==='noig'?'Instagram non è installato su questo telefono: usa Scarica o Altre app.':r==='salvata'?'Card salvata: in Instagram scegli la foto appena scaricata.':r==='mostra'?'Tieni premuto sull\'immagine per salvarla, poi pubblicala su Instagram.':'')};
+    $('cDl').onclick=async()=>{const r=await RURCard.scarica(dataUrl,nome,tit,txt);
+      nota(r==='galleria'?'✓ Salvata nella galleria (album Revved Up Rebels).':r==='scaricata'?'✓ Card scaricata.':r==='mostra'?'Tieni premuto sull\'immagine e scegli "Salva".':'')};
+    $('cSh').onclick=async()=>{if(!await RURCard.condividi(dataUrl,nome,tit,txt))nota('Tieni premuto sull\'immagine per salvarla.')}}
   catch(e){w.remove();alert('Non sono riuscito a creare la card. Riprova.')}}
 $('giaCard').onclick=creaCard;$('doneCard').onclick=creaCard;
 function extras(){meteo();mappaView();

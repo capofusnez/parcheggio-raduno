@@ -1,6 +1,6 @@
 // Tiene l'app disponibile anche con poca rete. I dati del foglio non passano mai da qui.
-const CACHE = 'parcheggio-v75';
-const FILES = ['./', 'index.html', 'versione.js', 'iscrizione.html', 'home.html', 'gara.html', 'foto.html', 'regolamento.html', 'notifiche.js', 'demo.js', 'privacy.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo-rur.png', 'locandina.jpg'];
+const CACHE = 'parcheggio-v76';
+const FILES = ['./', 'index.html', 'versione.js', 'iscrizione.html', 'home.html', 'gara.html', 'foto.html', 'regolamento.html', 'notifiche.js', 'demo.js', 'card.js', 'deeplink.js', 'xmas.js', 'eggs.js', 'privacy.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo-rur.png', 'logo-xmas.png', 'logo-carnevale.png', 'logo-pasqua.png', 'locandina.jpg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -8,15 +8,28 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
+function salva(req, r) { if (r && r.ok) { const copia = r.clone(); caches.open(CACHE).then(c => c.put(req, copia)); } return r; }
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  // prima la rete (versione aggiornata), poi la copia salvata
-  e.respondWith(
-    fetch(e.request).then(r => {
-      const copia = r.clone();
-      caches.open(CACHE).then(c => c.put(e.request, copia));
-      return r;
-    }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('index.html')))
-  );
+  if (e.request.method !== 'GET') return;
+  const font = /fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
+  if (u.origin !== location.origin && !font) return;
+  const pagina = e.request.mode === 'navigate' || /\.html$|\/$|\/[^.\/]+$/.test(u.pathname);
+  if (pagina) {
+    // pagine: prima la rete (versione aggiornata), ma se dopo 3 s non risponde usa la copia salvata
+    e.respondWith(new Promise(ok => {
+      let fatto = false;
+      const copia = () => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('index.html'));
+      const t = setTimeout(() => copia().then(r => { if (r && !fatto) { fatto = true; ok(r); } }), 3000);
+      fetch(e.request).then(r => { salva(e.request, r); if (!fatto) { fatto = true; clearTimeout(t); ok(r); } })
+        .catch(() => { clearTimeout(t); if (!fatto) copia().then(r => { fatto = true; ok(r || Response.error()); }); });
+    }));
+    return;
+  }
+  // immagini, script e caratteri: subito dalla copia salvata, aggiornata in sottofondo
+  e.respondWith(caches.match(e.request, { ignoreSearch: !font }).then(c => {
+    const rete = fetch(e.request).then(r => salva(e.request, r)).catch(() => c);
+    if (c) { e.waitUntil(rete); return c; }
+    return rete;
+  }));
 });
