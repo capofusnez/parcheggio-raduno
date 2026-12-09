@@ -25,6 +25,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;ba
 .evbtn h1::after{content:' ▾';font-size:.6em;color:var(--mut)}
 .evsub{display:block;color:#bfc2c8;font-size:14px;margin-top:2px}
 .mode.iscr{background:#2b2f34;color:#ddd}.mode.iscr.on{background:var(--ok);color:#06210f}
+.evmod{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin-left:6px;border-radius:10px;background:#ffffff14;font-size:18px;flex:none}
 .evl{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;color:var(--ink);font:inherit;cursor:pointer}
 .evl.on{border-color:var(--acc)}
 .evl b{font:700 18px/1.1 'Barlow Condensed',sans-serif;display:block}
@@ -839,7 +840,7 @@ $('logout').onclick=()=>{['conn','rows','queue','ev','eventi','ruolo','chiavi'].
 let evEdit=null,evChiuse=false,evConf=false;
 function paintConf(){$('fConfIsc').classList.toggle('on',evConf);$('fConfIsc').querySelector('.ck').textContent=evConf?'✓':''}
 function paintEv(){const l=eventi.filter(x=>!x.archiviato).concat(eventi.filter(x=>x.archiviato));
-  $('evList').innerHTML=l.map(x=>`<button type="button" class="evl${x.id===ev?' on':''}" data-ev="${esc(x.id)}" style="${x.archiviato?'opacity:.55':''}"><div style="flex:1"><b>${esc(x.nome)}</b><span>${esc([fmtData(x.data),x.luogo,x.iscritti!=null?x.iscritti+' iscritti':''].filter(Boolean).join(' · ')||'—')}</span></div><span class="tag ${x.archiviato?'np':x.chiuse?'np':'pg'}">${x.archiviato?'Archiviato':x.chiuse?'Chiuse':'Aperte'}</span></button>`).join('')||'<div class="note">Nessun evento.</div>'}
+  $('evList').innerHTML=l.map(x=>`<button type="button" class="evl${x.id===ev?' on':''}" data-ev="${esc(x.id)}" style="${x.archiviato?'opacity:.55':''}"><div style="flex:1"><b>${esc(x.nome)}</b><span>${esc([fmtData(x.data),x.luogo,x.iscritti!=null?x.iscritti+' iscritti':''].filter(Boolean).join(' · ')||'—')}</span></div><span class="tag ${x.archiviato?'np':x.chiuse?'np':'pg'}">${x.archiviato?'Archiviato':x.chiuse?'Chiuse':'Aperte'}</span>${ruolo==='admin'?`<span class="evmod" role="button" aria-label="Modifica evento" data-edit="${esc(x.id)}">✏️</span>`:''}</button>`).join('')||'<div class="note">Nessun evento.</div>'}
 function formEv(x){evEdit=x;$('evForm').style.display='';$('evFormT').textContent=x?'Modifica evento':'Nuovo evento';
   $('fNome').value=x?x.nome:'';$('fData').value=x&&/^\d{4}-/.test(x.data)?x.data:'';$('fOra').value=x?x.ora:'';$('fLuogo').value=x?x.luogo:'';
   $('fMax').value=x&&+x.maxIscritti?x.maxIscritti:'';spons=x&&Array.isArray(x.sponsor)?x.sponsor.map(y=>Object.assign({},y)):[];spLogo='';paintSpons();
@@ -933,12 +934,15 @@ $('statsBtn').onclick=async()=>{$('statsBody').innerHTML='<div class="note">Legg
 $('statsClose').onclick=()=>$('dStats').close();
 $('statsCopy').onclick=()=>{if(!statsTxt)return;try{navigator.clipboard.writeText(statsTxt);toast('Statistiche copiate')}catch(x){}};
 function paintChiuse(){$('fChiuse').classList.toggle('on',!evChiuse);$('fChiuse').dataset.o='pagato';$('fChiuse').querySelector('.ck').textContent=evChiuse?'':'✓';$('fChiuseT').textContent=evChiuse?'Iscrizioni chiuse':'Iscrizioni aperte'}
-$('evBtn').onclick=()=>{paintEv();if(ruolo==='admin')formEv(curEv());$('dEv').showModal()};
+$('evBtn').onclick=()=>{paintEv();$('evForm').style.display='none';$('dEv').showModal()};
 $('evClose').onclick=()=>$('dEv').close();
 $('evNew').onclick=()=>formEv(null);
 $('fChiuse').onclick=()=>{evChiuse=!evChiuse;paintChiuse()};
 $('fConfIsc').onclick=()=>{evConf=!evConf;paintConf()};
-$('evList').onclick=e=>{const b=e.target.closest('[data-ev]');if(!b)return;if(b.dataset.ev!==ev){selEv(b.dataset.ev)}paintEv();if(ruolo==='admin')formEv(curEv());else $('dEv').close()};
+// tocco sull'evento = lo seleziona e chiude; matita = lo modifica
+$('evList').onclick=e=>{const m=e.target.closest('[data-edit]');
+  if(m){if(m.dataset.edit!==ev)selEv(m.dataset.edit);paintEv();formEv(curEv());setTimeout(()=>$('evForm').scrollIntoView({behavior:'smooth',block:'start'}),50);return}
+  const b=e.target.closest('[data-ev]');if(!b)return;if(b.dataset.ev!==ev)selEv(b.dataset.ev);$('dEv').close()};
 function selEv(id){ev=id;store.set('ev',ev);rows=[];lastSig='';const x=curEv();if(x)cfg=Object.assign({},cfg,x);render();refresh()}
 async function saveEv(extra){const d=Object.assign({a:'evento',id:evEdit?evEdit.id:'',nome:$('fNome').value.trim(),data:$('fData').value,ora:$('fOra').value.trim(),luogo:$('fLuogo').value.trim(),pag:$('fPag').value,prezzo:$('fPag').value==='gratis'?0:+$('fPrezzo').value||0,prezzoScarichi:$('fPag').value==='gratis'?0:+$('fPrezzoS').value||0,chiuse:evChiuse?1:0,info:$('fInfo').value,instagram:$('fIg').value.trim(),fotografi:$('fFot').value,classifica:evClass,contest:evVoto,risalva:1},extra||{});
   if(!evEdit&&!d.nome){toast('Scrivi il nome dell\'evento');return}
