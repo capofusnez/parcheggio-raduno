@@ -102,6 +102,7 @@ jobs:
         with:
           name: RevvedUpRebels-apk
           path: RevvedUpRebels.apk
+          retention-days: 7
 
       - name: Pubblica nelle Release
         env:
