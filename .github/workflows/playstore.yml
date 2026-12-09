@@ -61,7 +61,7 @@ jobs:
       - name: Versione, icona e permessi
         working-directory: build/android
         run: |
-          sed -i "s/versionCode 1$/versionCode $((1000 + ${{ github.run_number }}))/; s/versionName \"1.0\"/versionName \"2.${{ github.run_number }}\"/" app/build.gradle
+          sed -i "s/versionCode 1$/versionCode $((1100 + ${{ github.run_number }}))/; s/versionName \"1.0\"/versionName \"2.${{ github.run_number }}\"/" app/build.gradle
           grep -n "versionCode\|versionName\|targetSdk" app/build.gradle variables.gradle || true
           sudo apt-get install -y -qq imagemagick > /dev/null
           rm -rf app/src/main/res/mipmap-anydpi-v26
