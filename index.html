@@ -502,7 +502,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
   </div>
   <div class="sect" id="lsSect">
     <h3>Liste</h3>
-    <div class="acts" style="justify-content:flex-start;margin-top:0"><button type="button" class="btn sec" id="votiBtn">🏆 Risultati contest</button><button type="button" class="btn sec" id="selBtn">🏁 Selezioni</button><button type="button" class="btn sec" id="fotoUBtn" hidden>📷 Foto dai partecipanti</button><button type="button" class="btn sec" id="feedBtn" hidden>⭐ Feedback</button><button type="button" class="btn sec" id="statsBtn">📊 Statistiche</button><button type="button" class="btn sec" id="accBtn">👥 Accessi</button><button type="button" class="btn sec" id="funzBtn">⚙️ Funzioni app</button><button type="button" class="btn sec" id="updBtn">🔄 Aggiorna server</button></div>
+    <div class="acts" style="justify-content:flex-start;margin-top:0"><button type="button" class="btn sec" id="votiBtn">🏆 Risultati contest</button><button type="button" class="btn sec" id="selBtn">🏁 Selezioni</button><button type="button" class="btn sec" id="mpBtn" hidden>📨 Manda i pass via email</button><button type="button" class="btn sec" id="fotoUBtn" hidden>📷 Foto dai partecipanti</button><button type="button" class="btn sec" id="feedBtn" hidden>⭐ Feedback</button><button type="button" class="btn sec" id="statsBtn">📊 Statistiche</button><button type="button" class="btn sec" id="accBtn">👥 Accessi</button><button type="button" class="btn sec" id="funzBtn">⚙️ Funzioni app</button><button type="button" class="btn sec" id="updBtn">🔄 Aggiorna server</button></div>
     <div class="note">Aprono l'elenco dell'evento scelto, da leggere o mandare su WhatsApp.</div>
     <div class="acts" style="justify-content:flex-start"><button type="button" class="btn sec" id="copyScar">Classifica scarichi</button><button type="button" class="btn sec" id="copyFoto">📸 Chi vuole le foto con le pin-up</button></div>
   </div>
@@ -905,7 +905,7 @@ function paintMenu(){document.querySelectorAll('#fMenu [data-m]').forEach(b=>b.c
   $('qr').innerHTML='';if(l&&window.QRCode)new QRCode($('qr'),{text:l,width:400,height:400,correctLevel:QRCode.CorrectLevel.M});else $('qr').style.display='none'}
 // voci del menu che dipendono dalle funzioni accese per l'evento
 async function paintMenuFx(){const adm=ruolo==='admin',f=cfg.funz||funzDi(cfg);
-  $('votiBtn').hidden=!adm||!f.contest;$('feedBtn').hidden=!adm||!f.feedback;$('fotoUBtn').hidden=!adm||!f.fotoUtenti;$('funzBtn').hidden=!adm;
+  $('votiBtn').hidden=!adm||!f.contest;$('mpBtn').hidden=!adm;$('feedBtn').hidden=!adm||!f.feedback;$('fotoUBtn').hidden=!adm||!f.fotoUtenti;$('funzBtn').hidden=!adm;
   $('fotoUBtn').textContent='📷 Foto dai partecipanti';
   if(adm&&f.fotoUtenti){try{const j=await call({a:'fotoUtenti'});const n=(j.foto||[]).length;fuLista=j.foto||[];$('fotoUBtn').textContent='📷 Foto dai partecipanti'+(n?' ('+n+')':'')}catch(x){}}}
 $('menuBtn').onclick=async()=>{shareM='iscrizione';paintMenu();paintMenuFx();$('dMenu').showModal();
@@ -1032,6 +1032,18 @@ $('accList').onclick=async e=>{const b=e.target.closest('[data-via]');if(!b)retu
 $('accMailGo').onclick=async()=>{try{const j=await call({a:'emailAdmin',lista:$('accMail').value});$('accMail').value=(j.admin||[]).join(', ');toast('Email salvate')}catch(x){toast('Errore: '+x.message)}};
 /* statistiche */
 let statsTxt='';
+/* ---------- pass via email per chi si è iscritto dal modulo (solo admin) ---------- */
+$('mpBtn').onclick=async()=>{$('dMenu').open&&$('dMenu').close();toast('Controllo gli iscritti…');
+  let j;try{j=await call({a:'mandaPass'})}catch(x){toast('Non riuscito: '+x.message);return}
+  const det=[j.giaInviati?j.giaInviati+' l\'hanno già ricevuto':'',j.senzaEmail?j.senzaEmail+' senza email valida (da mandare a mano)':'',j.esclusi?j.esclusi+' esclusi (annullati, in attesa o da confermare)':''].filter(Boolean).join(' · ');
+  if(!j.daInviare){await ask('Nessun pass da inviare',det||'Non ci sono iscritti con email a cui mandarlo.','OK',1);return}
+  const tante=j.daInviare>Math.max(0,j.quota-5);
+  if(!await ask(`Mandare ${j.daInviare} ${j.daInviare===1?'pass':'pass'} via email?`,
+    `Ognuno riceve da noreply la mail con il suo QR per "${cfg.nome||'questo evento'}".`+(det?' '+det+'.':'')+(tante?` Oggi Gmail ne permette ancora ${Math.max(0,j.quota-5)}: gli altri li mandi domani premendo di nuovo.`:''),'Invia'))return;
+  toast('Invio in corso… può volerci qualche minuto');
+  try{const k=await call({a:'mandaPass',invia:1});
+    await ask(`✓ ${k.inviati} ${k.inviati===1?'pass inviato':'pass inviati'}`,(k.restano?`Ne restano ${k.restano}: premi di nuovo domani (limite giornaliero di Gmail).`:'Tutti inviati.')+(k.errori?` ${k.errori} non partiti: controlla le email nel foglio.`:''),'OK',1)}
+  catch(x){toast('Invio non riuscito: '+x.message)}};
 /* ---------- foto dai partecipanti (solo admin) ---------- */
 let fuLista=[];
 async function apriFotoU(){$('dMenu').open&&$('dMenu').close();$('fuGrid').innerHTML='<div class="note" style="padding:12px">Carico…</div>';$('dFotoU').showModal();
@@ -1109,7 +1121,7 @@ async function saveEv(extra){const d=Object.assign({a:'evento',id:evEdit?evEdit.
   catch(x){toast(x.message==='campo'||x.message==='errore'?'Aggiorna lo script Google per gestire gli eventi':'Non salvato: '+x.message)}
   $('fSave').disabled=false;$('fSave').textContent='Salva'}
 $('fEv').onsubmit=e=>{e.preventDefault();saveEv()};
-function ask(t,x,ok){return new Promise(res=>{$('cfT').textContent=t;$('cfX').textContent=x;$('cfYes').textContent=ok||'Conferma';
+function ask(t,x,ok,solo){return new Promise(res=>{$('cfNo').hidden=!!solo;$('cfT').textContent=t;$('cfX').textContent=x;$('cfYes').textContent=ok||'Conferma';
   $('cfNo').onclick=()=>{$('dConf').close();res(false)};$('fConf').onsubmit=e=>{e.preventDefault();$('dConf').close();res(true)};$('dConf').showModal()})}
 $('fArch').onclick=async()=>{const x=evEdit;if(!x)return;
   if(x.archiviato){saveEv({archiviato:'0'});return}
