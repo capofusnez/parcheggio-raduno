@@ -1569,8 +1569,12 @@ function mandaPass_(p) {
     var quota = MailApp.getRemainingDailyQuota(), out = { ok: true, daInviare: da.length, senzaEmail: senza, giaInviati: gia, esclusi: altri, quota: quota, inviati: 0, errori: 0 };
     if (String(p.invia) !== '1') return out;
     if (m.passInv < 0) return { ok: false, errore: 'colonna Pass inviato mancante: riapri la lista e riprova' };
-    var max = Math.max(0, quota - 5), oggi = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm');
-    da.slice(0, max).forEach(function (x) {
+    // invio rateizzato: una mail ogni ~2 secondi (meno sospetto per Gmail); entro 4 minuti e mezzo, poi ci si ferma
+    var max = Math.max(0, quota - 5), oggi = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm'), t0 = Date.now();
+    da.slice(0, max).forEach(function (x, i) {
+      if (out.tempo) return;
+      if (Date.now() - t0 > 270000) { out.tempo = true; return; }
+      if (i > 0) Utilities.sleep(1800);
       try {
         var png = Utilities.newBlob(rurQrPng_('RUR|' + CUR_EV.id + '|' + x.ps.id, 420, true).map(function (b) { return b > 127 ? b - 256 : b; }), 'image/png', 'pass.png');
         inviaMail_({ to: x.email, subject: '🎟 Il tuo pass per ' + CUR_EV.nome, htmlBody: mailPassHtml_(x.ps, CUR_EV), inlineImages: { qr: png },

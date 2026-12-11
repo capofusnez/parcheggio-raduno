@@ -1040,9 +1040,9 @@ $('mpBtn').onclick=async()=>{$('dMenu').open&&$('dMenu').close();toast('Controll
   const tante=j.daInviare>Math.max(0,j.quota-5);
   if(!await ask(`Mandare ${j.daInviare} ${j.daInviare===1?'pass':'pass'} via email?`,
     `Ognuno riceve da noreply la mail con il suo QR per "${cfg.nome||'questo evento'}".`+(det?' '+det+'.':'')+(tante?` Oggi Gmail ne permette ancora ${Math.max(0,j.quota-5)}: gli altri li mandi domani premendo di nuovo.`:''),'Invia'))return;
-  toast('Invio in corso… può volerci qualche minuto');
+  toast('Invio in corso, una mail ogni 2 secondi: tieni aperta la pagina');
   try{const k=await call({a:'mandaPass',invia:1});
-    await ask(`✓ ${k.inviati} ${k.inviati===1?'pass inviato':'pass inviati'}`,(k.restano?`Ne restano ${k.restano}: premi di nuovo domani (limite giornaliero di Gmail).`:'Tutti inviati.')+(k.errori?` ${k.errori} non partiti: controlla le email nel foglio.`:''),'OK',1)}
+    await ask(`✓ ${k.inviati} ${k.inviati===1?'pass inviato':'pass inviati'}`,(k.restano?(k.tempo?`Ne restano ${k.restano}: premi di nuovo "Manda i pass via email" per mandare gli altri.`:`Ne restano ${k.restano}: premi di nuovo domani (limite giornaliero di Gmail).`):'Tutti inviati.')+(k.errori?` ${k.errori} non partiti: controlla le email nel foglio.`:''),'OK',1)}
   catch(x){toast('Invio non riuscito: '+x.message)}};
 /* ---------- foto dai partecipanti (solo admin) ---------- */
 let fuLista=[];
