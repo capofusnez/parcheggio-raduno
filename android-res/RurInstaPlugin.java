@@ -11,7 +11,17 @@ import android.os.Build;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Base64;
+import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
+import androidx.credentials.Credential;
+import androidx.credentials.CredentialManager;
+import androidx.credentials.CredentialManagerCallback;
+import androidx.credentials.CustomCredential;
+import androidx.credentials.GetCredentialRequest;
+import androidx.credentials.GetCredentialResponse;
+import androidx.credentials.exceptions.GetCredentialException;
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -88,6 +98,36 @@ public class RurInstaPlugin extends Plugin {
             v.put(MediaStore.Images.Media.IS_PENDING, 0);
             getContext().getContentResolver().update(u, v, null, null);
             call.resolve();
+        } catch (Exception e) {
+            call.reject(String.valueOf(e.getMessage()), "ERRORE");
+        }
+    }
+
+    // accesso con Google (facoltativo): restituisce l'ID token che il server verifica
+    @PluginMethod
+    public void google(PluginCall call) {
+        String cid = call.getString("clientId", "");
+        if (cid.isEmpty()) { call.reject("manca clientId", "DATI"); return; }
+        try {
+            GetSignInWithGoogleOption opz = new GetSignInWithGoogleOption.Builder(cid).build();
+            GetCredentialRequest req = new GetCredentialRequest.Builder().addCredentialOption(opz).build();
+            CredentialManager cm = CredentialManager.create(getContext());
+            cm.getCredentialAsync(getActivity(), req, null, ContextCompat.getMainExecutor(getContext()),
+                new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                    @Override
+                    public void onResult(GetCredentialResponse r) {
+                        Credential c = r.getCredential();
+                        if (c instanceof CustomCredential && GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(c.getType())) {
+                            GoogleIdTokenCredential g = GoogleIdTokenCredential.createFrom(((CustomCredential) c).getData());
+                            JSObject o = new JSObject();
+                            o.put("idToken", g.getIdToken());
+                            o.put("nome", g.getDisplayName());
+                            call.resolve(o);
+                        } else call.reject("credenziale non Google", "TIPO");
+                    }
+                    @Override
+                    public void onError(GetCredentialException e) { call.reject(String.valueOf(e.getMessage()), e.getType()); }
+                });
         } catch (Exception e) {
             call.reject(String.valueOf(e.getMessage()), "ERRORE");
         }

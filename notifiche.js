@@ -5,6 +5,9 @@
 (function () {
   const C = window.Capacitor;
   const LN = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.LocalNotifications;
+  // notifiche push (Firebase): solo nelle app nuove che hanno il plugin
+  const PN = C && C.isNativePlatform && C.isNativePlatform() && C.isPluginAvailable && C.isPluginAvailable('PushNotifications') && C.Plugins.PushNotifications;
+  const SRV = 'AKfycbz-Q4GlKzT-QYmIGru35uSHpVuMGJeiG0xIyWWU_o-a_0ZrF9yahoI6KRzVVliZexwD';
   const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
   const hash = s => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h) % 2000000000 + 1; };
@@ -60,13 +63,39 @@
     let p = await permesso();
     if (p !== 'granted') { try { p = (await LN.requestPermissions()).display; } catch (e) {} }
     ls.set('rur-notif.off', p !== 'granted'); ls.set('rur-notif.chiesto', true);
+    if (p === 'granted') registraPush(true);
     return p === 'granted';
   }
   function spegni() { ls.set('rur-notif.off', true); ls.set('rur-notif.chiesto', true); if (LN) LN.getPending().then(p => p.notifications.length && LN.cancel({ notifications: p.notifications.map(n => ({ id: n.id })) })).catch(() => {}); }
 
-  if (LN) LN.addListener('localNotificationActionPerformed', a => { const u = a && a.notification && a.notification.extra && a.notification.extra.url; if (u) location.href = u; });
+  // apre un link dell'app: i link del sito diventano la pagina dentro l'app
+  const apriUrl = u => { if (!u) return; if (window.RURApri && /^https:\/\/revveduprebels\.pages\.dev\//.test(u)) window.RURApri(u); else location.href = u; };
+  if (LN) LN.addListener('localNotificationActionPerformed', a => { const u = a && a.notification && a.notification.extra && a.notification.extra.url; apriUrl(u); });
+
+  const devId = () => { let d = ls.get('rur-iscr.dev', ''); if (!d) { d = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/-/g, ''); ls.set('rur-iscr.dev', d); } return d; };
+  async function registraPush(chiedi) {
+    if (!PN || ls.get('rur-notif.off', false)) return;
+    try {
+      let p = (await PN.checkPermissions()).receive;
+      if (p !== 'granted' && chiedi) p = (await PN.requestPermissions()).receive;
+      if (p === 'granted') await PN.register();
+    } catch (e) {}
+  }
+  if (PN) {
+    PN.addListener('registration', t => {
+      const tok = t && t.value; if (!tok) return;
+      if (ls.get('rur-push.tok', '') === tok && Date.now() - ls.get('rur-push.quando', 0) < 7 * 864e5) return;   // già mandato di recente
+      fetch('https://script.google.com/macros/s/' + SRV + '/exec?' + new URLSearchParams({ a: 'token', dev: devId(), token: tok, app: 'android' }))
+        .then(r => r.json()).then(j => { if (j.ok) { ls.set('rur-push.tok', tok); ls.set('rur-push.quando', Date.now()); } }).catch(() => {});
+    });
+    PN.addListener('pushNotificationActionPerformed', a => apriUrl(a && a.notification && a.notification.data && a.notification.data.url));
+    // con l'app aperta la notifica non compare da sola: la mostro io
+    PN.addListener('pushNotificationReceived', n => subito(n.title || 'Revved Up Rebels', n.body || '', n.data && n.data.url));
+    registraPush(false);
+  }
 
   window.RURNotif = { disponibile: !!LN, permesso, pianifica, iscritto, subito, attiva, spegni,
+    riregistra: () => { ls.set('rur-push.tok', ''); registraPush(false); },
     daChiedere: async () => !!LN && !ls.get('rur-notif.chiesto', false) && (await permesso()) !== 'granted',
     attive: async () => !!LN && !ls.get('rur-notif.off', false) && (await permesso()) === 'granted' };
 })();

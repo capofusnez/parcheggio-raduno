@@ -66,6 +66,7 @@ function handle(p){
   const a = p.a, adm = true;
   if (a === 'fotoIscritto') return { ok: true };
   if (a === 'manutenzione' || a === 'approvaFoto') return { ok: true };
+  if (a === 'avvisaTutti' || a === 'messaggioLive') return { ok: true, dispositivi: 0, inviati: 0, falliti: 0 };
   if (a === 'mandaPass') return { ok: true, daInviare: 0, senzaEmail: 0, giaInviati: 0, esclusi: 0, quota: 100, inviati: 0, errori: 0, restano: 0 };
   if (a === 'fotoUtenti') return { ok: true, foto: [] };
   if (a === 'feedbackLista') return { ok: true, n: 0, media: 0, conti: [0, 0, 0, 0, 0], risposte: [] };

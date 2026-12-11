@@ -37,7 +37,7 @@ jobs:
           mkdir -p build/www
           cd build
           npm init -y > /dev/null
-          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 @capacitor/share@6 @capacitor/filesystem@6 @capacitor/app@6
+          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6 @capacitor/push-notifications@6 @capacitor/share@6 @capacitor/filesystem@6 @capacitor/app@6
           cp ../index.html ../versione.js ../home.html ../iscrizione.html ../gara.html ../foto.html ../regolamento.html ../privacy.html ../manifest.webmanifest ../icon-192.png ../icon-512.png ../logo-rur.png ../logo-xmas.png ../logo-carnevale.png ../logo-pasqua.png ../locandina.jpg ../demo.js ../notifiche.js ../deeplink.js ../xmas.js ../eggs.js ../card.js ../access.js www/ && cp -r ../demo www/
           echo "window.APP_VER=${{ github.run_number }};" > www/versione.js
 
@@ -51,6 +51,8 @@ jobs:
 
       - name: Versione, colori e icona
         working-directory: build/android
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/" app/build.gradle
           sudo apt-get install -y -qq imagemagick > /dev/null

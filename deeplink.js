@@ -13,6 +13,7 @@
         location.href = f + u.search + h;
       } catch (e) {}
     };
+    window.RURApri = apri;   // usato anche dalle notifiche push
     A.addListener('appUrlOpen', function (d) { if (d && d.url) apri(d.url); });
     if (A.getLaunchUrl) A.getLaunchUrl().then(function (r) {
       var url = r && r.url; if (!url) return;

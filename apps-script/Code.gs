@@ -145,6 +145,9 @@ function gestisci_(p) {
   try {
     // accesso amministratore con codice via email
     if (p.a === 'codice') return mandaCodice_(p);
+    // notifiche push e accesso con Google: valgono per tutta l'app, non per un evento
+    if (p.a === 'token') return salvaToken_(p);
+    if (p.a === 'google') return accessoGoogle_(p);
     if (p.a === 'entraCodice') return entraCodice_(p);
     // pagina pubblica "home": elenco degli eventi non archiviati con il loro link di iscrizione
     if (p.a === 'pubblici') {
@@ -219,6 +222,8 @@ function gestisci_(p) {
     if (p.a === 'fotoIscritto') return admin ? fotoIscritto_(p) : { ok: false, errore: 'permesso' };
     if (p.a === 'feedbackLista') return admin ? feedbackLista_() : { ok: false, errore: 'permesso' };
     if (p.a === 'mandaPass') return admin ? mandaPass_(p) : { ok: false, errore: 'permesso' };
+    if (p.a === 'avvisaTutti') return admin ? avvisaTutti_(p) : { ok: false, errore: 'permesso' };
+    if (p.a === 'messaggioLive') return admin ? messaggioLive_(p) : { ok: false, errore: 'permesso' };
     if (p.a === 'fotoUtenti') return admin ? fotoDaApprovare_() : { ok: false, errore: 'permesso' };
     if (p.a === 'approvaFoto') return admin ? approvaFoto_(p) : { ok: false, errore: 'permesso' };
     // lavori lenti (foto visibili col link): chiamata a parte, il telefono non la aspetta
@@ -289,10 +294,10 @@ function pubblico_(e, tutto) {
 }
 /* ---------- funzioni attivabili ---------- */
 // per evento: se non sono mai state impostate, è accesa solo quella che l'evento sta già usando
-var FUNZ_EV = ['mappa', 'zonaAuto', 'partner', 'classifica', 'contest', 'foto', 'fotoUtenti', 'feedback'];
+var FUNZ_EV = ['mappa', 'zonaAuto', 'live', 'partner', 'classifica', 'contest', 'foto', 'fotoUtenti', 'feedback'];
 function funz_(e) {
   var f = e.funz || {}, o = {};
-  var def = { mappa: !!(e.mappa || e.zone), zonaAuto: true, partner: (Array.isArray(e.sponsor) ? e.sponsor : []).length > 0, classifica: modoClass_(e) !== 'off',
+  var def = { mappa: !!(e.mappa || e.zone), zonaAuto: true, live: false, partner: (Array.isArray(e.sponsor) ? e.sponsor : []).length > 0, classifica: modoClass_(e) !== 'off',
     contest: modoContest_(e) !== 'off', foto: true, fotoUtenti: false, feedback: false };
   FUNZ_EV.forEach(function (k) { o[k] = f[k] === undefined ? def[k] : !!f[k]; });
   return o;
@@ -1017,9 +1022,13 @@ function confermaIscritto_(p) {
     sh.getRange(riga, m.stato + 1).setValue(ok ? '' : 'RIFIUTATO');
     segnaStaff_(sh, riga, m, 'Conferma', false); segnaStaff_(sh, riga, m, ok ? 'Confermato' : 'Rifiutato', true);
     var r = sh.getRange(riga, 1, 1, head.length).getValues()[0];
-    dati = { nome: String(m.nome >= 0 ? r[m.nome] : '').trim(), email: String(m.email >= 0 ? r[m.email] : '').trim(), auto: String(m.auto >= 0 ? r[m.auto] : '').trim() };
+    dati = { nome: String(m.nome >= 0 ? r[m.nome] : '').trim(), email: String(m.email >= 0 ? r[m.email] : '').trim(), auto: String(m.auto >= 0 ? r[m.auto] : '').trim(), dev: String(m.dev >= 0 ? r[m.dev] : '').trim() };
   } finally { lock.releaseLock(); }
   var out = { ok: true, stato: ok ? '' : 'RIFIUTATO' };
+  // notifica sul telefono con cui si è iscritto (se ha l'app e ha dato il permesso)
+  if (ok && dati.dev) {
+    try { out.push = pushA_([dati.dev], '🏁 Sei stato selezionato!', 'Il tuo pass per ' + CUR_EV.nome + ' è pronto: tocca per aprirlo.', linkEvento_(CUR_EV, p)).inviati; } catch (x) { out.pushErr = String(x.message || x); }
+  }
   if (ok && p.card) {
     try {
       var dir = cartellaEvento_(CUR_EV), it = dir.getFoldersByName('Card selezionati'), sub = it.hasNext() ? it.next() : dir.createFolder('Card selezionati');
@@ -1584,5 +1593,109 @@ function mandaPass_(p) {
     });
     out.restano = da.length - out.inviati;
     return out;
+  } finally { lock.releaseLock(); }
+}
+
+/* ---------- notifiche push (Firebase Cloud Messaging) ---------- */
+var FCM_PROGETTO = 'it-capofusnez-revveduprebels';
+var GOOGLE_CLIENT_WEB = '1056161009777-29mmgjitbhm2ip938t479nqs9ijmr806.apps.googleusercontent.com';
+function linkEvento_(e, p) {
+  var dep = PropertiesService.getScriptProperties().getProperty('ID_APP_WEB') || String((p || {}).s || '');
+  return APP_URL + 'iscrizione#s=' + encodeURIComponent(dep) + '&e=' + encodeURIComponent(e.id) + '&r=' + encodeURIComponent(e.chiave || '');
+}
+function foglioDispositivi_() {
+  var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName('Dispositivi');
+  if (!sh) { sh = ss.insertSheet('Dispositivi'); sh.getRange(1, 1, 1, 4).setValues([['Dispositivo', 'Token', 'App', 'Aggiornato']]).setFontWeight('bold'); sh.hideSheet(); }
+  return sh;
+}
+// il telefono manda il suo indirizzo per le notifiche (uno per dispositivo)
+function salvaToken_(p) {
+  var dev = devPulito_(p), tok = String(p.token || '').trim();
+  if (!dev || !/^[\w:\-]{20,4096}$/.test(tok)) return { ok: false, errore: 'dati' };
+  var lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    var sh = foglioDispositivi_(), last = sh.getLastRow(), riga = -1, via = [];
+    if (last >= 2) sh.getRange(2, 1, last - 1, 2).getValues().forEach(function (r, i) {
+      if (String(r[0]) === dev && riga < 0) riga = i + 2; else if (String(r[1]) === tok) via.push(i + 2);
+    });
+    var dati = [[dev, tok, String(p.app || '').slice(0, 20), new Date()]];
+    if (riga > 0) sh.getRange(riga, 1, 1, 4).setValues(dati); else sh.appendRow(dati[0]);
+    via.reverse().forEach(function (x) { sh.deleteRow(x); });   // stesso token su un vecchio dispositivo
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+// manda una notifica ai dispositivi indicati (o a tutti con devs = null); toglie i token non più validi
+function pushA_(devs, titolo, testo, url) {
+  var sh = foglioDispositivi_(), last = sh.getLastRow(); if (last < 2) return { inviati: 0, falliti: 0, dispositivi: 0 };
+  var v = sh.getRange(2, 1, last - 1, 2).getValues(), voglio = devs ? {} : null;
+  if (devs) devs.forEach(function (d) { voglio[String(d)] = 1; });
+  var dest = []; v.forEach(function (r, i) { if (r[1] && (!voglio || voglio[String(r[0])])) dest.push({ riga: i + 2, token: String(r[1]) }); });
+  var tok = ScriptApp.getOAuthToken(), urlApi = 'https://fcm.googleapis.com/v1/projects/' + FCM_PROGETTO + '/messages:send', ok = 0, ko = 0, morti = [];
+  for (var i = 0; i < dest.length; i += 50) {
+    var gruppo = dest.slice(i, i + 50);
+    var risp = UrlFetchApp.fetchAll(gruppo.map(function (d) {
+      return { url: urlApi, method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + tok },
+        payload: JSON.stringify({ message: { token: d.token, notification: { title: String(titolo).slice(0, 120), body: String(testo).slice(0, 400) },
+          data: { url: String(url || APP_URL) }, android: { priority: 'HIGH', notification: { icon: 'ic_stat_rur', color: '#E3262F' } } } }) };
+    }));
+    risp.forEach(function (r, k) {
+      var c = r.getResponseCode();
+      if (c === 200) ok++; else { ko++; if (c === 404 || /UNREGISTERED|registration-token-not-registered|INVALID_ARGUMENT/.test(r.getContentText())) morti.push(gruppo[k].riga); }
+      if (c === 401 || c === 403) throw new Error('Firebase non autorizza l\'invio (' + c + '): ' + r.getContentText().slice(0, 160));
+    });
+  }
+  if (morti.length) { var lock = LockService.getScriptLock(); if (lock.tryLock(5000)) { try { morti.sort(function (a, b) { return b - a; }).forEach(function (x) { sh.deleteRow(x); }); } finally { lock.releaseLock(); } } }
+  return { inviati: ok, falliti: ko, dispositivi: dest.length };
+}
+function contaDispositivi_() { var sh = foglioDispositivi_(); return Math.max(0, sh.getLastRow() - 1); }
+// "Avvisa tutti": nuovo evento a tutti quelli che hanno l'app (prima conta, poi con invia=1 manda)
+function avvisaTutti_(p) {
+  var e = CUR_EV, pr = PropertiesService.getScriptProperties();
+  var info = { ok: true, dispositivi: contaDispositivi_(), avvisato: +(pr.getProperty('AVVISATO_' + e.id) || 0) };
+  if (String(p.invia) !== '1') return info;
+  var q = quandoEv_(e), r = pushA_(null, '🏁 Nuovo raduno: ' + e.nome, (q ? q + ' · ' : '') + 'Iscriviti dall\'app!', linkEvento_(e, p));
+  pr.setProperty('AVVISATO_' + e.id, String(Date.now()));
+  return { ok: true, inviati: r.inviati, falliti: r.falliti, dispositivi: r.dispositivi };
+}
+// messaggio live durante il raduno: agli iscritti dell'evento (o a tutti)
+function messaggioLive_(p) {
+  var testo = String(p.testo || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+  var devs = null;
+  if (String(p.a2 || p.chi) !== 'tutti') {
+    var d = righe_(), m = d.m, l = {};
+    if (m.dev >= 0) d.v.forEach(function (r) { var dv = String(r[m.dev] || ''); if (dv && (m.stato < 0 || stato_(r[m.stato]) === '')) l[dv] = 1; });
+    devs = Object.keys(l);
+  }
+  if (String(p.invia) !== '1') {
+    var sh = foglioDispositivi_(), last = sh.getLastRow(), n = 0, voglio = {};
+    if (devs) devs.forEach(function (x) { voglio[x] = 1; });
+    if (last >= 2) sh.getRange(2, 1, last - 1, 2).getValues().forEach(function (r) { if (r[1] && (!devs || voglio[String(r[0])])) n++; });
+    return { ok: true, dispositivi: n };
+  }
+  if (!testo) return { ok: false, errore: 'Scrivi il messaggio' };
+  var r = pushA_(devs, '📣 ' + CUR_EV.nome, testo, linkEvento_(CUR_EV, p));
+  return { ok: true, inviati: r.inviati, falliti: r.falliti, dispositivi: r.dispositivi };
+}
+/* ---------- accesso con Google (facoltativo) ---------- */
+// stesso account su più telefoni = stesso "dispositivo principale": così i pass si ritrovano ovunque
+function foglioAccount_() {
+  var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName('Account');
+  if (!sh) { sh = ss.insertSheet('Account'); sh.getRange(1, 1, 1, 5).setValues([['Email', 'Nome', 'Dispositivo principale', 'Primo accesso', 'Ultimo accesso']]).setFontWeight('bold'); sh.hideSheet(); }
+  return sh;
+}
+function accessoGoogle_(p) {
+  var idTok = String(p.idToken || ''); if (idTok.length < 100) return { ok: false, errore: 'dati' };
+  var r = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(idTok), { muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) return { ok: false, errore: 'Accesso Google non valido' };
+  var t = JSON.parse(r.getContentText());
+  if (t.aud !== GOOGLE_CLIENT_WEB || !/accounts\.google\.com$/.test(String(t.iss)) || String(t.email_verified) !== 'true' || +t.exp * 1000 < Date.now()) return { ok: false, errore: 'Accesso Google non valido' };
+  var email = String(t.email).toLowerCase(), nome = String(t.name || ''), dev = devPulito_(p);
+  var lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    var sh = foglioAccount_(), last = sh.getLastRow(), riga = -1, princ = '';
+    if (last >= 2) sh.getRange(2, 1, last - 1, 3).getValues().some(function (x, i) { if (String(x[0]).toLowerCase() === email) { riga = i + 2; princ = String(x[2]); return true; } return false; });
+    if (riga < 0) { princ = dev; sh.appendRow([email, nome, dev, new Date(), new Date()]); }
+    else sh.getRange(riga, 5).setValue(new Date());
+    return { ok: true, email: email, nome: nome, nomeProprio: String(t.given_name || ''), cognome: String(t.family_name || ''), foto: String(t.picture || ''), dev: princ || dev };
   } finally { lock.releaseLock(); }
 }
