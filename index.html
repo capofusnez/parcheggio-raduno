@@ -25,6 +25,9 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;ba
 .evbtn h1::after{content:' ▾';font-size:.6em;color:var(--mut)}
 .evsub{display:block;color:#bfc2c8;font-size:14px;margin-top:2px}
 .mode.iscr{background:#2b2f34;color:#ddd}.mode.iscr.on{background:var(--ok);color:#06210f}
+.ldrbar{height:10px;border-radius:6px;background:#ffffff14;overflow:hidden;margin:14px 0 8px}
+.ldrbar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#E3262F,#ff7a3d);transition:width .15s linear}
+.ldrinfo{display:flex;justify-content:space-between;font-size:14px;color:var(--mut,#aaa)}
 .evmod{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin-left:6px;border-radius:10px;background:#ffffff14;font-size:18px;flex:none}
 .evl{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;color:var(--ink);font:inherit;cursor:pointer}
 .evl.on{border-color:var(--acc)}
@@ -490,7 +493,7 @@ async function call(p){if(conn&&conn.s==='DEMO')return demoCall(p);const r=await
 async function allinea(){if(!conn||conn.s==='DEMO'||conn.s===SCRIPT_PRINC)return;
   try{const r=await fetch('https://script.google.com/macros/s/'+SCRIPT_PRINC+'/exec?'+new URLSearchParams({k:conn.k,a:'list'}));const j=await r.json();
     if(j.ok){conn={s:SCRIPT_PRINC,k:conn.k};store.set('conn',conn);refresh()}}catch(e){}}
-function show(){const ok=!!conn;$('setup').style.display=ok?'none':'flex';$('app').style.display=ok?'':'none';if(ok){applyRuolo();setMode(mode);refresh();allinea()}}
+function show(){const ok=!!conn;$('setup').style.display=ok?'none':'flex';$('app').style.display=ok?'':'none';if(ok){applyRuolo();if(!rows.length)iniziaCarica();setMode(mode);refresh();allinea()}}
 const SCRIPT_PRINC='AKfycbz-Q4GlKzT-QYmIGru35uSHpVuMGJeiG0xIyWWU_o-a_0ZrF9yahoI6KRzVVliZexwD';
 $('linkGo').onclick=async()=>{const v=$('linkIn').value.trim();
   // si può incollare anche solo la chiave (es. il valore CHIAVE preso dalle Proprietà dello script)
@@ -538,13 +541,15 @@ async function refresh(){
       if(j.evento&&j.evento!==ev&&(!ev||!(j.eventi||[]).some(x=>x.id===ev))){ev=j.evento;store.set('ev',ev)}
       if(j.evento&&ev&&j.evento!==ev){busy=false;setTimeout(refresh,0);return}
       if(j.eventi){eventi=j.eventi;store.set('eventi',eventi)}
+      const msL=performance.now()-tq;
       const r=j.ruolo||'admin';if(r!==ruolo){ruolo=r;store.set('ruolo',ruolo);applyRuolo()}
       const sig=JSON.stringify([j.rows,j.cfg,j.eventi]),changed=sig!==lastSig;lastSig=sig;
+      const eraCarica=caricando;fineCarica(msL);
       rows=j.rows;cfg=j.cfg||cfg;if(changed){store.set('rows',rows);store.set('cfg',cfg)}
-      setStato('ok','Online · aggiornato alle '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+(ruolo==='admin'?' · '+dur+' s'+(j.tempi?' (server '+(j.tempi.totale/1000).toFixed(1)+')':''):''));if(changed)render();
+      setStato('ok','Online · aggiornato alle '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+(ruolo==='admin'?' · '+dur+' s'+(j.tempi?' (server '+(j.tempi.totale/1000).toFixed(1)+')':''):''));if(changed||eraCarica)setTimeout(render,eraCarica?180:0);
       if(!manut[ev]){manut[ev]=1;call({a:'manutenzione'}).catch(()=>{})}   // in sottofondo, una volta per evento
       busy=false;if(queue.length||rifai)setTimeout(refresh,rifai?0:200);return}
-  }catch(e){if(e.message==='chiave')lost();else setStato('ko','Senza rete · riprovo'+(queue.length?` · ${queue.length} in attesa`:''))}
+  }catch(e){if(e.message==='chiave')lost();else{setStato('ko','Senza rete · riprovo'+(queue.length?` · ${queue.length} in attesa`:''));if(caricando&&$('ldrT'))$('ldrT').textContent='Rete lenta, riprovo…'}}
   busy=false}
 function lost(){setStato('ko','Link non più valido');conn=null;store.del('conn');$('setupErr').textContent='Il link è stato cambiato dall\'organizzatore: chiedine uno nuovo.';show();return false}
 setInterval(()=>{if(document.visibilityState==='visible')refresh()},5000);
@@ -605,6 +610,7 @@ function renderIngresso(){
 
   if(filter==='attesa'||filter==='annullati')$('count').textContent=`${list.length} · ${FILT.ingresso[filter][0]}`;else count(list.length,n);
   if(cfg.maxIscritti||nAtt)$('count').textContent+=` · posti ${n}${cfg.maxIscritti?'/'+cfg.maxIscritti:''}${nAtt?' · '+nAtt+' in attesa':''}`;
+  if(!rows.length&&caricando)return mostraCarica();
   if(!rows.length)return empty('Nessun iscritto per ora','Le iscrizioni del modulo compaiono qui da sole. Al cancello usa “+ Iscrivi”.');
   if(!list.length)return empty('',filter==='fuori'&&!$('q').value?'Check-in fatto per tutti':'Nessun risultato.');
   $('list').innerHTML=list.map(p=>{const inn=val(p,'entrato'),pay=val(p,'pagato'),st=stato(p);
@@ -642,6 +648,20 @@ function renderGara(){
 }
 function chips(){$('chips').innerHTML=Object.entries(FILT[mode]).filter(([k,[l,f]])=>(!['attesa','annullati','daconf','rifiutati'].includes(k)||filter===k||rows.some(f))&&!(k==='nonpag'&&pagOf(cfg)==='gratis'&&filter!==k)).map(([k,[l]])=>`<button class="chip${filter===k?' on':''}" data-f="${k}">${l}</button>`).join('')}
 function count(a,b){$('count').textContent=b?`${a} su ${b} · ${FILT[mode][filter][0]}`:''}
+// caricamento della lista: barra che avanza in base a quanto ci ha messo il server le volte precedenti
+let caricando=false,cT0=0,cRaf=0,cAttesa=store.get('tLista',2500);
+function mostraCarica(){
+  if(!$('ldr'))$('list').innerHTML=`<div class="empty" id="ldr"><div class="big" id="ldrT">Carico la lista…</div><div class="ldrbar"><i id="ldrB"></i></div><div class="ldrinfo"><span id="ldrF">Collegamento al server</span><b id="ldrP">0%</b></div><div class="note" id="ldrS"></div></div>`;
+  const giro=()=>{if(!caricando||!$('ldr')){cRaf=0;return}
+    const t=performance.now()-cT0,a=cAttesa,p=t<a?0.9*t/a:0.9+0.08*(1-Math.exp(-(t-a)/a));
+    $('ldrB').style.width=(p*100).toFixed(1)+'%';$('ldrP').textContent=Math.round(p*100)+'%';
+    $('ldrF').textContent=p<0.25?'Collegamento al server':p<0.7?'Lettura del foglio iscritti':'Preparo la lista';
+    const rest=(a-t)/1000;$('ldrS').textContent=rest>0.5?'Mancano circa '+Math.ceil(rest)+' s':'Quasi fatto…';
+    cRaf=requestAnimationFrame(giro)};
+  if(!cRaf)cRaf=requestAnimationFrame(giro)}
+function iniziaCarica(){caricando=true;cT0=performance.now()}
+function fineCarica(ms){if(ms)cAttesa=Math.round(Math.min(20000,Math.max(800,cAttesa*0.6+ms*0.4)));store.set('tLista',cAttesa);
+  if(!caricando)return;caricando=false;if($('ldrB')){$('ldrB').style.width='100%';$('ldrP').textContent='100%'}}
 function empty(t,x){$('list').innerHTML=`<div class="empty">${t?`<div class="big">${esc(t)}</div>`:''}${esc(x)}</div>`}
 
 function pick(e){const f=e.target.closest('[data-f]');if(f&&FILT[mode][f.dataset.f]){filter=f.dataset.f;render();scrollTo({top:0})}}
@@ -946,7 +966,7 @@ $('fConfIsc').onclick=()=>{evConf=!evConf;paintConf()};
 $('evList').onclick=e=>{const m=e.target.closest('[data-edit]');
   if(m){if(m.dataset.edit!==ev)selEv(m.dataset.edit);paintEv();formEv(curEv());setTimeout(()=>$('evForm').scrollIntoView({behavior:'smooth',block:'start'}),50);return}
   const b=e.target.closest('[data-ev]');if(!b)return;if(b.dataset.ev!==ev)selEv(b.dataset.ev);$('dEv').close()};
-function selEv(id){ev=id;store.set('ev',ev);rows=[];lastSig='';const x=curEv();if(x)cfg=Object.assign({},cfg,x);render();refresh()}
+function selEv(id){ev=id;store.set('ev',ev);rows=[];lastSig='';iniziaCarica();const x=curEv();if(x)cfg=Object.assign({},cfg,x);render();refresh()}
 async function saveEv(extra){const d=Object.assign({a:'evento',id:evEdit?evEdit.id:'',nome:$('fNome').value.trim(),data:$('fData').value,ora:$('fOra').value.trim(),luogo:$('fLuogo').value.trim(),pag:$('fPag').value,prezzo:$('fPag').value==='gratis'?0:+$('fPrezzo').value||0,prezzoScarichi:$('fPag').value==='gratis'?0:+$('fPrezzoS').value||0,chiuse:evChiuse?1:0,info:$('fInfo').value,instagram:$('fIg').value.trim(),fotografi:$('fFot').value,classifica:evClass,contest:evVoto,risalva:1},extra||{});
   if(!evEdit&&!d.nome){toast('Scrivi il nome dell\'evento');return}
   if(locNew)d.locandinaImg=locNew;else if(locDel)d.locandina='';
