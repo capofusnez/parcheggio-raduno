@@ -60,9 +60,14 @@ const acc = [{ id: 'd1', n: 'Tommy', r: 'ingresso', tipo: 'persona', c: Date.now
   { id: 'd2', n: 'Luca', r: 'gara', tipo: 'persona', c: Date.now() - 864e5, u: 0 },
   { id: 'd3', n: 'organizzatore · app Android', r: 'admin', tipo: 'telefono', c: Date.now() - 3e5, u: Date.now() - 2e5 }];
 rows[0].staff = 'Check-in: Tommy 17:04 · Donazione: Tommy 17:04 · dB: Luca 19:12';
+const funzDemo = { tessera: false, record: false, backup: false };
 function handle(p){
   const a = p.a, adm = true;
   if (a === 'fotoIscritto') return { ok: true };
+  if (a === 'manutenzione' || a === 'approvaFoto') return { ok: true };
+  if (a === 'fotoUtenti') return { ok: true, foto: [] };
+  if (a === 'feedbackLista') return { ok: true, n: 0, media: 0, conti: [0, 0, 0, 0, 0], risposte: [] };
+  if (a === 'funzApp') { if (p.set) try { Object.assign(funzDemo, JSON.parse(p.set)); } catch (x) {} return { ok: true, funz: funzDemo, ultimoBackup: 0 }; }
   if (a === 'confermaIscritto') { const r = rows.find(x => String(x.id) === String(p.id)); if (r) r.stato = String(p.ok) === '1' ? '' : 'RIFIUTATO'; return { ok: true, email: String(p.ok) === '1' }; }
   if (a === 'stats') return { ok: true, persone: 41, totAbituali: 9, eventi: [
       { id: 'ev1', nome: 'Rebels Xmas Meet', data: plus(7), iscritti: 12, presenti: 8, attesa: 2, annullati: 1, gara: 7, foto: 6, donazioni: 100, senzaDonazione: 1, record: 121.7, max: 12 },
@@ -79,7 +84,7 @@ function handle(p){
   if (a === 'voti') return { ok: true, totale: 132, attivo: true, modo: 'voto', risultati: rows.filter(r => r.entrato).slice(0, 6).map((r, i) => ({ id: r.id, chi: chi(r), nome: r.nome, auto: r.auto, voti: [41, 33, 27, 18, 9, 4][i] })) };
   if (a === 'set') { const r = rows.find(x => x.id === p.id); if (r) { let v = p.v; const c = p.f; if (['entrato','pagato','scarichi','foto'].includes(c)) v = v === '1' || v === 1 || v === true; r[c] = v; if (c === 'entrato' && v && !r.ora) r.ora = new Date().toTimeString().slice(0,5); if (c === 'stato') promuovi(); } return { ok: true }; }
   if (a === 'add') { const id = 'r' + rows.length; const v = Object.assign({}, p); delete v.a; delete v.k; delete v.e; rows.push(Object.assign({ id, cognome: '', entrato: false, pagato: false, scarichi: false, foto: false, ora: '', num: '', db: '', note: '', fotoAuto: '', stato: '' }, v)); return { ok: true, id }; }
-  if (a === 'evento' || a === 'elimina') { const e = eventi[p.id]; if (e) { if (p.maxIscritti !== undefined) e.maxIscritti = +p.maxIscritti || 0; if (p.sponsor !== undefined) try { e.sponsor = JSON.parse(p.sponsor) } catch (x) {} promuovi(); } return { ok: true, id: p.id, eventi: lista(adm) }; }
+  if (a === 'evento' || a === 'elimina') { const e = eventi[p.id]; if (e) { if (p.maxIscritti !== undefined) e.maxIscritti = +p.maxIscritti || 0; if (p.funz !== undefined) try { e.funz = JSON.parse(p.funz); } catch (x) {} if (p.sponsor !== undefined) try { e.sponsor = JSON.parse(p.sponsor) } catch (x) {} promuovi(); } return { ok: true, id: p.id, eventi: lista(adm) }; }
   const evx = eventi[p.e] || eventi.ev1;
   return { ok: true, ruolo: 'admin', rows: evx.id === 'ev1' ? rows : [], foglio: 'Evento demo', evento: evx.id, cfg: pub(evx), eventi: lista(adm), maxIscritti: evx.maxIscritti || 0,
     colonne: ['id','nome','cognome','auto','targa','insta','gruppo','entrato','pagato','scarichi','foto','ora','num','db','note','fotoAuto','stato','alim'] };

@@ -22,6 +22,20 @@ h1{margin:0;font-size:clamp(32px,9vw,46px);line-height:1.05;font-weight:800}
 main{max-width:560px;margin:0 auto;padding:18px max(5vw,16px) calc(40px + env(safe-area-inset-bottom))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
 .card h2{margin:0 0 4px;font-size:26px;line-height:1.1}
+.xcard textarea{width:100%;margin-top:10px;font:16px Barlow,sans-serif;color:var(--ink);padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);resize:vertical}
+label.btn{display:flex;align-items:center;justify-content:center}
+.stars{display:flex;justify-content:center;gap:6px;margin:14px 0 4px}
+.stars button{background:none;border:0;font-size:44px;line-height:1;color:#4a4a4f;cursor:pointer;padding:2px;transition:transform .1s,color .1s}
+.stars button.on{color:#ffc93c}.stars button:active{transform:scale(1.15)}
+.fubar{height:10px;border-radius:6px;background:#ffffff14;overflow:hidden;margin-top:12px}.fubar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#E3262F,#ff7a3d);transition:width .3s}
+.ts-n{display:flex;align-items:baseline;gap:10px;margin:8px 0 6px}.ts-n b{font:800 64px/1 "Barlow Condensed",Barlow,sans-serif;color:#fff}.ts-n span{color:var(--mut);font-size:16px}
+.ts-badge{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.ts-badge div{background:var(--bg,#111);border:1px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center;font-size:12px;color:var(--mut)}
+.ts-badge div i{display:block;font-style:normal;font-size:28px;margin-bottom:4px;filter:grayscale(1);opacity:.35}
+.ts-badge div.on{border-color:#ffc93c66;color:#fff}.ts-badge div.on i{filter:none;opacity:1}
+.ts-rec{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.ts-rec b{font-size:30px;color:#fff}.ts-rec ul{list-style:none;margin:8px 0 0;padding:0;font-size:14px;color:var(--mut)}.ts-rec li{display:flex;justify-content:space-between;padding:3px 0}
+.pzona{display:inline-block;margin-top:10px;background:#2f7bf233;color:#a9c8ff;border:1px solid #2f7bf266;border-radius:999px;padding:6px 14px;font-weight:700;font-size:16px}
 .note{color:var(--mut);font-size:14px;margin:4px 0}
 label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
 label i{color:var(--red);font-style:normal}
@@ -160,6 +174,25 @@ dialog.lb .x{z-index:2;position:fixed;top:calc(12px + env(safe-area-inset-top));
 <button class="btn card-ig" id="giaCard" type="button">📸 Crea la card per Instagram</button>
     <button class="btn sec" id="giaMod">Modifica la mia iscrizione</button>
     <button class="btn sec" id="giaAltra">Iscrivi un'altra auto</button>
+  </div>
+
+  <div id="extraBox">
+    <div class="card xcard" id="tsCard" hidden></div>
+    <div class="card xcard" id="fbCard" hidden>
+      <h2>⭐ Com'è andata?</h2>
+      <div class="note">Dacci un voto: ci aiuta a fare meglio il prossimo raduno.</div>
+      <div class="stars" id="fbStars"><button type="button" data-v="1">★</button><button type="button" data-v="2">★</button><button type="button" data-v="3">★</button><button type="button" data-v="4">★</button><button type="button" data-v="5">★</button></div>
+      <textarea id="fbTxt" rows="3" maxlength="1000" placeholder="Un commento (facoltativo)"></textarea>
+      <button type="button" class="btn" id="fbGo" disabled>Invia il voto</button>
+      <div class="note" id="fbMsg" style="text-align:center;margin-top:8px"></div>
+    </div>
+    <div class="card xcard" id="fuCard" hidden>
+      <h2>📷 Le tue foto della serata</h2>
+      <div class="note">Carica le foto che hai scattato: quelle scelte dallo staff finiscono nella galleria dell'evento.</div>
+      <label class="btn sec" for="fuIn" id="fuLbl" style="margin-top:12px">📷 Scegli le foto</label><input type="file" id="fuIn" accept="image/*" multiple hidden>
+      <div class="fubar" id="fuBar" hidden><i></i></div>
+      <div class="note" id="fuMsg" style="text-align:center;margin-top:8px"></div>
+    </div>
   </div>
 
   <div class="card veloce" id="stVeloce" hidden>
@@ -516,7 +549,7 @@ async function renderPasses(list){(list||[]).forEach(p=>{if(p&&p.id)passi[p.id]=
     else if(p.rifiutato)d.innerHTML=testa+`<div class="note" style="margin:12px 0">Lo staff non ha confermato la tua iscrizione a questo evento. Per informazioni scrivi agli organizzatori.</div>`;
     else if(p.attesa)d.innerHTML=testa+`<div class="attbox"><b>${p.posizione?'Posizione '+p.posizione:'In attesa'}</b>I posti sono esauriti. Se si libera un posto entri in automatico e qui compare il pass con il QR.</div>`;
     else if(p.annullato)d.innerHTML=testa+`<div class="note" style="margin:12px 0">Hai annullato questa iscrizione. Se cambi idea puoi iscriverti di nuovo${+EV.maxIscritti?' (se i posti sono finiti, in lista d\'attesa)':''}.</div>`;
-    else{d.innerHTML=testa+`<div class="qr" title="Ingrandisci"></div><div class="pills">${p.entrato?'<span class="pill g">Ingresso fatto ✓</span>':''}${p.scarichi?'<span class="pill r">Gara scarichi</span>':''}${p.foto?'<span class="pill b">Foto</span>':''}</div><div class="note" style="margin-top:8px">Mostra questo QR allo staff all'ingresso. Fai uno screenshot per averlo anche senza campo.</div>`;
+    else{d.innerHTML=testa+`<div class="qr" title="Ingrandisci"></div><div class="pills">${p.entrato?'<span class="pill g">Ingresso fatto ✓</span>':''}${p.scarichi?'<span class="pill r">Gara scarichi</span>':''}${p.foto?'<span class="pill b">Foto</span>':''}</div>${p.zona?`<div class="pzona">📍 Zona: ${escH(p.zona)}</div>`:''}<div class="note" style="margin-top:8px">Mostra questo QR allo staff all'ingresso. Fai uno screenshot per averlo anche senza campo.</div>`;
       const cv=qrCanvas('RUR|'+p.ev+'|'+p.id,600);d.querySelector('.qr').appendChild(cv);
       d.querySelector('.qr').onclick=()=>{lb('');const big=qrCanvas('RUR|'+p.ev+'|'+p.id,900);$('lbIn').className='qrfull';big.style.maxWidth='92vmin';big.style.height='auto';$('lbIn').appendChild(big)}}
     if(puoAnnullare){const b=document.createElement('button');b.className='annBtn';b.textContent='Non vengo più: annulla iscrizione';
@@ -527,7 +560,43 @@ async function renderPasses(list){(list||[]).forEach(p=>{if(p&&p.id)passi[p.id]=
           const dd=store.get('dati',null);if(EV.chiuse)fail('Iscrizione annullata','Grazie per averci avvisato.');else if(dd&&dd.nome)veloceView(dd);else openForm(dd,false)}
         catch(x){b.disabled=false;b.dataset.ok='';b.textContent=x.srv?'Errore: '+x.message:'Non riuscito: controlla la rete'}};
       d.appendChild(b)}
-    $('passBox').appendChild(d)})}
+    $('passBox').appendChild(d)});paintExtra()}
+/* ---------- tessera, feedback e foto della serata ---------- */
+const oggiISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const giornoArrivato=()=>!/^\d{4}-\d{2}-\d{2}/.test(EV&&EV.data||'')||oggiISO()>=EV.data.slice(0,10);
+const passValido=()=>Object.values(passi).some(p=>!p.annullato&&!p.rifiutato&&!p.daConfermare&&!p.attesa);
+let fbVoto=0,tsFatto=false;
+function paintExtra(){if(!EV)return;const f=EV.funz||{},ok=passValido()&&giornoArrivato();
+  $('fbCard').hidden=!(f.feedback&&ok);$('fuCard').hidden=!(f.fotoUtenti&&ok);
+  if(!$('fbCard').hidden){const m=store.get('fb',{})[E];if(m&&!fbVoto){fbVoto=m.voto;$('fbTxt').value=m.testo||'';$('fbMsg').textContent='Grazie! Puoi cambiare il voto quando vuoi.';$('fbGo').textContent='Aggiorna il voto'}paintStelle()}
+  if(!$('fuCard').hidden){const n=store.get('fu',{})[E]||0;$('fuMsg').textContent=n?`Hai caricato ${n} foto.`:''}
+  if(!tsFatto&&Object.keys(passi).length){tsFatto=true;caricaTessera()}}
+function paintStelle(){$('fbStars').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v<=fbVoto));$('fbGo').disabled=!fbVoto}
+$('fbStars').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;fbVoto=+b.dataset.v;paintStelle()};
+$('fbGo').onclick=async()=>{const b=$('fbGo'),testo=$('fbTxt').value.trim();b.disabled=true;b.textContent='Invio…';
+  try{await get({a:'feedback',dev:DEV,voto:fbVoto,testo});const m=store.get('fb',{});m[E]={voto:fbVoto,testo};store.set('fb',m);$('fbMsg').textContent='Grazie! Voto inviato ✓';b.textContent='Aggiorna il voto'}
+  catch(x){$('fbMsg').textContent=x.srv?'Non inviato: '+x.message:'Non inviato: controlla la rete';b.textContent='Invia il voto'}
+  b.disabled=!fbVoto};
+$('fuIn').onchange=async()=>{const files=[...$('fuIn').files];$('fuIn').value='';if(!files.length)return;
+  const lbl=$('fuLbl'),bar=$('fuBar');lbl.style.pointerEvents='none';lbl.style.opacity='.5';bar.hidden=false;let fatte=0,err='';
+  for(let i=0;i<files.length;i++){$('fuMsg').textContent=`Carico ${i+1} di ${files.length}…`;bar.firstChild.style.width=(i/files.length*100)+'%';
+    try{const img=await shrink(files[i],1600,0.85);const r=await fetch(API,{method:'POST',body:JSON.stringify({a:'caricaFoto',e:E,r:R,dev:DEV,img})});const j=await r.json();
+      if(!j.ok){err=j.errore==='limite'?`Hai raggiunto il massimo di ${j.max} foto.`:'Non caricata: '+j.errore;if(j.errore==='limite')break;continue}
+      fatte++;const m=store.get('fu',{});m[E]=j.caricate;store.set('fu',m)}
+    catch(x){err='Una foto non è partita: controlla la rete'}}
+  bar.firstChild.style.width='100%';setTimeout(()=>{bar.hidden=true;bar.firstChild.style.width='0'},800);lbl.style.pointerEvents='';lbl.style.opacity='';
+  $('fuMsg').textContent=(fatte?`✓ ${fatte} ${fatte===1?'foto inviata':'foto inviate'} allo staff. `:'')+err};
+async function caricaTessera(){
+  const dd=store.get('dati',null),targhe=[dd&&dd.targa].concat(Object.values(passi).map(p=>p.targa)).filter(Boolean).join(',');
+  let j;try{j=await get({a:'tessera',dev:DEV,targhe})}catch(x){return}
+  if(!j.attiva||(!j.tessera&&!j.record))return;
+  let h='';
+  if(j.tessera){const t=j.tessera;h+=`<h2>🏅 Tessera Rebel</h2><div class="ts-n"><b>${t.raduni}</b><span>${t.raduni===1?'raduno fatto':'raduni fatti'}</span></div>
+    <div class="ts-badge">${t.badge.map(b=>`<div class="${b.preso?'on':''}"><i>${b.icona}</i>${escH(b.nome)}</div>`).join('')}</div>
+    ${t.raduni?'':'<div class="note" style="margin-top:10px">Il primo badge arriva con il check-in all\'ingresso.</div>'}`}
+  if(j.record&&j.record.migliore){const r=j.record;h+=`<div class="ts-rec"${j.tessera?'':' style="border:0;margin:0;padding:0"'}>${j.tessera?'':'<h2>🔊 Il tuo record</h2>'}<div class="note">${j.tessera?'🔊 Il tuo record':'Miglior risultato'}</div><b>${String(r.migliore.db).replace('.',',')} dB</b> <span class="note">· ${escH(r.migliore.evento)}</span>
+    ${r.storia.length>1?`<ul>${r.storia.slice().reverse().map(x=>`<li><span>${escH(x.evento)}</span><b style="font-size:14px">${String(x.db).replace('.',',')} dB</b></li>`).join('')}</ul>`:''}</div>`}
+  if(!h)return;$('tsCard').innerHTML=h;$('tsCard').hidden=false}
 $('lb').addEventListener('close',()=>{$('lbIn').className=''});
 
 load();

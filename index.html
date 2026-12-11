@@ -25,6 +25,27 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;ba
 .evbtn h1::after{content:' ▾';font-size:.6em;color:var(--mut)}
 .evsub{display:block;color:#bfc2c8;font-size:14px;margin-top:2px}
 .mode.iscr{background:#2b2f34;color:#ddd}.mode.iscr.on{background:var(--ok);color:#06210f}
+.fbtop{display:flex;align-items:center;gap:14px;margin:6px 0 12px}.fbtop b{font:800 56px/1 "Barlow Condensed",sans-serif}
+.fbtop span{color:#ffc93c;font-size:24px;letter-spacing:2px}.fbtop small{display:block;color:var(--mut);font-size:14px;letter-spacing:0}
+.fbbar{display:grid;grid-template-columns:38px 1fr 28px;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin:4px 0}
+.fbbar i{height:10px;border-radius:6px;background:#ffffff14;overflow:hidden}.fbbar em{display:block;height:100%;background:#ffc93c}
+.fbcom{margin-top:14px;display:grid;gap:10px}.fbcom>div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.fbv{color:#ffc93c;font-size:14px;margin-bottom:4px}.fbv span{color:var(--mut);margin-left:8px}
+.zsel{margin:6px 0 12px}.zt{font:700 15px Barlow,sans-serif;color:var(--mut);margin-bottom:6px}
+.zch{display:flex;flex-wrap:wrap;gap:8px}.zch button{padding:9px 14px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer}
+.zch button.on{background:#2f7bf2;border-color:#2f7bf2;color:#fff}
+.tag.zn{background:#2f7bf233;color:#8fb8ff}
+.fxbtn{display:flex;align-items:center;gap:10px;width:100%;margin:18px 0 10px;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 19px/1.1 "Barlow Condensed",sans-serif;cursor:pointer;text-align:left}
+.fxbtn small{margin-left:auto;font:600 14px Barlow,sans-serif;color:var(--mut)}.fxbtn i{font-style:normal;transition:transform .2s}.fxbtn.open i{transform:rotate(180deg)}
+.fx{border:2px solid var(--line);border-radius:14px;margin-bottom:10px;background:var(--bg);overflow:hidden}
+.fx.on{border-color:#3a3a3a}
+.fxrow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;background:none;border:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:64px}
+.fxrow b{font:700 18px/1.1 "Barlow Condensed",sans-serif;display:block}.fxrow span{font-size:13px;color:var(--mut)}
+.fxi{font-size:24px;width:30px;text-align:center;flex:none}
+.sw{flex:none;width:48px;height:28px;border-radius:14px;background:#444;position:relative;transition:background .2s;margin-left:auto}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+.fx.on .sw{background:#2fbf71}.fx.on .sw::after{left:23px}
+.fxset{display:none;padding:0 14px 14px;border-top:1px solid var(--line)}.fx.on .fxset{display:block}
 .ldrbar{height:10px;border-radius:6px;background:#ffffff14;overflow:hidden;margin:14px 0 8px}
 .ldrbar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#E3262F,#ff7a3d);transition:width .15s linear}
 .ldrinfo{display:flex;justify-content:space-between;font-size:14px;color:var(--mut,#aaa)}
@@ -112,16 +133,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:6;box-shadow:0 6px 20px #0008;border-radius:99px;padding:14px 22px}
 dialog{border:0;border-radius:18px;padding:0;width:min(520px,94vw);max-height:92vh;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #000a}
 dialog::backdrop{background:#000c}
-#dSel{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0;background:var(--bg)}
-#dSel .shead{position:sticky;top:0;z-index:2;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 14px 8px;border-bottom:1px solid var(--line)}
-#dSel .shead h2{margin:0;font:800 30px/1 "Barlow Condensed",sans-serif;letter-spacing:.5px}
-#dSel .ssub{color:var(--mut);font-size:14px;margin:4px 0 10px}
-#dSel .stabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-#dSel .stabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;min-height:46px;font:700 15px Barlow,sans-serif}
-#dSel .stabs button b{display:block;font:800 22px/1 "Barlow Condensed",sans-serif}
-#dSel .stabs button.on{border-color:var(--red);background:#2a1214}
-#dSel .sbarra{height:8px;border-radius:6px;background:var(--card);overflow:hidden;margin-top:10px}#dSel .sbarra i{display:block;height:100%;background:var(--ok)}
-#dSel .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding:12px 14px calc(90px + env(safe-area-inset-bottom))}
+:is(#dSel,#dFotoU){width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0;background:var(--bg)}
+:is(#dSel,#dFotoU) .shead{position:sticky;top:0;z-index:2;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 14px 8px;border-bottom:1px solid var(--line)}
+:is(#dSel,#dFotoU) .shead h2{margin:0;font:800 30px/1 "Barlow Condensed",sans-serif;letter-spacing:.5px}
+:is(#dSel,#dFotoU) .ssub{color:var(--mut);font-size:14px;margin:4px 0 10px}
+:is(#dSel,#dFotoU) .stabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+:is(#dSel,#dFotoU) .stabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;min-height:46px;font:700 15px Barlow,sans-serif}
+:is(#dSel,#dFotoU) .stabs button b{display:block;font:800 22px/1 "Barlow Condensed",sans-serif}
+:is(#dSel,#dFotoU) .stabs button.on{border-color:var(--red);background:#2a1214}
+:is(#dSel,#dFotoU) .sbarra{height:8px;border-radius:6px;background:var(--card);overflow:hidden;margin-top:10px}:is(#dSel,#dFotoU) .sbarra i{display:block;height:100%;background:var(--ok)}
+:is(#dSel,#dFotoU) .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding:12px 14px calc(90px + env(safe-area-inset-bottom))}
 .scard{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
 .scard .ph{aspect-ratio:4/3;background:#000 center/cover no-repeat;position:relative}
 .scard .ph span{position:absolute;inset:auto 8px 8px auto;background:#000a;border-radius:8px;padding:2px 8px;font-size:12px}
@@ -252,6 +273,26 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
 <div class="toast" id="toast" popover="manual"><span id="tmsg"></span><button id="undo">Annulla</button></div>
 
 <!-- ingresso: domande al cancello -->
+<dialog id="dFotoU">
+  <div class="shead"><div style="display:flex;align-items:center;gap:10px"><h2 style="flex:1">📷 Foto dai partecipanti</h2><button class="ico" id="fuClose" aria-label="Chiudi">✕</button></div>
+    <div class="ssub" id="fuSub"></div>
+    <button type="button" class="btn ok w" id="fuAll" hidden>✅ Approva tutte</button>
+  </div>
+  <div class="sgrid" id="fuGrid"></div>
+</dialog>
+<dialog id="dFeed"><form class="dl" onsubmit="return false"><h2>⭐ Feedback</h2><div class="note" id="fbNote"></div><div id="fbBody" style="margin-top:8px"></div>
+  <div class="acts"><button type="button" class="btn" id="fbClose">Chiudi</button></div></form></dialog>
+<dialog id="dFunz"><form class="dl" onsubmit="return false"><h2>⚙️ Funzioni dell'app</h2>
+  <div class="note" style="margin-bottom:12px">Valgono per tutti gli eventi. Quelle spente non compaiono da nessuna parte.</div>
+  <div id="faBox">
+    <div class="fx" data-fa="tessera"><button type="button" class="fxrow"><span class="fxi">🏅</span><div><b>Tessera Rebel</b><span>Raduni fatti e badge, riconosciuti dalla targa</span></div><span class="sw"></span></button>
+      <div class="fxset"><div class="note">Nella pagina dell'evento ogni iscritto vede quanti raduni ha fatto (contano i check-in) e i badge: 🥉 primo raduno · 🥈 3 · 🥇 5 · 👑 10.</div></div></div>
+    <div class="fx" data-fa="record"><button type="button" class="fxrow"><span class="fxi">🔊</span><div><b>Record dB</b><span>Il miglior risultato di ogni auto, raduno dopo raduno</span></div><span class="sw"></span></button>
+      <div class="fxset"><div class="note">Chi ha fatto la gara scarichi vede il suo record e gli ultimi risultati.</div></div></div>
+    <div class="fx" data-fa="backup"><button type="button" class="fxrow"><span class="fxi">💾</span><div><b>Backup settimanale</b><span>Una copia del foglio ogni settimana nel Drive di noreply</span></div><span class="sw"></span></button>
+      <div class="fxset"><div class="note" id="faBk"></div><button type="button" class="btn sec w" id="faBkGo" style="margin-top:8px">💾 Fai un backup adesso</button></div></div>
+  </div>
+  <div class="acts"><button type="button" class="btn" id="faClose">Chiudi</button></div></form></dialog>
 <dialog id="dSel">
   <div class="shead"><div style="display:flex;align-items:center;gap:10px"><h2 style="flex:1">🏁 Selezioni</h2><button class="ico" id="selClose" aria-label="Chiudi">✕</button></div>
     <div class="ssub" id="selSub"></div>
@@ -277,6 +318,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
   <div class="attban" id="inAtt" hidden></div>
   <div class="two" id="inConf" hidden style="margin:10px 0"><button type="button" class="btn ok" id="inOk">✅ Conferma</button><button type="button" class="btn del" id="inNo">❌ Rifiuta</button></div>
   <div class="staffby" id="inBy" hidden></div>
+  <div class="zsel" id="inZona" hidden><div class="zt">📍 Zona di parcheggio</div><div class="zch" id="inZch"></div></div>
   <button type="button" class="opt" data-o="scarichi"><span class="ck"></span><div><b>Fa la gara scarichi?</b><span id="inScTxt">Entra nella lista della gara</span></div></button>
   <div class="alim" id="inAlim" hidden><button type="button" data-a="Benzina">⛽ Benzina</button><button type="button" data-a="Diesel">🛢 Diesel</button></div>
   <button type="button" class="opt" data-o="foto"><span class="ck"></span><div><b>Vuole le foto con le ragazze immagine?</b><span>Finisce nella lista foto pin-up</span></div></button>
@@ -342,15 +384,22 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
     <div class="note">Quando i posti finiscono, chi si iscrive va in <b>lista d'attesa</b> ed entra da solo se qualcuno annulla. Lascia vuoto o 0 per nessun limite.</div>
     <label for="fInfo">Info utili (food truck, programma…)</label><textarea id="fInfo" rows="3" placeholder="Food truck: …&#10;Sponsor: …"></textarea>
     <label for="fIg">Instagram dell'evento</label><input id="fIg" placeholder="@revveduprebels" autocapitalize="off">
-    <label for="fFot">📸 Link alle foto (Google Foto, Drive, fotografi)</label><textarea id="fFot" rows="2" placeholder="https://photos.app.goo.gl/…&#10;Mario Foto | https://…"></textarea>
-    <div class="note">Incolla il link condiviso dell'album (Google Foto: Condividi → Crea link). Uno per riga; se vuoi un nome scrivi <b>Nome | link</b>. Compare come pulsante "📸 Foto" nella home e nella pagina dell'evento.</div>
-    <div class="note">Galleria: le foto che metti nella cartella Drive <b>Foto raduni → nome evento → Galleria</b> compaiono da sole nella pagina dell'evento.</div>
-    <label style="margin-top:14px">🗺 Mappa del parcheggio</label>
+    <label>Locandina (si vede nella home e nella pagina di iscrizione)</label>
+    <label class="locbox" for="fLoc"><img id="fLocPrev" alt="" hidden><span id="fLocTxt">📷 Scegli la locandina</span></label>
+    <input id="fLoc" type="file" accept="image/*" hidden>
+    <button type="button" class="btn sec" id="fLocDel" style="margin-top:6px;min-height:40px;font-size:14px" hidden>Togli la locandina</button>
+    <button type="button" class="fxbtn" id="fxBtn"><span>⚙️ Funzioni dell'evento</span><small id="fxCnt"></small><i id="fxFr">▾</i></button>
+    <div id="fxBox" hidden>
+    <div class="note" style="margin:0 0 10px">Accendi solo quello che serve a questo evento: ciò che è spento non compare né agli iscritti né nel menu.</div>
+    <div class="fx" data-fx="mappa"><button type="button" class="fxrow"><span class="fxi">🗺</span><div><b>Mappa e zone</b><span>Piantina del parcheggio; lo staff assegna la zona a ogni auto</span></div><span class="sw"></span></button>
+      <div class="fxset">
     <label class="locbox" for="fMap"><img id="fMapPrev" alt="" hidden><span id="fMapTxt">📷 Scegli la piantina (foto, disegno o screenshot)</span></label>
     <input id="fMap" type="file" accept="image/*" hidden>
     <button type="button" class="btn sec" id="fMapDel" style="margin-top:6px;min-height:40px;font-size:14px" hidden>Togli la mappa</button>
     <label for="fZone">Zone (una per riga)</label><textarea id="fZone" rows="3" maxlength="800" placeholder="🔊 Gara scarichi: in fondo a destra&#10;🚗 Esposizione: piazzale centrale&#10;🍔 Food truck: vicino al bar"></textarea>
-    <label style="margin-top:14px">🤝 Sponsor (loghi nella home e nella pagina dell'evento)</label>
+      </div></div>
+    <div class="fx" data-fx="partner"><button type="button" class="fxrow"><span class="fxi">🤝</span><div><b>Partner e sponsor</b><span>Loghi e link nella home e nella pagina dell'evento</span></div><span class="sw"></span></button>
+      <div class="fxset">
     <div class="spl" id="spList"></div>
     <div class="spadd" id="spAdd">
       <div class="two"><div><label for="spNome">Nome</label><input id="spNome" maxlength="60" placeholder="Officina Rossi"></div><div><label for="spLink">Link (facoltativo)</label><input id="spLink" maxlength="200" placeholder="instagram.com/…" autocapitalize="off" inputmode="url"></div></div>
@@ -359,16 +408,32 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
       <button type="button" class="btn sec w" id="spGo" style="margin-top:8px">+ Aggiungi sponsor</button>
       <div class="note" id="spNote"></div>
     </div>
-    <label style="margin-top:14px">🔊 Classifica gara scarichi per il pubblico</label>
-    <div class="seg3" id="fClass"><button type="button" data-v="off">Nascosta</button><button type="button" data-v="live">Live</button><button type="button" data-v="fine">Risultati finali</button></div>
+      </div></div>
+    <div class="fx" data-fx="classifica"><button type="button" class="fxrow"><span class="fxi">🔊</span><div><b>Classifica gara scarichi</b><span>I dB della gara visibili al pubblico</span></div><span class="sw"></span></button>
+      <div class="fxset">
+    <div class="seg3" id="fClass"><button type="button" data-v="off">Non ancora</button><button type="button" data-v="live">Live</button><button type="button" data-v="fine">Risultati finali</button></div>
     <div class="note" id="fClassN"></div>
-    <label style="margin-top:12px">🏆 Contest auto più bella</label>
-    <div class="seg3" id="fVoto"><button type="button" data-v="off">Spento</button><button type="button" data-v="voto">Voto aperto</button><button type="button" data-v="fine">Risultati</button></div>
+      </div></div>
+    <div class="fx" data-fx="contest"><button type="button" class="fxrow"><span class="fxi">🏆</span><div><b>Contest auto più bella</b><span>Il pubblico vota dall'app</span></div><span class="sw"></span></button>
+      <div class="fxset">
+    <div class="seg3" id="fVoto"><button type="button" data-v="off">Non ancora</button><button type="button" data-v="voto">Voto aperto</button><button type="button" data-v="fine">Risultati</button></div>
     <div class="note" id="fVotoN"></div>
-    <label>Locandina (si vede nella home e nella pagina di iscrizione)</label>
-    <label class="locbox" for="fLoc"><img id="fLocPrev" alt="" hidden><span id="fLocTxt">📷 Scegli la locandina</span></label>
-    <input id="fLoc" type="file" accept="image/*" hidden>
-    <button type="button" class="btn sec" id="fLocDel" style="margin-top:6px;min-height:40px;font-size:14px" hidden>Togli la locandina</button>
+      </div></div>
+    <div class="fx" data-fx="foto"><button type="button" class="fxrow"><span class="fxi">📸</span><div><b>Foto dell'evento</b><span>Album dei fotografi e galleria</span></div><span class="sw"></span></button>
+      <div class="fxset">
+    <label for="fFot">📸 Link alle foto (Google Foto, Drive, fotografi)</label><textarea id="fFot" rows="2" placeholder="https://photos.app.goo.gl/…&#10;Mario Foto | https://…"></textarea>
+    <div class="note">Incolla il link condiviso dell'album (Google Foto: Condividi → Crea link). Uno per riga; se vuoi un nome scrivi <b>Nome | link</b>. Compare come pulsante "📸 Foto" nella home e nella pagina dell'evento.</div>
+    <div class="note">Galleria: le foto che metti nella cartella Drive <b>Foto raduni → nome evento → Galleria</b> compaiono da sole nella pagina dell'evento.</div>
+      </div></div>
+    <div class="fx" data-fx="fotoUtenti"><button type="button" class="fxrow"><span class="fxi">📷</span><div><b>Foto dai partecipanti</b><span>Gli iscritti caricano le loro foto, tu le approvi</span></div><span class="sw"></span></button>
+      <div class="fxset">
+        <div class="note">Dal giorno dell'evento ogni iscritto può caricare fino a 15 foto. Le trovi in <b>☰ → 📷 Foto dai partecipanti</b>: quelle che approvi entrano nella galleria.</div>
+      </div></div>
+    <div class="fx" data-fx="feedback"><button type="button" class="fxrow"><span class="fxi">⭐</span><div><b>Feedback</b><span>Voto da 1 a 5 e un commento dopo la serata</span></div><span class="sw"></span></button>
+      <div class="fxset">
+        <div class="note">Dal giorno dell'evento gli iscritti trovano "Com'è andata?" nella pagina dell'evento. Risultati in <b>☰ → ⭐ Feedback</b>.</div>
+      </div></div>
+    </div>
     <button type="button" class="opt" id="fChiuse" style="margin-top:12px"><span class="ck"></span><div><b id="fChiuseT">Iscrizioni aperte</b><span>Quando sono chiuse, la pagina di iscrizione non accetta più nessuno</span></div></button>
     <div class="acts"><button type="button" class="btn del" id="fDel">Elimina</button><button type="button" class="btn sec" id="fArch" style="margin-right:auto">Archivia</button><button type="submit" class="btn" id="fSave">Salva</button></div>
   </div>
@@ -430,7 +495,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
   </div>
   <div class="sect" id="lsSect">
     <h3>Liste</h3>
-    <div class="acts" style="justify-content:flex-start;margin-top:0"><button type="button" class="btn sec" id="votiBtn">🏆 Risultati contest</button><button type="button" class="btn sec" id="selBtn">🏁 Selezioni</button><button type="button" class="btn sec" id="statsBtn">📊 Statistiche</button><button type="button" class="btn sec" id="accBtn">👥 Accessi</button><button type="button" class="btn sec" id="updBtn">🔄 Aggiorna server</button></div>
+    <div class="acts" style="justify-content:flex-start;margin-top:0"><button type="button" class="btn sec" id="votiBtn">🏆 Risultati contest</button><button type="button" class="btn sec" id="selBtn">🏁 Selezioni</button><button type="button" class="btn sec" id="fotoUBtn" hidden>📷 Foto dai partecipanti</button><button type="button" class="btn sec" id="feedBtn" hidden>⭐ Feedback</button><button type="button" class="btn sec" id="statsBtn">📊 Statistiche</button><button type="button" class="btn sec" id="accBtn">👥 Accessi</button><button type="button" class="btn sec" id="funzBtn">⚙️ Funzioni app</button><button type="button" class="btn sec" id="updBtn">🔄 Aggiorna server</button></div>
     <div class="note">Aprono l'elenco dell'evento scelto, da leggere o mandare su WhatsApp.</div>
     <div class="acts" style="justify-content:flex-start"><button type="button" class="btn sec" id="copyScar">Classifica scarichi</button><button type="button" class="btn sec" id="copyFoto">📸 Chi vuole le foto con le pin-up</button></div>
   </div>
@@ -616,7 +681,7 @@ function renderIngresso(){
   $('list').innerHTML=list.map(p=>{const inn=val(p,'entrato'),pay=val(p,'pagato'),st=stato(p);
     return `<button class="row${inn?' in':''}${st==='ANNULLATO'?' ann':''}" data-id="${esc(p.id)}" style="grid-template-columns:minmax(0,1fr) auto">
     <div><div class="nm">${esc(name(p))}</div><div class="car">${esc([carTxt(p)||'—',ig(p)].filter(Boolean).join(' · '))}</div>
-    <div class="tags">${st==='DA_CONFERMARE'?'<span class="tag at">⏳ Da confermare</span>':''}${st==='RIFIUTATO'?'<span class="tag an">Rifiutato</span>':''}${st==='ATTESA'?`<span class="tag at">In attesa${p.attesa?' #'+p.attesa:''}</span>`:''}${st==='ANNULLATO'?'<span class="tag an">Annullata</span>':''}${val(p,'scarichi')?'<span class="tag sc">Scarichi</span>':''}${val(p,'foto')?'<span class="tag ft">Foto</span>':''}${inn&&!pay?'<span class="tag np">Senza donazione</span>':''}${inn&&pay?'<span class="tag pg">Donazione ✓</span>':''}${/stesso telefono/.test(val(p,'note')||'')?`<span class="tag np" title="${esc(val(p,'note'))}">⚠ Stesso telefono</span>`:''}</div></div>
+    <div class="tags">${zonaOn()&&val(p,'zona')?`<span class="tag zn">📍 ${esc(zonaCorta(val(p,'zona')))}</span>`:''}${st==='DA_CONFERMARE'?'<span class="tag at">⏳ Da confermare</span>':''}${st==='RIFIUTATO'?'<span class="tag an">Rifiutato</span>':''}${st==='ATTESA'?`<span class="tag at">In attesa${p.attesa?' #'+p.attesa:''}</span>`:''}${st==='ANNULLATO'?'<span class="tag an">Annullata</span>':''}${val(p,'scarichi')?'<span class="tag sc">Scarichi</span>':''}${val(p,'foto')?'<span class="tag ft">Foto</span>':''}${inn&&!pay?'<span class="tag np">Senza donazione</span>':''}${inn&&pay?'<span class="tag pg">Donazione ✓</span>':''}${/stesso telefono/.test(val(p,'note')||'')?`<span class="tag np" title="${esc(val(p,'note'))}">⚠ Stesso telefono</span>`:''}</div></div>
     <span class="go ${inn?'yes':'no'}"${st?' style="opacity:.6"':''}>${st==='DA_CONFERMARE'?(ruolo==='admin'?'Conferma?':'Attesa'):st==='RIFIUTATO'?'—':st==='ATTESA'?'Attesa':st==='ANNULLATO'?'—':inn?`Dentro ✓${p.ora&&!pendingFor(p.id,'entrato')?`<small>${esc(p.ora)}</small>`:''}`:'Check-in'}</span></button>`}).join('');
 }
 
@@ -693,7 +758,15 @@ function openIn(p){cur=p;const inn=val(p,'entrato');
   $('inAtt').hidden=!st;$('inAtt').textContent=st==='DA_CONFERMARE'?(adm?'Iscrizione da confermare: con "Conferma" riceve il pass, una mail e si crea la card SELEZIONATO.':'Iscrizione non ancora confermata dall\'amministratore: non ha il pass. Chiedi a un admin.'):st==='RIFIUTATO'?(adm?'Iscrizione rifiutata. Puoi ancora confermarla.':'Iscrizione rifiutata dall\'amministratore.'):st==='ATTESA'?`In lista d'attesa${p.attesa?' (posizione '+p.attesa+')':''}: entra da solo se si libera un posto. Facendo il check-in gli dai il posto subito.`:st==='ANNULLATO'?'Iscrizione annullata. Con il check-in la riattivi.':'';
   $('inAnn').style.display=!inn&&st!=='ANNULLATO'&&ruolo!=='gara'?'':'none';
   $('inGo').textContent=inn?'Salva':'Check-in';$('inOut').style.display=inn?'':'none';
-  paintIn();$('dIn').showModal()}
+  paintZona();paintIn();$('dIn').showModal()}
+// zona: le righe scritte nell'evento ("🔊 Gara scarichi: in fondo a destra" → "🔊 Gara scarichi")
+const zonaCorta=z=>String(z||'').split(':')[0].trim();
+function zoneEv(){return String(cfg.zone||'').split('\n').map(x=>x.trim()).filter(Boolean).map(zonaCorta).filter((z,i,a)=>z&&a.indexOf(z)===i)}
+function zonaOn(){return !!(cfg.funz&&cfg.funz.mappa)&&zoneEv().length>0}
+function paintZona(){const p=cur,on=zonaOn()&&ruolo!=='gara';$('inZona').hidden=!on;if(!on)return;const z=zonaCorta(val(p,'zona'));
+  $('inZch').innerHTML=zoneEv().map(x=>`<button type="button" data-z="${esc(x)}" class="${x===z?'on':''}">${esc(x)}</button>`).join('')+`<button type="button" data-z="" class="${z?'':'on'}">Nessuna</button>`}
+$('inZch').onclick=e=>{const b=e.target.closest('[data-z]');if(!b)return;e.stopPropagation();const p=cur,prima=val(p,'zona')||'',z=b.dataset.z;if(zonaCorta(prima)===z)return;
+  write(p.id,'zona',z);commit();buzz();paintZona();toast(z?`${name(p)}: zona ${z}`:`${name(p)}: zona tolta`,()=>{write(p.id,'zona',prima);commit()})};
 function paintIn(){document.querySelectorAll('#fIn .opt').forEach(b=>{const on=sel[b.dataset.o];b.classList.toggle('on',on);b.querySelector('.ck').textContent=on?'✓':''});
   {const W=PW(),free=pagOf(cfg)==='gratis';document.querySelector('.opt[data-o=pagato] b').textContent=W.fatto;document.querySelector('.opt[data-o=pagato]').hidden=free;document.querySelector('#inTot').parentNode.hidden=free;document.querySelector('#inTot').previousElementSibling.textContent=W.n}
   $('inPayTxt').textContent='Ingresso '+eur(+cfg.prezzo||0)+(sel.scarichi&&+cfg.prezzoScarichi?' + gara '+eur(+cfg.prezzoScarichi):'');
@@ -823,7 +896,12 @@ function paintMenu(){document.querySelectorAll('#fMenu [data-m]').forEach(b=>b.c
   $('shareTxt').textContent=!l&&shareM!=='iscrizione'?'Per i link dello staff aggiorna lo script Google.':shareM==='iscrizione'?(l?'Pubblico: per i partecipanti. Si iscrivono con auto, targa e foto, e scelgono gara e foto. Non vedono la lista.':'Per il link di iscrizione aggiorna lo script Google (vedi istruzioni).'):shareM==='gara'?'Per chi misura i dB: vede solo i concorrenti in gara e può scrivere solo i dB. Non vede telefoni né email e non gestisce gli eventi.':'Per lo staff al cancello: check-in, pagamenti, gara e foto. Non può creare, modificare o eliminare eventi.';
   $('linkTxt').textContent=l;
   $('qr').innerHTML='';if(l&&window.QRCode)new QRCode($('qr'),{text:l,width:400,height:400,correctLevel:QRCode.CorrectLevel.M});else $('qr').style.display='none'}
-$('menuBtn').onclick=async()=>{shareM='iscrizione';paintMenu();$('dMenu').showModal();
+// voci del menu che dipendono dalle funzioni accese per l'evento
+async function paintMenuFx(){const adm=ruolo==='admin',f=cfg.funz||funzDi(cfg);
+  $('votiBtn').hidden=!adm||!f.contest;$('feedBtn').hidden=!adm||!f.feedback;$('fotoUBtn').hidden=!adm||!f.fotoUtenti;$('funzBtn').hidden=!adm;
+  $('fotoUBtn').textContent='📷 Foto dai partecipanti';
+  if(adm&&f.fotoUtenti){try{const j=await call({a:'fotoUtenti'});const n=(j.foto||[]).length;fuLista=j.foto||[];$('fotoUBtn').textContent='📷 Foto dai partecipanti'+(n?' ('+n+')':'')}catch(x){}}}
+$('menuBtn').onclick=async()=>{shareM='iscrizione';paintMenu();paintMenuFx();$('dMenu').showModal();
   {try{const j=await call({a:'chiavi'});if(j.chiavi){chiavi=j.chiavi;store.set('chiavi',chiavi);paintMenu()}}catch(x){}}};
 $('rotate').onclick=async()=>{if(!await ask('Cambiare i link dello staff?','I link di ingresso e gara che hai già mandato smettono di funzionare. Poi mandi quelli nuovi ai collaboratori. Il tuo link da amministratore non cambia.','Cambia'))return;
   try{const j=await call({a:'chiavi',nuove:1});if(!j.chiavi)throw new Error('campo');chiavi=j.chiavi;store.set('chiavi',chiavi);paintMenu();toast('Link dello staff cambiati: mandali di nuovo')}catch(x){toast('Non riuscito: '+x.message)}};
@@ -860,7 +938,12 @@ $('lsShare').onclick=async()=>{if(!listaCur)return;const t=listaCur.t.toUpperCas
 $('logout').onclick=()=>{['conn','rows','queue','ev','eventi','ruolo','chiavi'].forEach(store.del);ruolo='admin';chiavi=null;conn=null;rows=[];queue=[];$('dMenu').close();show()};
 
 /* ---------- eventi ---------- */
-let evEdit=null,evChiuse=false,evConf=false;
+let evEdit=null,evChiuse=false,evConf=false,evFunz={};
+const FX_NUOVO={mappa:false,partner:false,classifica:false,contest:false,foto:true,fotoUtenti:false,feedback:false};
+// stesse regole del server per gli eventi creati prima delle "Funzioni"
+function funzDi(x){if(!x)return Object.assign({},FX_NUOVO);if(x.funz)return Object.assign({},FX_NUOVO,x.funz);
+  return{mappa:!!(x.mappa||x.zone),partner:(x.sponsor||[]).length>0,classifica:(x.classifica||(x.classificaLive?'live':'off'))!=='off',contest:(x.contest||(x.votoAttivo?'voto':'off'))!=='off',foto:true,fotoUtenti:false,feedback:false}}
+function paintFx(){let n=0;document.querySelectorAll('#fxBox .fx').forEach(d=>{const on=!!evFunz[d.dataset.fx];d.classList.toggle('on',on);if(on)n++});$('fxCnt').textContent=n?n+(n===1?' attiva':' attive'):'nessuna attiva'}
 function paintConf(){$('fConfIsc').classList.toggle('on',evConf);$('fConfIsc').querySelector('.ck').textContent=evConf?'✓':''}
 function paintEv(){const l=eventi.filter(x=>!x.archiviato).concat(eventi.filter(x=>x.archiviato));
   $('evList').innerHTML=l.map(x=>`<button type="button" class="evl${x.id===ev?' on':''}" data-ev="${esc(x.id)}" style="${x.archiviato?'opacity:.55':''}"><div style="flex:1"><b>${esc(x.nome)}</b><span>${esc([fmtData(x.data),x.luogo,x.iscritti!=null?x.iscritti+' iscritti':''].filter(Boolean).join(' · ')||'—')}</span></div><span class="tag ${x.archiviato?'np':x.chiuse?'np':'pg'}">${x.archiviato?'Archiviato':x.chiuse?'Chiuse':'Aperte'}</span>${ruolo==='admin'?`<span class="evmod" role="button" aria-label="Modifica evento" data-edit="${esc(x.id)}">✏️</span>`:''}</button>`).join('')||'<div class="note">Nessun evento.</div>'}
@@ -869,10 +952,13 @@ function formEv(x){evEdit=x;$('evForm').style.display='';$('evFormT').textConten
   $('fMax').value=x&&+x.maxIscritti?x.maxIscritti:'';spons=x&&Array.isArray(x.sponsor)?x.sponsor.map(y=>Object.assign({},y)):[];spLogo='';paintSpons();
   $('fPag').value=pagOf(x);pagForm();$('fPrezzo').value=x?(x.prezzo||''):'';$('fPrezzoS').value=x?(x.prezzoScarichi||''):'';evChiuse=x?!!x.chiuse:false;evConf=x?!!x.conferma:false;paintConf();locNew=null;locDel=false;paintLoc(x&&x.locandina);mapNew=null;mapDel=false;mapV=x&&x.mappa||'';paintMap();$('fZone').value=x&&x.zone||'';
   $('fArch').style.display=x?'':'none';$('fDel').style.display=x?'':'none';$('fArch').textContent=x&&x.archiviato?'Ripristina':'Archivia';paintChiuse();
-  $('fInfo').value=x?(x.info||''):'';$('fIg').value=x&&x.instagram?'@'+x.instagram:'';$('fFot').value=x?(x.fotografi||''):'';evClass=x?(x.classifica||(x.classificaLive?'live':'off')):'off';evVoto=x?(x.contest||(x.votoAttivo?'voto':'off')):'off';paintFlags()}
+  $('fInfo').value=x?(x.info||''):'';$('fIg').value=x&&x.instagram?'@'+x.instagram:'';$('fFot').value=x?(x.fotografi||''):'';evClass=x?(x.classifica||(x.classificaLive?'live':'off')):'off';evVoto=x?(x.contest||(x.votoAttivo?'voto':'off')):'off';paintFlags();
+  evFunz=funzDi(x);paintFx();$('fxBox').hidden=true;$('fxBtn').classList.remove('open')}
+$('fxBtn').onclick=()=>{const o=$('fxBox').hidden;$('fxBox').hidden=!o;$('fxBtn').classList.toggle('open',o)};
+$('fxBox').onclick=e=>{const b=e.target.closest('.fxrow');if(!b)return;const k=b.parentNode.dataset.fx;evFunz[k]=!evFunz[k];paintFx()};
 let evClass='off',evVoto='off';
-const NOTE_C={off:'Il pubblico non vede la classifica.',live:'Il pubblico vede i dB in tempo reale durante la gara.',fine:'Il pubblico vede la classifica finale. Viene salvata e resta nell\'archivio dell\'evento (si aggiorna ogni volta che salvi).'};
-const NOTE_V={off:'Contest non visibile.',voto:'Il pubblico vota dall\'app, un voto per telefono. I risultati li vedi solo tu (☰ → Risultati contest).',fine:'Voto chiuso: il pubblico vede il podio. I risultati vengono salvati nell\'archivio dell\'evento.'};
+const NOTE_C={off:'Il pubblico non vede ancora la classifica: mettila Live quando inizia la gara.',live:'Il pubblico vede i dB in tempo reale durante la gara.',fine:'Il pubblico vede la classifica finale. Viene salvata e resta nell\'archivio dell\'evento (si aggiorna ogni volta che salvi).'};
+const NOTE_V={off:'Il voto non è ancora aperto: aprilo quando vuoi far votare.',voto:'Il pubblico vota dall\'app, un voto per telefono. I risultati li vedi solo tu (☰ → Risultati contest).',fine:'Voto chiuso: il pubblico vede il podio. I risultati vengono salvati nell\'archivio dell\'evento.'};
 function paintFlags(){[['fClass',evClass],['fVoto',evVoto]].forEach(([i,v])=>$(i).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)));$('fClassN').textContent=NOTE_C[evClass];$('fVotoN').textContent=NOTE_V[evVoto]}
 $('fClass').onclick=e=>{const b=e.target.closest('[data-v]');if(b){evClass=b.dataset.v;paintFlags()}};$('fVoto').onclick=e=>{const b=e.target.closest('[data-v]');if(b){evVoto=b.dataset.v;paintFlags()}};
 let locNew=null,locDel=false;
@@ -938,6 +1024,41 @@ $('accList').onclick=async e=>{const b=e.target.closest('[data-via]');if(!b)retu
 $('accMailGo').onclick=async()=>{try{const j=await call({a:'emailAdmin',lista:$('accMail').value});$('accMail').value=(j.admin||[]).join(', ');toast('Email salvate')}catch(x){toast('Errore: '+x.message)}};
 /* statistiche */
 let statsTxt='';
+/* ---------- foto dai partecipanti (solo admin) ---------- */
+let fuLista=[];
+async function apriFotoU(){$('dMenu').open&&$('dMenu').close();$('fuGrid').innerHTML='<div class="note" style="padding:12px">Carico…</div>';$('dFotoU').showModal();
+  try{const j=await call({a:'fotoUtenti'});fuLista=j.foto||[]}catch(x){$('fuGrid').innerHTML='<div class="note" style="padding:12px">Non riuscito: '+esc(x.message)+'</div>';return}paintFotoU()}
+function paintFotoU(){const n=fuLista.length;$('fuSub').textContent=(cfg.nome||'')+' · '+(n?n+(n===1?' foto da guardare':' foto da guardare'):'nessuna foto da guardare');$('fuAll').hidden=n<2;
+  $('fuGrid').innerHTML=n?fuLista.map(f=>`<div class="scard" data-fu="${esc(f.id)}"><div class="ph"><img alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover" src="${/^demo\//.test(f.id)?esc(f.id):'https://drive.google.com/thumbnail?id='+esc(f.id)+'&sz=w600'}"></div>
+    <div class="bd"><h4>${esc(f.chi||'Partecipante')}</h4><div class="mt">${esc([f.auto,f.targa].filter(Boolean).join(' · '))}</div></div>
+    <div class="ac"><button type="button" class="btn del" data-a="no">🗑 Scarta</button><button type="button" class="btn ok" data-a="ok">✅ Approva</button></div></div>`).join(''):'<div class="empty" style="grid-column:1/-1"><div class="big">Tutto fatto</div>Le foto che caricano gli iscritti compaiono qui. Quelle approvate vanno nella galleria dell\'evento.</div>'}
+async function decidiFoto(ids,ok){const card=ids.map(i=>document.querySelector(`[data-fu="${CSS.escape(i)}"]`)).filter(Boolean);card.forEach(c=>c.classList.add('fatto'));
+  try{await call({a:'approvaFoto',ids:ids.join(','),ok:ok?1:0});fuLista=fuLista.filter(f=>ids.indexOf(f.id)<0);setTimeout(paintFotoU,250);toast(ok?(ids.length>1?ids.length+' foto in galleria':'Foto in galleria'):'Foto scartata')}
+  catch(x){card.forEach(c=>c.classList.remove('fatto'));toast('Non riuscito: '+x.message)}}
+$('fuGrid').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;decidiFoto([b.closest('[data-fu]').dataset.fu],b.dataset.a==='ok')};
+$('fuAll').onclick=async()=>{if(await ask('Approvare tutte le foto?',fuLista.length+' foto entrano nella galleria dell\'evento, visibili a tutti.','Approva tutte'))decidiFoto(fuLista.map(f=>f.id),true)};
+$('fuClose').onclick=()=>$('dFotoU').close();$('fotoUBtn').onclick=apriFotoU;
+/* ---------- feedback (solo admin) ---------- */
+$('feedBtn').onclick=async()=>{$('dMenu').open&&$('dMenu').close();$('fbNote').textContent=cfg.nome||'';$('fbBody').innerHTML='<div class="note">Carico…</div>';$('dFeed').showModal();
+  try{const j=await call({a:'feedbackLista'});
+    if(!j.n){$('fbBody').innerHTML='<div class="empty"><div class="big">Ancora nessun voto</div>Dal giorno dell\'evento gli iscritti trovano "Com\'è andata?" nella pagina dell\'evento.</div>';return}
+    const max=Math.max(...j.conti,1);
+    $('fbBody').innerHTML=`<div class="fbtop"><b>${String(j.media).replace('.',',')}</b><span>${'★'.repeat(Math.round(j.media))}${'☆'.repeat(5-Math.round(j.media))}<small>${j.n} ${j.n===1?'voto':'voti'}</small></span></div>
+      ${[5,4,3,2,1].map(v=>`<div class="fbbar"><span>${v} ★</span><i><em style="width:${j.conti[v-1]/max*100}%"></em></i><small>${j.conti[v-1]}</small></div>`).join('')}
+      <div class="fbcom">${j.risposte.filter(x=>x.testo).map(x=>`<div><div class="fbv">${'★'.repeat(x.voto)}<span>${esc(x.chi)}</span></div>${esc(x.testo)}</div>`).join('')||'<div class="note">Nessun commento scritto.</div>'}</div>`}
+  catch(x){$('fbBody').innerHTML='<div class="note">Non riuscito: '+esc(x.message)+'</div>'}};
+$('fbClose').onclick=()=>$('dFeed').close();
+/* ---------- funzioni dell'app (solo admin) ---------- */
+let faStato={},faBk=0;
+function paintFa(){document.querySelectorAll('#faBox .fx').forEach(d=>d.classList.toggle('on',!!faStato[d.dataset.fa]));
+  $('faBk').textContent=faBk?'Ultimo backup: '+new Date(faBk).toLocaleString('it-IT',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'. Le copie sono nella cartella "Backup Revved Up Rebels" del Drive di noreply (tiene le ultime 8).':'Nessun backup ancora. Il primo si fa da solo la prossima volta che apri la lista, oppure adesso con il pulsante.'}
+$('funzBtn').onclick=async()=>{$('dMenu').open&&$('dMenu').close();paintFa();$('dFunz').showModal();try{const j=await call({a:'funzApp'});faStato=j.funz||{};faBk=j.ultimoBackup||0;paintFa()}catch(x){toast('Non riuscito: '+x.message)}};
+$('faBox').onclick=async e=>{const b=e.target.closest('.fxrow');if(!b)return;const k=b.parentNode.dataset.fa,prima=Object.assign({},faStato);faStato[k]=!faStato[k];paintFa();
+  try{const j=await call({a:'funzApp',set:JSON.stringify({[k]:faStato[k]})});faStato=j.funz||faStato;paintFa();toast((faStato[k]?'Acceso: ':'Spento: ')+b.querySelector('b').textContent)}catch(x){faStato=prima;paintFa();toast('Non salvato: '+x.message)}};
+$('faBkGo').onclick=async()=>{const b=$('faBkGo');b.disabled=true;b.textContent='💾 Copio il foglio…';
+  try{const j=await call({a:'funzApp',backupOra:1});faBk=j.ultimoBackup||faBk;paintFa();toast(j.backupErr?'Backup non riuscito: '+j.backupErr:'Backup fatto ✓')}catch(x){toast('Non riuscito: '+x.message)}
+  b.disabled=false;b.textContent='💾 Fai un backup adesso'};
+$('faClose').onclick=()=>$('dFunz').close();
 $('statsBtn').onclick=async()=>{$('statsBody').innerHTML='<div class="note">Leggo tutti gli eventi…</div>';$('dStats').showModal();
   try{const j=await call({a:'stats'});const E=j.eventi||[];
     const tot=E.reduce((a,x)=>({i:a.i+x.iscritti,p:a.p+x.presenti,d:a.d+x.donazioni}),{i:0,p:0,d:0});
@@ -971,7 +1092,7 @@ async function saveEv(extra){const d=Object.assign({a:'evento',id:evEdit?evEdit.
   if(!evEdit&&!d.nome){toast('Scrivi il nome dell\'evento');return}
   if(locNew)d.locandinaImg=locNew;else if(locDel)d.locandina='';
   if(mapNew)d.mappaImg=mapNew;else if(mapDel)d.mappa='';d.zone=$('fZone').value.trim();
-  d.maxIscritti=Math.max(0,Math.floor(+$('fMax').value||0));d.conferma=evConf?1:0;d.sponsor=JSON.stringify(spons);
+  d.maxIscritti=Math.max(0,Math.floor(+$('fMax').value||0));d.conferma=evConf?1:0;d.sponsor=JSON.stringify(spons);d.funz=JSON.stringify(evFunz);
   $('fSave').disabled=true;$('fSave').textContent=locNew||mapNew?'Carico…':'Salva';
   try{const j=await (locNew||mapNew||(d.info+d.fotografi+d.sponsor+d.zone).length>600?callPost(d):call(d));if(!j.eventi)throw new Error('campo');eventi=j.eventi;store.set('eventi',eventi);
     const arch=extra&&extra.archiviato==='1',alt=eventi.find(x=>!x.archiviato);
