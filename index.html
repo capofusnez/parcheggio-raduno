@@ -490,7 +490,7 @@ async function call(p){if(conn&&conn.s==='DEMO')return demoCall(p);const r=await
 async function allinea(){if(!conn||conn.s==='DEMO'||conn.s===SCRIPT_PRINC)return;
   try{const r=await fetch('https://script.google.com/macros/s/'+SCRIPT_PRINC+'/exec?'+new URLSearchParams({k:conn.k,a:'list'}));const j=await r.json();
     if(j.ok){conn={s:SCRIPT_PRINC,k:conn.k};store.set('conn',conn);refresh()}}catch(e){}}
-function show(){const ok=!!conn;$('setup').style.display=ok?'none':'flex';$('app').style.display=ok?'':'none';if(ok){setMode(mode);refresh();allinea()}}
+function show(){const ok=!!conn;$('setup').style.display=ok?'none':'flex';$('app').style.display=ok?'':'none';if(ok){applyRuolo();setMode(mode);refresh();allinea()}}
 const SCRIPT_PRINC='AKfycbz-Q4GlKzT-QYmIGru35uSHpVuMGJeiG0xIyWWU_o-a_0ZrF9yahoI6KRzVVliZexwD';
 $('linkGo').onclick=async()=>{const v=$('linkIn').value.trim();
   // si può incollare anche solo la chiave (es. il valore CHIAVE preso dalle Proprietà dello script)
