@@ -286,6 +286,16 @@ function listaEventi_() {
     return o; })
     .sort(function (a, b) { return (b.creato || 0) - (a.creato || 0); });
 }
+// per la lista dello staff (ogni 5 s): stessa lista eventi, tenuta in memoria 60 s
+// (si rinnova da sola appena cambia un evento; il numero di iscritti può restare indietro di un minuto)
+function listaEventiVeloce_() {
+  var c = CacheService.getScriptCache(), raw = PropertiesService.getScriptProperties().getProperty('EVENTI') || '';
+  var k = 'LEV_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, raw)).slice(0, 22);
+  var g = c.get(k); if (g) { try { return JSON.parse(g); } catch (x) {} }
+  var l = listaEventi_();
+  try { c.put(k, JSON.stringify(l), 60); } catch (x) {}
+  return l;
+}
 // crea (senza id) o modifica un evento
 function salvaEvento_(p) {
   var lock = LockService.getScriptLock(); lock.waitLock(15000);
@@ -401,10 +411,11 @@ function elenco_() {
   var lock = LockService.getScriptLock(); lock.waitLock(15000);
   try {
     var sh = getSheet_(), head = preparaColonne_(), m = mappa_(head);
-    promuovi_(sh, head, m);
+    // il foglio si legge una volta sola (si rilegge solo se qualcuno è appena entrato dalla lista d'attesa)
     var last = sh.getLastRow(), rows = [], posAtt = 0;
+    var vals = last >= 2 ? sh.getRange(2, 1, last - 1, head.length).getValues() : [];
+    if (promuovi_(sh, head, m, vals)) vals = sh.getRange(2, 1, last - 1, head.length).getValues();
     if (last >= 2) {
-      var vals = sh.getRange(2, 1, last - 1, head.length).getValues();
       var nuoviId = [], servono = false;
       vals.forEach(function (r) {
         var id = String(r[m.id] || '');
@@ -431,7 +442,7 @@ function elenco_() {
     lock.releaseLock();
     var ev = CUR_EV || primoEvento_(eventi_());
     condividiFotoOgniTanto_();
-    var listaEv = listaEventi_();
+    var listaEv = listaEventiVeloce_();
     if (RUOLO !== 'admin') {
       listaEv = listaEv.filter(function (e) { return !e.archiviato; }).map(function (e) { return { id: e.id, nome: e.nome, data: e.data, ora: e.ora, luogo: e.luogo, prezzo: e.prezzo, prezzoScarichi: e.prezzoScarichi, pag: pagTipo_(e), chiuse: e.chiuse, r: e.r }; });
       if (RUOLO === 'gara') rows = rows.filter(function (r) { return r.scarichi; }).map(function (r) { return { id: r.id, nome: r.nome, cognome: r.cognome, auto: r.auto, targa: r.targa, insta: r.insta, entrato: r.entrato, scarichi: true, num: r.num, db: r.db, alim: r.alim }; });
@@ -787,10 +798,10 @@ function posizioneAttesa_(id) {
   return 0;
 }
 // se si libera un posto (annullamento o più posti) entra il primo della lista d'attesa
-function promuovi_(sh, head, m) {
+function promuovi_(sh, head, m, vGia) {
   var max = +((CUR_EV || {}).maxIscritti) || 0, last = sh.getLastRow();
   if (m.stato < 0 || last < 2) return 0;
-  var v = sh.getRange(2, 1, last - 1, head.length).getValues(), conf = 0, att = [];
+  var v = vGia || sh.getRange(2, 1, last - 1, head.length).getValues(), conf = 0, att = [];
   v.forEach(function (r, i) {
     if (r.every(function (x) { return x === '' || x === null; })) return;
     var st = stato_(r[m.stato]);
