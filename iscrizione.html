@@ -591,7 +591,7 @@ async function caricaTessera(){
   let j;try{j=await get({a:'tessera',dev:DEV,targhe})}catch(x){return}
   if(!j.attiva||(!j.tessera&&!j.record))return;
   let h='';
-  if(j.tessera){const t=j.tessera;h+=`<h2>🏅 Tessera Rebel</h2><div class="ts-n"><b>${t.raduni}</b><span>${t.raduni===1?'raduno fatto':'raduni fatti'}</span></div>
+  if(j.tessera){const t=j.tessera;h+=`<h2>🔥 Il tuo Garage</h2><div class="ts-n"><b>${t.raduni}</b><span>${t.raduni===1?'raduno fatto':'raduni fatti'}</span></div>
     <div class="ts-badge">${t.badge.map(b=>`<div class="${b.preso?'on':''}"><i>${b.icona}</i>${escH(b.nome)}</div>`).join('')}</div>
     ${t.raduni?'':'<div class="note" style="margin-top:10px">Il primo badge arriva con il check-in all\'ingresso.</div>'}`}
   if(j.record&&j.record.migliore){const r=j.record;h+=`<div class="ts-rec"${j.tessera?'':' style="border:0;margin:0;padding:0"'}>${j.tessera?'':'<h2>🔊 Il tuo record</h2>'}<div class="note">${j.tessera?'🔊 Il tuo record':'Miglior risultato'}</div><b>${String(r.migliore.db).replace('.',',')} dB</b> <span class="note">· ${escH(r.migliore.evento)}</span>
