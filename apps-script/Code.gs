@@ -198,7 +198,6 @@ function gestisci_(p) {
     if (p.a === 'chiavi') return admin ? chiaviStaff_(String(p.nuove) === '1') : ((ruolo === 'ingresso' || ruolo === 'gara') && String(p.nuove) !== '1') ? { ok: true, chiavi: (function () { var c = {}; c[ruolo] = chiaviStaff_(false).chiavi[ruolo]; return c; })() } : { ok: false, errore: 'permesso' };
     if (p.a === 'stats') return admin ? statistiche_() : { ok: false, errore: 'permesso' };
     if (p.a === 'funzApp') return admin ? funzAppAdmin_(p) : { ok: false, errore: 'permesso' };
-    if (p.a === 'mandaPass') return admin ? mandaPass_(p) : { ok: false, errore: 'permesso' };
     if (p.a === 'aggiornaServer') return admin ? aggiornaServer_(p) : { ok: false, errore: 'permesso' };
     if (p.a === 'accessi') return admin ? elencoAccessi_() : { ok: false, errore: 'permesso' };
     if (p.a === 'accessoNuovo') return admin ? nuovoAccesso_(p) : { ok: false, errore: 'permesso' };
@@ -219,6 +218,7 @@ function gestisci_(p) {
     if (p.a === 'confermaIscritto') return admin ? confermaIscritto_(p) : { ok: false, errore: 'permesso' };
     if (p.a === 'fotoIscritto') return admin ? fotoIscritto_(p) : { ok: false, errore: 'permesso' };
     if (p.a === 'feedbackLista') return admin ? feedbackLista_() : { ok: false, errore: 'permesso' };
+    if (p.a === 'mandaPass') return admin ? mandaPass_(p) : { ok: false, errore: 'permesso' };
     if (p.a === 'fotoUtenti') return admin ? fotoDaApprovare_() : { ok: false, errore: 'permesso' };
     if (p.a === 'approvaFoto') return admin ? approvaFoto_(p) : { ok: false, errore: 'permesso' };
     // lavori lenti (foto visibili col link): chiamata a parte, il telefono non la aspetta
