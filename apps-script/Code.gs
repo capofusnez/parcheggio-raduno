@@ -427,6 +427,8 @@ function elenco_() {
       });
       if (servono) sh.getRange(2, m.id + 1, nuoviId.length, 1).setValues(nuoviId);
     }
+    // le scritture sul foglio sono finite: libero subito il lucchetto, così gli altri telefoni non restano in coda
+    lock.releaseLock();
     var ev = CUR_EV || primoEvento_(eventi_());
     condividiFotoOgniTanto_();
     var listaEv = listaEventi_();
@@ -656,10 +658,15 @@ function fotoId_(u) { var x = String(u || '').match(/(?:id=|\/d\/)([\w-]{20,})/)
 // senza questo si vedono solo da chi ha fatto l'accesso a Google (sul web sì, nell'APK no)
 function condividiFotoAuto_() {
   var d = righe_(), m = d.m; if (m.fotoAuto < 0) return;
-  var t0 = Date.now(), cartelle = {}, fatti = {};
-  d.v.forEach(function (r) {
-    String(r[m.fotoAuto] || '').split(/[,\s]+/).forEach(function (u) {
-      var id = fotoId_(u); if (!id || fatti[id] || Date.now() - t0 > 20000) return; fatti[id] = 1;
+  // al massimo 4 secondi per volta (la lista dello staff aspetta), e le foto già sistemate non si ricontrollano
+  var t0 = Date.now(), cartelle = {}, fatti = {}, cache = CacheService.getScriptCache(), tutte = [];
+  d.v.forEach(function (r) { String(r[m.fotoAuto] || '').split(/[,\s]+/).forEach(function (u) { var id = fotoId_(u); if (id && !fatti[id]) { fatti[id] = 1; tutte.push(id); } }); });
+  var gia = tutte.length ? cache.getAll(tutte.map(function (id) { return 'FS_' + id; })) : {};
+  var finito = true;
+  tutte.forEach(function (id) {
+      if (gia['FS_' + id]) return;
+      if (Date.now() - t0 > 4000) { finito = false; return; }
+      cache.put('FS_' + id, '1', 21600);
       try {
         var f = DriveApp.getFileById(id), par = f.getParents(), pid = par.hasNext() ? par.next() : null;
         if (pid && cartelle[pid.getId()] === undefined) {
@@ -667,9 +674,8 @@ function condividiFotoAuto_() {
         }
         if (f.getSharingAccess() !== DriveApp.Access.ANYONE_WITH_LINK) f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
       } catch (x) {}
-    });
   });
-  return Date.now() - t0 <= 20000;
+  return finito;
 }
 // una volta ogni 6 ore per evento, alla lettura della lista dello staff
 function condividiFotoOgniTanto_() {
