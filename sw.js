@@ -1,5 +1,5 @@
 // Tiene l'app disponibile anche con poca rete. I dati del foglio non passano mai da qui.
-const CACHE = 'parcheggio-v77';
+const CACHE = 'parcheggio-v78';
 const FILES = ['./', 'index.html', 'versione.js', 'iscrizione.html', 'home.html', 'gara.html', 'foto.html', 'regolamento.html', 'notifiche.js', 'demo.js', 'card.js', 'deeplink.js', 'xmas.js', 'eggs.js', 'privacy.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo-rur.png', 'logo-xmas.png', 'logo-carnevale.png', 'logo-pasqua.png', 'locandina.jpg'];
 
 self.addEventListener('install', e => {

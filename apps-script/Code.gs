@@ -408,21 +408,22 @@ function mappa_(head) {
 var SI = /^\s*(s[iìí]|yes|y|x|true|1|ok|certo|voglio|vero)/i;
 
 function elenco_() {
-  var lock = LockService.getScriptLock(); lock.waitLock(15000);
+  // se un altro telefono sta scrivendo, non si aspetta: la lista si legge lo stesso (solo lettura)
+  var t0 = Date.now(), lock = LockService.getScriptLock(), preso = lock.tryLock(2500), tLock = Date.now() - t0;
   try {
     var sh = getSheet_(), head = preparaColonne_(), m = mappa_(head);
     // il foglio si legge una volta sola (si rilegge solo se qualcuno è appena entrato dalla lista d'attesa)
     var last = sh.getLastRow(), rows = [], posAtt = 0;
     var vals = last >= 2 ? sh.getRange(2, 1, last - 1, head.length).getValues() : [];
-    if (promuovi_(sh, head, m, vals)) vals = sh.getRange(2, 1, last - 1, head.length).getValues();
+    if (preso && promuovi_(sh, head, m, vals)) vals = sh.getRange(2, 1, last - 1, head.length).getValues();
     if (last >= 2) {
       var nuoviId = [], servono = false;
       vals.forEach(function (r) {
         var id = String(r[m.id] || '');
         var vuota = r.every(function (v, i) { return i === m.id || v === '' || v === null; });
-        if (!id && !vuota) { id = Utilities.getUuid().replace(/-/g, '').slice(0, 12); servono = true; }
+        if (!id && !vuota) { id = preso ? Utilities.getUuid().replace(/-/g, '').slice(0, 12) : ''; servono = preso; }
         nuoviId.push([id]);
-        if (vuota) return;
+        if (vuota || !id) return;
         var g = function (k) { return m[k] >= 0 ? r[m[k]] : ''; };
         var flag = function (k, form) { var v = String(g(k)); if (v) return SI.test(v); return form ? SI.test(String(g(form))) : false; };
         var ora = g('ora');
@@ -439,7 +440,8 @@ function elenco_() {
       if (servono) sh.getRange(2, m.id + 1, nuoviId.length, 1).setValues(nuoviId);
     }
     // le scritture sul foglio sono finite: libero subito il lucchetto, così gli altri telefoni non restano in coda
-    lock.releaseLock();
+    var tFoglio = Date.now() - t0;
+    if (preso) { lock.releaseLock(); preso = false; }
     var ev = CUR_EV || primoEvento_(eventi_());
     condividiFotoOgniTanto_();
     var listaEv = listaEventiVeloce_();
@@ -450,9 +452,10 @@ function elenco_() {
     return {
       ok: true, ruolo: RUOLO, rows: rows, foglio: RUOLO === 'admin' ? sh.getName() : '', evento: ev.id,
       cfg: pubblico_(ev), eventi: listaEv, maxIscritti: +ev.maxIscritti || 0,
-      colonne: Object.keys(m).filter(function (k) { return m[k] >= 0; })
+      colonne: Object.keys(m).filter(function (k) { return m[k] >= 0; }),
+      tempi: { lucchetto: tLock, foglio: tFoglio, totale: Date.now() - t0 }
     };
-  } finally { lock.releaseLock(); }
+  } finally { if (preso) lock.releaseLock(); }
 }
 
 function trovaRiga_(sh, m, id) {

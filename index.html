@@ -532,14 +532,14 @@ async function flush(){
 async function refresh(){
   if(busy||!conn)return;busy=true;
   try{const okQ=await flush();
-    if(okQ!==false){const j=await call({a:'list'});
+    if(okQ!==false){const tq=performance.now(),j=await call({a:'list'}),dur=((performance.now()-tq)/1000).toFixed(1);
       if(j.evento&&j.evento!==ev&&(!ev||!(j.eventi||[]).some(x=>x.id===ev))){ev=j.evento;store.set('ev',ev)}
       if(j.evento&&ev&&j.evento!==ev){busy=false;return}
       if(j.eventi){eventi=j.eventi;store.set('eventi',eventi)}
       const r=j.ruolo||'admin';if(r!==ruolo){ruolo=r;store.set('ruolo',ruolo);applyRuolo()}
       const sig=JSON.stringify([j.rows,j.cfg,j.eventi]),changed=sig!==lastSig;lastSig=sig;
       rows=j.rows;cfg=j.cfg||cfg;if(changed){store.set('rows',rows);store.set('cfg',cfg)}
-      setStato('ok','Online · aggiornato alle '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'}));if(changed)render();
+      setStato('ok','Online · aggiornato alle '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+(ruolo==='admin'?' · '+dur+' s'+(j.tempi?' (server '+(j.tempi.totale/1000).toFixed(1)+')':''):''));if(changed)render();
       busy=false;if(queue.length)setTimeout(refresh,200);return}
   }catch(e){if(e.message==='chiave')lost();else setStato('ko','Senza rete · riprovo'+(queue.length?` · ${queue.length} in attesa`:''))}
   busy=false}
