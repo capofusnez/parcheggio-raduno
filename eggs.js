@@ -1,3 +1,4 @@
+/* © 2026 Capofusnez Lab per Revved Up Rebels. Tutti i diritti riservati. Vedi il file LICENSE. */
 /* Easter egg (sito e app):
    1) tieni premuto il logo 3 secondi -> il motore sale di giri e fa BRAAAP
    2) tocca 7 volte la data di un evento -> contagiri in zona rossa con limitatore */

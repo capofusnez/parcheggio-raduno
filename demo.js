@@ -1,3 +1,4 @@
+/* © 2026 Capofusnez Lab per Revved Up Rebels. Tutti i diritti riservati. Vedi il file LICENSE. */
 // Modalità dimostrativa dell'area staff (codice DEMO): dati inventati, tutto resta sul telefono
 (function(){
 const today = new Date(); const iso = d => d.toISOString().slice(0, 10);

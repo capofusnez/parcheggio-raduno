@@ -1,3 +1,4 @@
+# © 2026 Capofusnez Lab per Revved Up Rebels. Tutti i diritti riservati. Vedi il file LICENSE.
 # Costruisce l'APK Android a ogni modifica su main (o a mano: Actions → Build APK → Run workflow)
 # e lo pubblica nelle Release: si scarica dal telefono con
 # https://github.com/capofusnez/parcheggio-raduno/releases/latest/download/RevvedUpRebels.apk

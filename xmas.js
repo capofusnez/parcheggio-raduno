@@ -1,3 +1,4 @@
+/* © 2026 Capofusnez Lab per Revved Up Rebels. Tutti i diritti riservati. Vedi il file LICENSE. */
 /* Easter egg delle feste (sito e app):
    tocca 5 volte veloce il logo nel periodo della festa.
    - Natale:    1 dicembre - 6 gennaio      -> neve, auto di Babbo Natale, logo con il cappello rosso

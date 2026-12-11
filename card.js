@@ -1,3 +1,4 @@
+/* © 2026 Capofusnez Lab per Revved Up Rebels. Tutti i diritti riservati. Vedi il file LICENSE. */
 /* Card per le storie di Instagram (1080x1920): "IO CI SARÒ" oppure "SELEZIONATO".
    Usata dalla pagina d'iscrizione (partecipante) e dall'area staff (conferma degli iscritti). */
 (function () {

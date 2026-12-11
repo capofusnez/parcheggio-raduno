@@ -1,3 +1,4 @@
+/* © 2026 Capofusnez Lab per Revved Up Rebels. Tutti i diritti riservati. Vedi il file LICENSE. */
 /* Link e QR revveduprebels.pages.dev: nell'app aprono la pagina giusta; nel browser Android c'è "Apri nell'app" */
 (function () {
   var PKG = 'it.capofusnez.revveduprebels', HOST = 'revveduprebels.pages.dev';

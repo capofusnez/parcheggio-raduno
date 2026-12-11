@@ -28,3 +28,7 @@ L'app aggiunge in fondo al foglio le colonne `ID app`, `Entrato`, `Ora ingresso`
 4. In alto scegli la funzione **creaLink** → **Esegui**. Nel foglio compare la scheda **Link app** con il link da condividere.
 
 Per invalidare il link: esegui di nuovo **creaLink**. Se modifichi lo script: *Gestisci deployment* → matita → *Nuova versione*.
+
+---
+
+© 2026 Capofusnez Lab per Revved Up Rebels · Tutti i diritti riservati. Il codice è visibile solo per consultazione: vedi [LICENSE](LICENSE).

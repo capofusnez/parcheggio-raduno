@@ -1,3 +1,4 @@
+/* © 2026 Capofusnez Lab per Revved Up Rebels. Tutti i diritti riservati. Vedi il file LICENSE. */
 /**
  * Parcheggio Raduno – script da incollare nel foglio dei partecipanti
  * (Foglio Google → Estensioni → Apps Script → incolla tutto al posto del contenuto).

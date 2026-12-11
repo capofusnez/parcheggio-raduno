@@ -1,3 +1,4 @@
+/* © 2026 Capofusnez Lab per Revved Up Rebels. Tutti i diritti riservati. Vedi il file LICENSE. */
 // Notifiche dell'app Android (solo nell'APK): promemoria degli eventi, programmati sul telefono.
 // - iscritto: il giorno prima alle 18 e 2 ore prima dell'inizio
 // - non iscritto, iscrizioni aperte: 3 giorni prima alle 12, per ricordare di iscriversi

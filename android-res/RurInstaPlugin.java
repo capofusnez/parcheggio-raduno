@@ -1,3 +1,4 @@
+/* © 2026 Capofusnez Lab per Revved Up Rebels. Tutti i diritti riservati. Vedi il file LICENSE. */
 package PACCHETTO;
 
 // Card "Mostra che ci sei": apre Instagram con l'immagine già dentro, oppure la salva nella galleria.

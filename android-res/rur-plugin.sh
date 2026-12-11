@@ -1,4 +1,5 @@
 #!/bin/bash
+# © 2026 Capofusnez Lab per Revved Up Rebels. Tutti i diritti riservati. Vedi il file LICENSE.
 # Aggiunge il plugin RurInsta al progetto Android creato da Capacitor.
 # Uso (dalla cartella build/android): bash ../../android-res/rur-plugin.sh it.capofusnez.xxx
 set -e
