@@ -12,6 +12,7 @@ import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Base64;
 import androidx.core.content.FileProvider;
+import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -22,6 +23,23 @@ import java.io.OutputStream;
 
 @CapacitorPlugin(name = "RurInsta")
 public class RurInstaPlugin extends Plugin {
+
+    // il testo lo ingrandisce la pagina (zoom di tutto il layout), non il WebView:
+    // così con "caratteri grandi" del telefono non si rompono le impaginazioni
+    @Override
+    public void load() {
+        getActivity().runOnUiThread(() -> {
+            try { getBridge().getWebView().getSettings().setTextZoom(100); } catch (Exception e) { }
+        });
+    }
+
+    // dimensione del testo impostata nel telefono (1 = normale, 1.3 = grande…)
+    @PluginMethod
+    public void scalaTesto(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("scala", getContext().getResources().getConfiguration().fontScale);
+        call.resolve(r);
+    }
 
     private byte[] dati(PluginCall call) {
         String b64 = call.getString("data", "");
