@@ -1,0 +1,4 @@
+
+# chiavi di firma: stanno solo nei Secrets di GitHub
+*.jks
+*.keystore
