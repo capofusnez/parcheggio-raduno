@@ -287,10 +287,10 @@ function pubblico_(e, tutto) {
 }
 /* ---------- funzioni attivabili ---------- */
 // per evento: se non sono mai state impostate, è accesa solo quella che l'evento sta già usando
-var FUNZ_EV = ['mappa', 'partner', 'classifica', 'contest', 'foto', 'fotoUtenti', 'feedback'];
+var FUNZ_EV = ['mappa', 'zonaAuto', 'partner', 'classifica', 'contest', 'foto', 'fotoUtenti', 'feedback'];
 function funz_(e) {
   var f = e.funz || {}, o = {};
-  var def = { mappa: !!(e.mappa || e.zone), partner: (Array.isArray(e.sponsor) ? e.sponsor : []).length > 0, classifica: modoClass_(e) !== 'off',
+  var def = { mappa: !!(e.mappa || e.zone), zonaAuto: true, partner: (Array.isArray(e.sponsor) ? e.sponsor : []).length > 0, classifica: modoClass_(e) !== 'off',
     contest: modoContest_(e) !== 'off', foto: true, fotoUtenti: false, feedback: false };
   FUNZ_EV.forEach(function (k) { o[k] = f[k] === undefined ? def[k] : !!f[k]; });
   return o;
@@ -691,7 +691,7 @@ function passDi_(r, m) {
     scarichi: flag_(r, m, 'scarichi'), foto: flag_(r, m, 'foto'), entrato: flag_(r, m, 'entrato'),
     alim: alim_(m.alim >= 0 ? r[m.alim] : ''), attesa: stato_(m.stato >= 0 ? r[m.stato] : '') === 'ATTESA', annullato: stato_(m.stato >= 0 ? r[m.stato] : '') === 'ANNULLATO',
     daConfermare: stato_(m.stato >= 0 ? r[m.stato] : '') === 'DA_CONFERMARE', rifiutato: stato_(m.stato >= 0 ? r[m.stato] : '') === 'RIFIUTATO', conferma: !!CUR_EV.conferma,
-    fotoId: fotoId_(m.fotoAuto >= 0 ? r[m.fotoAuto] : ''), zona: funz_(CUR_EV).mappa && m.zona >= 0 ? String(r[m.zona] || '') : '' };
+    fotoId: fotoId_(m.fotoAuto >= 0 ? r[m.fotoAuto] : ''), zona: funz_(CUR_EV).mappa && funz_(CUR_EV).zonaAuto && m.zona >= 0 ? String(r[m.zona] || '') : '' };
 }
 function passTelefono_(dev) {
   var d = righe_(), m = d.m;
