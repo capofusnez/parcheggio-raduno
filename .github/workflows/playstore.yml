@@ -1,8 +1,7 @@
 # © 2026 Capofusnez Lab per Revved Up Rebels. Tutti i diritti riservati. Vedi il file LICENSE.
 # Pacchetto per il Google Play Store (AAB firmato con la chiave di caricamento).
 # Si avvia a mano: Actions → Play Store (AAB) → Run workflow.
-# Serve un solo Secret del repository: PLAY_KEYSTORE_PASS (password scelta dal proprietario).
-# Al primo avvio la chiave di caricamento viene creata qui, protetta da quella password, e salvata in play/upload.jks.
+# Secrets del repository: PLAY_KEYSTORE_PASS (password) e PLAY_UPLOAD_JKS (chiave di caricamento in base64).
 name: Play Store (AAB)
 
 on:
@@ -22,20 +21,15 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Chiave di caricamento (creata al primo avvio)
+      - name: Chiave di caricamento (dai Secrets)
         env:
           PW: ${{ secrets.PLAY_KEYSTORE_PASS }}
+          JKS: ${{ secrets.PLAY_UPLOAD_JKS }}
         run: |
           if [ -z "$PW" ]; then echo "::error::Manca il Secret PLAY_KEYSTORE_PASS"; exit 1; fi
-          if [ ${#PW} -lt 12 ]; then echo "::error::La password deve avere almeno 12 caratteri"; exit 1; fi
-          if [ ! -f play/upload.jks ]; then
-            mkdir -p play
-            keytool -genkeypair -keystore play/upload.jks -storetype PKCS12 -alias upload -keyalg RSA -keysize 4096 -validity 10000 \
-              -storepass "$PW" -keypass "$PW" -dname "CN=Capofusnez, OU=Apps, O=Capofusnez, C=IT"
-            git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
-            git add play/upload.jks && git commit -m "Chiave di caricamento Play Store (protetta da password)" && git push
-          fi
-          keytool -list -keystore play/upload.jks -storepass "$PW" -alias upload > /dev/null && echo "Chiave OK"
+          if [ -z "$JKS" ]; then echo "::error::Manca il Secret PLAY_UPLOAD_JKS"; exit 1; fi
+          printf '%s' "$JKS" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/upload.jks"
+          keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$PW" -alias upload > /dev/null && echo "Chiave OK"
 
       - uses: actions/setup-node@v4
         with:
@@ -90,7 +84,6 @@ jobs:
         run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          cp "$GITHUB_WORKSPACE/play/upload.jks" "$RUNNER_TEMP/upload.jks"
           cat >> app/build.gradle <<'GRADLE'
 
           android {

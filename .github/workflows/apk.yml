@@ -76,11 +76,15 @@ jobs:
 
       - name: Compila l'APK
         working-directory: build/android
+        env:
+          APKKS: ${{ secrets.APK_KEYSTORE }}
         run: |
+          if [ -z "$APKKS" ]; then echo "::error::Manca il Secret APK_KEYSTORE"; exit 1; fi
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           # firma fissa: ogni nuova versione si installa sopra la precedente
-          KS="$GITHUB_WORKSPACE/android-debug.keystore"
+          KS="$RUNNER_TEMP/apk.keystore"
+          printf '%s' "$APKKS" | tr -d ' \r\n' | base64 -d > "$KS"
           cat >> app/build.gradle <<GRADLE
 
           android {
