@@ -1597,6 +1597,7 @@ function mandaPass_(p) {
 }
 
 /* ---------- notifiche push (Firebase Cloud Messaging) ---------- */
+// le chiamate a Firebase si appoggiano al progetto Firebase (x-goog-user-project), non a quello di Apps Script
 var FCM_PROGETTO = 'it-capofusnez-revveduprebels';
 var GOOGLE_CLIENT_WEB = '1056161009777-29mmgjitbhm2ip938t479nqs9ijmr806.apps.googleusercontent.com';
 function linkEvento_(e, p) {
@@ -1634,7 +1635,7 @@ function pushA_(devs, titolo, testo, url) {
   for (var i = 0; i < dest.length; i += 50) {
     var gruppo = dest.slice(i, i + 50);
     var risp = UrlFetchApp.fetchAll(gruppo.map(function (d) {
-      return { url: urlApi, method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + tok },
+      return { url: urlApi, method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + tok, 'x-goog-user-project': FCM_PROGETTO },
         payload: JSON.stringify({ message: { token: d.token, notification: { title: String(titolo).slice(0, 120), body: String(testo).slice(0, 400) },
           data: { url: String(url || APP_URL) }, android: { priority: 'HIGH', notification: { icon: 'ic_stat_rur', color: '#E3262F' } } } }) };
     }));
