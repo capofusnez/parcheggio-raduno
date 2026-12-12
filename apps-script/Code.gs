@@ -217,6 +217,7 @@ function gestisci_(p) {
       return scrivi_(p);
     }
     if (p.a === 'add') return ruolo === 'gara' ? { ok: false, errore: 'permesso' } : aggiungi_(p);
+    if (p.a === 'passUno') return ruolo === 'gara' ? { ok: false, errore: 'permesso' } : passUno_(p);
     if (p.a === 'cfg') return admin ? (p.id = CUR_EV.id, salvaEvento_(p)) : { ok: false, errore: 'permesso' };
     if (p.a === 'confermaIscritto') return admin ? confermaIscritto_(p) : { ok: false, errore: 'permesso' };
     if (p.a === 'fotoIscritto') return admin ? fotoIscritto_(p) : { ok: false, errore: 'permesso' };
@@ -481,7 +482,7 @@ function elenco_() {
         var ora = g('ora');
         rows.push({
           id: id, insta: String(g('insta')).trim(), gruppo: String(g('gruppo')).trim(), fotoAuto: String(g('fotoAuto')).trim(), nome: String(g('nome')), cognome: String(g('cognome')), auto: String(g('auto')),
-          targa: String(g('targa')).toUpperCase(), tel: String(g('tel')),
+          targa: String(g('targa')).toUpperCase(), tel: String(g('tel')), email: String(g('email')).trim(), passInv: String(g('passInv')),
           entrato: flag('entrato'), pagato: flag('pagato'),
           scarichi: flag('scarichi', 'scarichiForm'), foto: flag('foto', 'fotoForm'),
           ora: ora instanceof Date ? Utilities.formatDate(ora, Session.getScriptTimeZone(), 'HH:mm') : String(ora),
@@ -524,7 +525,7 @@ function scrivi_(p) {
     var riga = trovaRiga_(sh, m, p.id);
     if (riga < 0) return { ok: false, errore: 'non trovato' };
     var flags = { entrato: 1, pagato: 1, scarichi: 1, foto: 1 };
-    var campi = { nome: 1, cognome: 1, insta: 1, auto: 1, targa: 1, tel: 1, num: 1, db: 1, note: 1, zona: 1 };
+    var campi = { nome: 1, cognome: 1, insta: 1, auto: 1, targa: 1, tel: 1, num: 1, db: 1, note: 1, zona: 1, email: 1 };
     var f = String(p.f || '');
     if (f === 'alim') { sh.getRange(riga, m.alim + 1).setValue(alim_(p.v)); return { ok: true }; }
     if (f === 'stato') {
@@ -541,6 +542,7 @@ function scrivi_(p) {
     } else if (campi[f]) {
       var col = m[f];
       if (col < 0 && f === 'cognome') return { ok: true };
+      if (col < 0 && f === 'email') return { ok: false, errore: 'Nel foglio non c\'è la colonna email' };
       if (col < 0) col = m.note;
       var v = String(p.v || '').slice(0, 200);
       if (f === 'db' && v !== '') { var n = parseFloat(v.replace(',', '.')); v = isNaN(n) ? '' : n; }
@@ -565,10 +567,38 @@ function aggiungi_(p) {
     });
     var id = Utilities.getUuid().replace(/-/g, '').slice(0, 12);
     r[m.id] = id; r[m.num] = String(p.num || '');
+    var email = String(p.email || '').trim().slice(0, 100);
+    if (email && m.email >= 0) r[m.email] = email; else if (email) extra.push(email);
     r[m.note] = [String(p.note || '')].concat(extra, ['iscritto al cancello']).filter(String).join(' · ');
     sh.appendRow(r);
-    return { ok: true, id: id };
+    var riga = sh.getLastRow();
   } finally { lock.releaseLock(); }
+  var out = { ok: true, id: id };
+  // con l'email il pass parte subito (fuori dal lucchetto: gli altri telefoni non aspettano la mail)
+  if (email) { try { out.passA = inviaPassRiga_(sh, m, riga); } catch (x) { out.passErr = String(x.message || x); } }
+  return out;
+}
+
+// manda (o rimanda) il pass via email a un iscritto: p.id
+function passUno_(p) {
+  var sh = getSheet_(), head = preparaColonne_(), m = mappa_(head), riga = trovaRiga_(sh, m, p.id);
+  if (riga < 0) return { ok: false, errore: 'Iscritto non trovato' };
+  try { return { ok: true, passA: inviaPassRiga_(sh, m, riga) }; } catch (x) { return { ok: false, errore: String(x.message || x) }; }
+}
+
+// invia la mail del pass alla riga indicata e segna "Pass inviato"; torna l'indirizzo usato
+function inviaPassRiga_(sh, m, riga) {
+  var r = sh.getRange(riga, 1, 1, sh.getLastColumn()).getValues()[0];
+  var st = m.stato >= 0 ? stato_(r[m.stato]) : '';
+  if (st) throw new Error(st === 'ANNULLATO' ? 'Iscrizione annullata: niente pass' : st === 'ATTESA' ? 'È in lista d\'attesa: niente pass per ora' : 'Iscrizione non confermata: niente pass');
+  var em = String(m.email >= 0 ? r[m.email] : '').trim();
+  if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(em)) throw new Error('Email mancante o scritta male');
+  var ps = passDi_(r, m);
+  var png = Utilities.newBlob(rurQrPng_('RUR|' + CUR_EV.id + '|' + ps.id, 420, true).map(function (b) { return b > 127 ? b - 256 : b; }), 'image/png', 'pass.png');
+  inviaMail_({ to: em, subject: '🎟 Il tuo pass per ' + CUR_EV.nome, htmlBody: mailPassHtml_(ps, CUR_EV), inlineImages: { qr: png },
+    body: 'Ciao ' + ps.nome + ', ecco il tuo pass per ' + CUR_EV.nome + ' (' + quandoEv_(CUR_EV) + '). Apri la mail per vedere il QR da mostrare all\'ingresso.' });
+  if (m.passInv >= 0) sh.getRange(riga, m.passInv + 1).setValue(Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm'));
+  return em;
 }
 
 

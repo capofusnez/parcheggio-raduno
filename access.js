@@ -33,7 +33,7 @@
   var css = document.createElement('style');
   css.textContent =
     ':is(#dSel,#dFotoU,#dScan){height:calc(100dvh / var(--rurz,1))!important;max-height:calc(100dvh / var(--rurz,1))!important;width:calc(100vw / var(--rurz,1))!important;max-width:calc(100vw / var(--rurz,1))!important}' +
-    'dialog{max-height:calc(92dvh / var(--rurz,1));max-width:calc(94vw / var(--rurz,1))!important}' +
+    'dialog{max-height:calc(92dvh / var(--rurz,1))!important;max-width:calc(94vw / var(--rurz,1))!important}' +
     '.rur-big .logo{width:120px!important}.rur-max .logo{width:90px!important}' +   // logo più piccolo: lascia spazio al testo
     '.rur-aa{position:absolute;right:max(3vw,10px);top:calc(12px + env(safe-area-inset-top));z-index:5;height:44px;min-width:52px;padding:0 12px;border-radius:99px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font:800 19px/1 Barlow,system-ui,sans-serif;cursor:pointer}' +
     '.rur-aa small{font-size:13px}' +

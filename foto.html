@@ -33,7 +33,7 @@ main{max-width:640px;margin:0 auto;padding:16px max(5vw,16px) calc(40px + env(sa
 .gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;cursor:zoom-in;display:block;background:#000}
 .links{display:grid;gap:8px;margin-top:12px}
 .mini{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;border:2px solid var(--line);color:var(--ink);text-decoration:none;font:800 18px "Barlow Condensed",sans-serif}
-dialog.lb{border:0;padding:0;background:#000;max-width:100vw;max-height:100vh;width:100vw;height:100vh}
+dialog.lb{border:0;padding:0;background:#000;max-width:100vw;max-height:calc(100vh / var(--rurz,1));width:100vw;height:100vh}
 dialog.lb::backdrop{background:#000}
 dialog.lb img{width:100%;height:100%;object-fit:contain;display:block}
 .lbN{position:fixed;top:calc(24px + env(safe-area-inset-top));left:16px;color:#fff;font:700 14px Barlow,sans-serif;background:#0008;border-radius:99px;padding:6px 12px}
