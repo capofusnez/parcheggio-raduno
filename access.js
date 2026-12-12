@@ -9,15 +9,17 @@
   var sistema = 1;
   function scelta() { try { return localStorage.getItem(K) || 'auto'; } catch (e) { return 'auto'; } }
   function scala() { var s = scelta(); return s === 'auto' ? sistema : (LIV[s] || 1); }
+  // massimo 1.36 (oltre, i pulsanti non stanno più nello schermo); l'area staff ne vuole meno (data-zmax sull'<html>)
+  var zmax = Math.min(1.36, +(root.getAttribute('data-zmax') || 1.36) || 1.36), pausa = false;
   function applica() {
-    var z = Math.max(1, Math.min(1.6, scala()));
+    var z = pausa ? 1 : Math.max(1, Math.min(zmax, scala()));
     root.style.zoom = z === 1 ? '' : String(z);
     root.style.setProperty('--rurz', String(z));
   }
   // le parti alte quanto lo schermo vanno divise per lo zoom, altrimenti escono dallo schermo
   var css = document.createElement('style');
   css.textContent =
-    ':is(#dSel,#dFotoU){height:calc(100dvh / var(--rurz,1))!important;max-height:calc(100dvh / var(--rurz,1))!important;width:calc(100vw / var(--rurz,1))!important;max-width:calc(100vw / var(--rurz,1))!important}' +
+    ':is(#dSel,#dFotoU,#dScan){height:calc(100dvh / var(--rurz,1))!important;max-height:calc(100dvh / var(--rurz,1))!important;width:calc(100vw / var(--rurz,1))!important;max-width:calc(100vw / var(--rurz,1))!important}' +
     'dialog{max-height:calc(92dvh / var(--rurz,1))}' +
     '.rur-aa{position:absolute;right:max(3vw,10px);top:calc(12px + env(safe-area-inset-top));z-index:5;height:44px;min-width:52px;padding:0 12px;border-radius:99px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font:800 19px/1 Barlow,system-ui,sans-serif;cursor:pointer}' +
     '.rur-aa small{font-size:13px}' +
@@ -33,7 +35,7 @@
   // nell'app: chiedo al telefono quanto è grande il testo di sistema (APK/AAB nuovi)
   var C = window.Capacitor;
   if (C && C.isNativePlatform && C.isNativePlatform() && C.isPluginAvailable && C.isPluginAvailable('RurInsta')) {
-    C.Plugins.RurInsta.scalaTesto().then(function (r) { sistema = Math.max(1, Math.min(1.6, +r.scala || 1)); applica(); }).catch(function () {});
+    C.Plugins.RurInsta.scalaTesto().then(function (r) { sistema = Math.max(1, Math.min(1.36, +r.scala || 1)); applica(); }).catch(function () {});
   }
 
   function apri() {
@@ -61,5 +63,6 @@
     }
   }
   document.addEventListener('click', function (e) { if (e.target.closest('[data-aa]')) { e.preventDefault(); apri(); } });
-  window.RURTesto = { apri: apri };
+  // durante la lettura del QR la pagina torna a misura normale (fotocamera a tutto schermo)
+  window.RURTesto = { apri: apri, pausa: function (on) { pausa = !!on; applica(); } };
 })();

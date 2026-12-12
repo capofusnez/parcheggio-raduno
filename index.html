@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- © 2026 Capofusnez Lab per Revved Up Rebels. Tutti i diritti riservati. Vedi il file LICENSE. -->
-<html lang="it">
+<html lang="it" data-zmax="1.18">
 <head>
 <script>window.RUR_H=location.hash</script>
 <meta charset="utf-8">
@@ -1176,7 +1176,7 @@ let scanStream=null,scanOn=false,detector=null,scanLogin=false;
 async function startScan(e,login){scanLogin=!!login;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Fotocamera non disponibile: usa la ricerca');return}
   try{scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})}catch(x){toast('Permesso fotocamera negato: usa la ricerca');return}
-  $('scanV').srcObject=scanStream;await $('scanV').play().catch(()=>{});$('dScan').showModal();scanOn=true;$('scanTxt').textContent=scanLogin?'Inquadra il QR dello staff (Menu → Condividi)':'Inquadra il QR del pass';
+  $('scanV').srcObject=scanStream;await $('scanV').play().catch(()=>{});$('dScan').showModal();window.RURTesto&&RURTesto.pausa(true);scanOn=true;$('scanTxt').textContent=scanLogin?'Inquadra il QR dello staff (Menu → Condividi)':'Inquadra il QR del pass';
   if('BarcodeDetector' in window){try{detector=new BarcodeDetector({formats:['qr_code']})}catch(x){detector=null}}
   if(!detector&&!window.jsQR){await new Promise(ok=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';sc.onload=sc.onerror=ok;document.head.appendChild(sc)})}
   const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
@@ -1188,7 +1188,7 @@ async function startScan(e,login){scanLogin=!!login;
         else if(txt.startsWith('RUR|')){stopScan();apriPass(txt);return}else $('scanTxt').textContent='Questo non è un pass Revved Up Rebels'}}
     requestAnimationFrame(tick)};
   tick()}
-function stopScan(){scanOn=false;try{scanStream&&scanStream.getTracks().forEach(t=>t.stop())}catch(x){}scanStream=null;if($('dScan').open)$('dScan').close()}
+function stopScan(){scanOn=false;try{scanStream&&scanStream.getTracks().forEach(t=>t.stop())}catch(x){}scanStream=null;if($('dScan').open)$('dScan').close();window.RURTesto&&RURTesto.pausa(false)}
 $('scanBtn').onclick=startScan;$('linkScan').onclick=e=>startScan(e,true);$('scanX').onclick=stopScan;$('dScan').addEventListener('close',()=>{if(scanOn)stopScan()});
 
 /* ---------- risultati contest ---------- */
