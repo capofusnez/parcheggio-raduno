@@ -4,13 +4,13 @@
    - Automatico: nell'app segue la dimensione del testo impostata nel telefono (Impostazioni Android → Dimensione carattere)
    Va caricato nel <head>, così la pagina si apre già alla misura giusta. */
 (function () {
-  var K = 'rur-testo', LIV = { normale: 1, grande: 1.18, molto: 1.36 }, root = document.documentElement;
-  var NOMI = [['auto', 'Automatico', 'Come il testo del telefono'], ['normale', 'Normale', ''], ['grande', 'Grande', ''], ['molto', 'Molto grande', '']];
+  var K = 'rur-testo', LIV = { normale: 1, grande: 1.18, molto: 1.36, max: 1.6 }, root = document.documentElement;
+  var NOMI = [['auto', 'Automatico', 'Come il testo del telefono'], ['normale', 'Normale', ''], ['grande', 'Grande', ''], ['molto', 'Molto grande', ''], ['max', 'Massimo', 'Per chi fa più fatica a leggere']];
   var sistema = 1;
   function scelta() { try { return localStorage.getItem(K) || 'auto'; } catch (e) { return 'auto'; } }
   function scala() { var s = scelta(); return s === 'auto' ? sistema : (LIV[s] || 1); }
-  // massimo 1.36 (oltre, i pulsanti non stanno più nello schermo); l'area staff ne vuole meno (data-zmax sull'<html>)
-  var zmax = Math.min(1.36, +(root.getAttribute('data-zmax') || 1.36) || 1.36), pausa = false;
+  // massimo 1.6; una pagina può chiedere meno con data-zmax sull'<html>
+  var zmax = Math.min(1.6, +(root.getAttribute('data-zmax') || 1.6) || 1.6), pausa = false;
   // su alcuni telefoni il WebView ingrandisce già le scritte per conto suo (dimensione carattere di Android):
   // misuro quanto, e tolgo quella parte dal mio ingrandimento, così il totale non supera mai "Molto grande"
   var giaTesto = 1;
@@ -26,7 +26,7 @@
   function applica() {
     var z = pausa ? 1 : Math.max(1, Math.min(zmax, scala()) / giaTesto);
     root.style.zoom = z === 1 ? '' : String(z);
-    root.classList.toggle('rur-big', z > 1.1);   // le pagine sistemano l'impaginazione quando il testo è grande
+    root.classList.toggle('rur-big', z > 1.1); root.classList.toggle('rur-max', z > 1.45);   // le pagine sistemano l'impaginazione quando il testo è grande
     root.style.setProperty('--rurz', String(z));
   }
   // le parti alte quanto lo schermo vanno divise per lo zoom, altrimenti escono dallo schermo
@@ -50,7 +50,7 @@
   // nell'app: chiedo al telefono quanto è grande il testo di sistema (APK/AAB nuovi)
   var C = window.Capacitor;
   if (C && C.isNativePlatform && C.isNativePlatform() && C.isPluginAvailable && C.isPluginAvailable('RurInsta')) {
-    C.Plugins.RurInsta.scalaTesto().then(function (r) { sistema = Math.max(1, Math.min(1.36, +r.scala || 1)); misura(); applica(); }).catch(function () {});
+    C.Plugins.RurInsta.scalaTesto().then(function (r) { sistema = Math.max(1, Math.min(1.6, +r.scala || 1)); misura(); applica(); }).catch(function () {});
   }
 
   function apri() {
