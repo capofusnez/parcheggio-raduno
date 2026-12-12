@@ -14,13 +14,14 @@
   function applica() {
     var z = pausa ? 1 : Math.max(1, Math.min(zmax, scala()));
     root.style.zoom = z === 1 ? '' : String(z);
+    root.classList.toggle('rur-big', z > 1.1);   // le pagine sistemano l'impaginazione quando il testo è grande
     root.style.setProperty('--rurz', String(z));
   }
   // le parti alte quanto lo schermo vanno divise per lo zoom, altrimenti escono dallo schermo
   var css = document.createElement('style');
   css.textContent =
     ':is(#dSel,#dFotoU,#dScan){height:calc(100dvh / var(--rurz,1))!important;max-height:calc(100dvh / var(--rurz,1))!important;width:calc(100vw / var(--rurz,1))!important;max-width:calc(100vw / var(--rurz,1))!important}' +
-    'dialog{max-height:calc(92dvh / var(--rurz,1))}' +
+    'dialog{max-height:calc(92dvh / var(--rurz,1));max-width:calc(94vw / var(--rurz,1))!important}' +
     '.rur-aa{position:absolute;right:max(3vw,10px);top:calc(12px + env(safe-area-inset-top));z-index:5;height:44px;min-width:52px;padding:0 12px;border-radius:99px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font:800 19px/1 Barlow,system-ui,sans-serif;cursor:pointer}' +
     '.rur-aa small{font-size:13px}' +
     '#rurAaD{border:0;border-radius:18px;padding:18px;width:min(420px,92vw);background:#1b1b1f;color:#f3eee8;box-shadow:0 20px 60px #000a}#rurAaD::backdrop{background:#000c}' +
