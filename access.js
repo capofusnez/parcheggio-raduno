@@ -11,8 +11,20 @@
   function scala() { var s = scelta(); return s === 'auto' ? sistema : (LIV[s] || 1); }
   // massimo 1.36 (oltre, i pulsanti non stanno più nello schermo); l'area staff ne vuole meno (data-zmax sull'<html>)
   var zmax = Math.min(1.36, +(root.getAttribute('data-zmax') || 1.36) || 1.36), pausa = false;
+  // su alcuni telefoni il WebView ingrandisce già le scritte per conto suo (dimensione carattere di Android):
+  // misuro quanto, e tolgo quella parte dal mio ingrandimento, così il totale non supera mai "Molto grande"
+  var giaTesto = 1;
+  function misura() {
+    try {
+      var d = document.createElement('div');   // blocco con interlinea 1: alto esattamente quanto il carattere
+      d.style.cssText = 'position:absolute;display:block;visibility:hidden;left:-9999px;top:0;margin:0;padding:0;border:0;font-size:100px;line-height:1;white-space:nowrap';
+      d.textContent = 'M'; (document.body || root).appendChild(d);
+      var h = d.getBoundingClientRect().height / (parseFloat(root.style.zoom) || 1); d.remove();
+      giaTesto = h > 104 ? Math.min(2, h / 100) : 1;
+    } catch (e) { giaTesto = 1; }
+  }
   function applica() {
-    var z = pausa ? 1 : Math.max(1, Math.min(zmax, scala()));
+    var z = pausa ? 1 : Math.max(1, Math.min(zmax, scala()) / giaTesto);
     root.style.zoom = z === 1 ? '' : String(z);
     root.classList.toggle('rur-big', z > 1.1);   // le pagine sistemano l'impaginazione quando il testo è grande
     root.style.setProperty('--rurz', String(z));
@@ -32,11 +44,13 @@
     '#rurAaD .x{display:block;width:100%;margin-top:6px;min-height:50px;border-radius:14px;border:0;background:#E3262F;color:#fff;font:800 20px "Barlow Condensed",Barlow,sans-serif;cursor:pointer}';
   (document.head || root).appendChild(css);
   applica();
+  var rimisura = function () { misura(); applica(); };
+  if (document.body) rimisura(); else document.addEventListener('DOMContentLoaded', rimisura);
 
   // nell'app: chiedo al telefono quanto è grande il testo di sistema (APK/AAB nuovi)
   var C = window.Capacitor;
   if (C && C.isNativePlatform && C.isNativePlatform() && C.isPluginAvailable && C.isPluginAvailable('RurInsta')) {
-    C.Plugins.RurInsta.scalaTesto().then(function (r) { sistema = Math.max(1, Math.min(1.36, +r.scala || 1)); applica(); }).catch(function () {});
+    C.Plugins.RurInsta.scalaTesto().then(function (r) { sistema = Math.max(1, Math.min(1.36, +r.scala || 1)); misura(); applica(); }).catch(function () {});
   }
 
   function apri() {
