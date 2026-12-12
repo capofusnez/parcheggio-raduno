@@ -108,7 +108,7 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-of
 .gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;cursor:zoom-in;display:block;background:#000}
 .links{display:grid;gap:8px}
 .infotxt{white-space:pre-line;color:#d6d1cb}
-dialog.lb{border:0;padding:0;background:#000;max-width:calc(100vw / var(--rurz,1));max-height:100vh;width:calc(100vw / var(--rurz,1));height:100vh}
+dialog.lb{border:0;padding:0;background:#000;max-width:calc(100vw / var(--rurz,1));max-height:calc(100vh / var(--rurz,1));width:calc(100vw / var(--rurz,1));height:100vh}
 dialog.lb::backdrop{background:#000}
 dialog.lb img,dialog.lb canvas{width:100%;height:100%;object-fit:contain;display:block}
 dialog.lb .lbN{position:fixed;top:calc(24px + env(safe-area-inset-top));left:16px;color:#fff;font:700 14px Barlow,sans-serif;background:#0008;border-radius:99px;padding:6px 12px}
@@ -492,7 +492,7 @@ async function creaCard(){const pass=passOk()||{},dd=store.get('dati',{})||{};
     const nome=sel?'selezionato-revvedup.jpg':'io-ci-saro-revvedup.jpg';
     w.remove();
     const tit=sel?'Selezionato':'Io ci sarò',txt=(sel?'Selezionato per il ':'Ci vediamo al ')+EV.nome+'! #revveduprebels';
-    lb(`<img alt="Card" src="${dataUrl}" style="max-height:62vh;display:block;margin:0 auto;border-radius:12px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px auto 0;max-width:min(88vw,420px)"><button type="button" class="mini" id="cIg">📷 Instagram</button><button type="button" class="mini" id="cDl">⬇ Scarica</button><button type="button" class="mini" id="cSh" style="grid-column:1/-1">📤 Altre app</button></div><div class="note" id="cNote" style="color:#ccc;margin-top:8px;text-align:center"></div>`);
+    lb(`<img alt="Card" src="${dataUrl}" style="max-height:calc(62vh / var(--rurz,1));display:block;margin:0 auto;border-radius:12px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px auto 0;max-width:min(88vw,420px)"><button type="button" class="mini" id="cIg">📷 Instagram</button><button type="button" class="mini" id="cDl">⬇ Scarica</button><button type="button" class="mini" id="cSh" style="grid-column:1/-1">📤 Altre app</button></div><div class="note" id="cNote" style="color:#ccc;margin-top:8px;text-align:center"></div>`);
     const nota=t=>{$('cNote').textContent=t};
     $('cIg').onclick=async()=>{const r=await RURCard.instagram(dataUrl,nome,tit,txt);
       nota(r==='noig'?'Instagram non è installato su questo telefono: usa Scarica o Altre app.':r==='salvata'?'Card salvata: in Instagram scegli la foto appena scaricata.':r==='mostra'?'Tieni premuto sull\'immagine per salvarla, poi pubblicala su Instagram.':'')};

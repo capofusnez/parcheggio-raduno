@@ -152,9 +152,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .btn.w{width:100%}
 .btn:disabled{opacity:.5}
 .fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:6;box-shadow:0 6px 20px #0008;border-radius:99px;padding:14px 22px}
-dialog{border:0;border-radius:18px;padding:0;width:min(520px,calc(94vw / var(--rurz,1)));max-height:92vh;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #000a}
+dialog{border:0;border-radius:18px;padding:0;width:min(520px,calc(94vw / var(--rurz,1)));max-height:calc(92vh / var(--rurz,1));background:var(--card);color:var(--ink);box-shadow:0 20px 60px #000a}
 dialog::backdrop{background:#000c}
-:is(#dSel,#dFotoU){width:calc(100vw / var(--rurz,1));max-width:calc(100vw / var(--rurz,1));height:100dvh;max-height:100dvh;border-radius:0;margin:0;background:var(--bg)}
+:is(#dSel,#dFotoU){width:calc(100vw / var(--rurz,1));max-width:calc(100vw / var(--rurz,1));height:100dvh;max-height:calc(100dvh / var(--rurz,1));border-radius:0;margin:0;background:var(--bg)}
 :is(#dSel,#dFotoU) .shead{position:sticky;top:0;z-index:2;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 14px 8px;border-bottom:1px solid var(--line)}
 :is(#dSel,#dFotoU) .shead h2{margin:0;font:800 30px/1 "Barlow Condensed",sans-serif;letter-spacing:.5px}
 :is(#dSel,#dFotoU) .ssub{color:var(--mut);font-size:14px;margin:4px 0 10px}
@@ -235,7 +235,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
 .backbtn{position:fixed;left:max(calc(3vw / var(--rurz,1)),10px);top:calc(12px + env(safe-area-inset-top));z-index:5;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px 0 10px;border-radius:99px;background:#1f1f23cc;border:1px solid #3a3a42;color:#f3efe9;text-decoration:none;font:700 15px Barlow,sans-serif;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .backbtn:active{transform:scale(.96)}
 @media(max-width:520px){.backbtn span{display:none}.backbtn{padding:0 14px;font-size:22px}header:has(.backbtn),#setup{padding-top:calc(66px + env(safe-area-inset-top))!important}}
-.scanD{width:calc(100vw / var(--rurz,1));height:100vh;max-width:calc(100vw / var(--rurz,1));max-height:100vh;padding:0;border:0;border-radius:0;background:#000}
+.scanD{width:calc(100vw / var(--rurz,1));height:100vh;max-width:calc(100vw / var(--rurz,1));max-height:calc(100vh / var(--rurz,1));padding:0;border:0;border-radius:0;background:#000}
 .scanWrap{position:relative;width:100%;height:100%}
 .scanWrap video{width:100%;height:100%;object-fit:cover}
 .scanBox{position:absolute;left:50%;top:45%;width:min(calc(70vw / var(--rurz,1)),320px);aspect-ratio:1;transform:translate(-50%,-50%);border:4px solid var(--yel);border-radius:22px;box-shadow:0 0 0 100vmax #0008}
@@ -325,7 +325,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
   <div class="sfoot"><a class="btn sec" id="selDir" target="_blank" rel="noopener" style="flex:1" hidden>📁 Card su Drive</a><button class="btn sec" id="selClose2" style="flex:1">Chiudi</button></div>
 </dialog>
 <dialog id="dCard"><form method="dialog" class="dl" style="text-align:center">
-  <h3>Card SELEZIONATO</h3><img id="cardImg" alt="Card" style="width:100%;max-height:60vh;object-fit:contain;border-radius:12px;background:#000">
+  <h3>Card SELEZIONATO</h3><img id="cardImg" alt="Card" style="width:100%;max-height:calc(60vh / var(--rurz,1));object-fit:contain;border-radius:12px;background:#000">
   <div class="note" style="margin:8px 0">Salvata anche nella cartella Drive dell'evento, in "Card selezionati".</div>
   <div class="two"><button type="button" class="btn w" id="cardIg">📷 Instagram</button><button type="button" class="btn sec" id="cardDl">⬇ Scarica</button></div>
   <button type="button" class="btn sec" id="cardShare" style="margin-top:8px;width:100%">📤 Altre app</button>
@@ -345,6 +345,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
   <button type="button" class="opt" data-o="foto"><span class="ck"></span><div><b>Vuole le foto con le ragazze immagine?</b><span>Finisce nella lista foto pin-up</span></div></button>
   <button type="button" class="opt" data-o="pagato"><span class="ck"></span><div><b>Ha fatto la donazione</b><span id="inPayTxt">Ingresso</span></div></button>
   <div class="tot"><span class="note">Donazione</span><b id="inTot">0 €</b></div>
+  <button type="button" class="btn sec w" id="inPass" style="margin-top:10px">📨 Manda il pass via email</button>
   <div class="acts">
     <button type="button" class="btn del" id="inOut" style="margin-right:auto">Annulla check-in</button>
     <button type="button" class="btn del" id="inAnn" style="margin-right:auto">Annulla iscrizione</button>
@@ -380,6 +381,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
     <div><label for="eAuto">Auto</label><input id="eAuto"></div>
     <div><label for="eTarga">Targa</label><input id="eTarga" style="text-transform:uppercase"></div>
   </div>
+  <label for="eMail">Email <span style="opacity:.6;font-weight:400">(facoltativa: se c'è, gli mandiamo il pass)</span></label><input id="eMail" type="email" inputmode="email" autocomplete="off" autocapitalize="off" placeholder="nome@esempio.it">
   <label for="eNote">Note</label><input id="eNote">
   <div class="acts">
     <button type="button" class="btn sec" id="eCancel">Chiudi</button>
@@ -470,7 +472,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 3px}
 
 <dialog id="dList"><form class="dl" onsubmit="return false">
   <h2 id="lsT"></h2>
-  <pre id="lsBody" style="white-space:pre-wrap;font:15px/1.6 Barlow,sans-serif;background:var(--bg);border-radius:12px;padding:12px;margin:12px 0 0;max-height:55vh;overflow:auto"></pre>
+  <pre id="lsBody" style="white-space:pre-wrap;font:15px/1.6 Barlow,sans-serif;background:var(--bg);border-radius:12px;padding:12px;margin:12px 0 0;max-height:calc(55vh / var(--rurz,1));overflow:auto"></pre>
   <div class="acts"><span id="lsBtns" style="display:contents"><button type="button" class="btn sec" id="lsCopy">Copia</button><button type="button" class="btn sec" id="lsShare">Invia</button></span><button type="button" class="btn" id="lsClose">Chiudi</button></div>
 </form></dialog>
 
@@ -781,6 +783,8 @@ function openIn(p){cur=p;const inn=val(p,'entrato');
   $('inAtt').hidden=!st;$('inAtt').textContent=st==='DA_CONFERMARE'?(adm?'Iscrizione da confermare: con "Conferma" riceve il pass, una mail e si crea la card SELEZIONATO.':'Iscrizione non ancora confermata dall\'amministratore: non ha il pass. Chiedi a un admin.'):st==='RIFIUTATO'?(adm?'Iscrizione rifiutata. Puoi ancora confermarla.':'Iscrizione rifiutata dall\'amministratore.'):st==='ATTESA'?`In lista d'attesa${p.attesa?' (posizione '+p.attesa+')':''}: entra da solo se si libera un posto. Facendo il check-in gli dai il posto subito.`:st==='ANNULLATO'?'Iscrizione annullata. Con il check-in la riattivi.':'';
   $('inAnn').style.display=!inn&&st!=='ANNULLATO'&&ruolo!=='gara'?'':'none';
   $('inGo').textContent=inn?'Salva':'Check-in';$('inOut').style.display=inn?'':'none';
+  $('inPass').hidden=ruolo==='gara'||!!st||!mailOk(p.email);$('inPass').disabled=false;
+  $('inPass').textContent=p.passInv?'📨 Rimanda il pass a '+String(p.email).trim():'📨 Manda il pass a '+String(p.email||'').trim();
   paintZona();paintIn();$('dIn').showModal()}
 // zona: le righe scritte nell'evento ("🔊 Gara scarichi: in fondo a destra" → "🔊 Gara scarichi")
 const zonaCorta=z=>String(z||'').split(':')[0].trim();
@@ -868,6 +872,12 @@ function mostraCard(url,p,cartella){const d=$('dCard');$('cardImg').src=url;$('c
     const m=r==='galleria'?'✓ Salvata nella galleria':r==='scaricata'?'✓ Card scaricata':r==='mostra'?'Tieni premuto sull\'immagine e scegli "Salva"':'';if(m)toast(m)};
   d.showModal()}
 $('inEdit').onclick=()=>{$('dIn').close();openEdit(cur)};
+$('inPass').onclick=async()=>{const p=cur,b=$('inPass');
+  if(queue.some(w=>w.id===p.id&&w.f==='email')){toast('Sto ancora salvando l\'email: riprova tra un attimo');commit();return}
+  b.disabled=true;b.textContent='Invio…';
+  try{const j=await call({a:'passUno',id:p.id});if(!j.ok)throw new Error(j.errore||'errore');
+    p.passInv='ora';toast('📨 Pass inviato a '+j.passA);b.textContent='✓ Pass inviato'}
+  catch(x){toast('Pass non inviato: '+(x.message||'serve la rete'));b.disabled=false;b.textContent='📨 Riprova a mandare il pass'}};
 
 /* ---------- gara ---------- */
 function openDb(p){cur=p;$('dbNome').textContent=name(p);$('dbCar').textContent=carTxt(p)||'—';
@@ -891,21 +901,25 @@ $('fDb').onsubmit=e=>{e.preventDefault();if(!saveDb())return;
 $('dbClose').onclick=()=>$('dDb').close();
 
 /* ---------- dati / iscrizione ---------- */
-const EF=[['eNome','nome'],['eInsta','insta'],['eAuto','auto'],['eTarga','targa'],['eNote','note']];
+const EF=[['eNome','nome'],['eInsta','insta'],['eAuto','auto'],['eTarga','targa'],['eMail','email'],['eNote','note']];
+const mailOk=x=>/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(String(x||'').trim());
 let editing=null;
 function openEdit(p){editing=p;$('eTitle').textContent=p?'Dati del concorrente':'Iscrizione al cancello';$('eSave').textContent=p?'Salva':'Avanti';
   EF.forEach(([i,k])=>$(i).value=p?(k==='nome'?name(p):(val(p,k)||'')):'');$('dEdit').showModal()}
 $('add').onclick=()=>openEdit(null);$('eCancel').onclick=()=>$('dEdit').close();
 $('fEdit').onsubmit=async e=>{e.preventDefault();
   const v={};EF.forEach(([i,k])=>v[k]=$(i).value.trim());v.targa=v.targa.toUpperCase();
+  if(v.email&&!mailOk(v.email)){toast('Email scritta male: controllala');$('eMail').focus();return}
   if(editing){const p=editing;
     if(v.nome!==name(p)){write(p.id,'nome',v.nome);if(val(p,'cognome'))write(p.id,'cognome','')}
-    ['insta','auto','targa','note'].forEach(k=>{if(String(val(p,k)||'')!==v[k])write(p.id,k,v[k])});
-    $('dEdit').close();commit();toast('Dati salvati');return}
+    ['insta','auto','targa','email','note'].forEach(k=>{if(String(val(p,k)||'')!==v[k])write(p.id,k,v[k])});
+    const nuovaMail=v.email&&v.email!==String(p.email||'');p.email=v.email;
+    $('dEdit').close();commit();toast(nuovaMail?'Dati salvati · per il pass apri la scheda e premi 📨':'Dati salvati');return}
   $('eSave').disabled=true;$('eSave').textContent='Invio…';
   try{const j=await call(Object.assign({a:'add'},v));
-    const p=Object.assign({id:j.id,cognome:'',entrato:false,pagato:false,scarichi:false,foto:false,ora:'',num:'',db:''},v);rows.push(p);
-    $('dEdit').close();render();openIn(p)}
+    const p=Object.assign({id:j.id,cognome:'',entrato:false,pagato:false,scarichi:false,foto:false,ora:'',num:'',db:'',passInv:j.passA?'ora':''},v);rows.push(p);
+    $('dEdit').close();render();openIn(p);
+    if(v.email)toast(j.passA?'📨 Pass inviato a '+j.passA:'Pass non inviato: '+(j.passErr||'errore'))}
   catch(x){toast('Non inviato: serve la rete per iscrivere')}
   $('eSave').disabled=false;$('eSave').textContent='Avanti'};
 
