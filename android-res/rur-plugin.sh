@@ -27,4 +27,9 @@ grep -q 'com.instagram.android' app/src/main/AndroidManifest.xml || \
 # il FileProvider di Capacitor deve poter condividere la cache
 grep -q 'cache-path' app/src/main/res/xml/file_paths.xml || \
   sed -i 's#</paths>#    <cache-path name="rur_cache" path="." />\n</paths>#' app/src/main/res/xml/file_paths.xml
+# librerie per l'accesso con Google (Credential Manager)
+grep -q 'androidx.credentials' app/build.gradle || \
+  sed -i '0,/^dependencies {/s//dependencies {\n    implementation "androidx.credentials:credentials:1.3.0"\n    implementation "androidx.credentials:credentials-play-services-auth:1.3.0"\n    implementation "com.google.android.libraries.identity.googleid:googleid:1.1.1"/' app/build.gradle
+# notifiche push: il file di Firebase arriva dai Secrets (GOOGLE_SERVICES_JSON)
+if [ -n "$GOOGLE_SERVICES_JSON" ]; then printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json; echo "google-services.json OK"; else echo "::warning::Manca il Secret GOOGLE_SERVICES_JSON: niente notifiche push"; fi
 echo "Plugin RurInsta aggiunto a $PKG"

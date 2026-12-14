@@ -40,7 +40,7 @@ jobs:
           mkdir -p build/www
           cd build
           npm init -y > /dev/null
-          npm install --no-audit --no-fund @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/local-notifications@8 @capacitor/share@8 @capacitor/filesystem@8 @capacitor/app@8
+          npm install --no-audit --no-fund @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/local-notifications@8 @capacitor/push-notifications@8 @capacitor/share@8 @capacitor/filesystem@8 @capacitor/app@8
           cp ../index.html ../home.html ../iscrizione.html ../gara.html ../foto.html ../regolamento.html ../privacy.html ../manifest.webmanifest ../icon-192.png ../icon-512.png ../logo-rur.png ../logo-xmas.png ../logo-carnevale.png ../logo-pasqua.png ../locandina.jpg ../demo.js ../notifiche.js ../deeplink.js ../xmas.js ../eggs.js ../card.js ../access.js www/ && cp -r ../demo www/
           # versione dello Store: niente avviso di aggiornamento via APK (gli aggiornamenti arrivano dal Play Store)
           echo "window.APP_VER=${{ github.run_number }};window.APP_STORE='play';" > www/versione.js
@@ -55,6 +55,8 @@ jobs:
 
       - name: Versione, icona e permessi
         working-directory: build/android
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           sed -i "s/versionCode 1$/versionCode $((1100 + ${{ github.run_number }}))/; s/versionName \"1.0\"/versionName \"2.${{ github.run_number }}\"/" app/build.gradle
           grep -n "versionCode\|versionName\|targetSdk" app/build.gradle variables.gradle || true
