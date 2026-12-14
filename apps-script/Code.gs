@@ -1687,13 +1687,31 @@ function pushA_(devs, titolo, testo, url) {
   if (morti.length) { var lock = LockService.getScriptLock(); if (lock.tryLock(5000)) { try { morti.sort(function (a, b) { return b - a; }).forEach(function (x) { sh.deleteRow(x); }); } finally { lock.releaseLock(); } } }
   return { inviati: ok, falliti: ko, dispositivi: dest.length };
 }
+// Firebase rifiuta l'invio: dice con quale account e su quale foglio gira lo script, e dà il link dei permessi
+function erroreFcm_(x) {
+  var out = { ok: false, errore: String(x.message || x).slice(0, 300), fcm: true };
+  try { out.account = Session.getEffectiveUser().getEmail(); } catch (y) {}
+  try { out.foglio = SpreadsheetApp.getActive().getName(); } catch (y) {}
+  try { out.scriptId = ScriptApp.getScriptId(); } catch (y) {}
+  try {
+    var ai = ScriptApp.getAuthorizationInfo(ScriptApp.AuthMode.FULL);
+    out.statoPermessi = String(ai.getAuthorizationStatus());
+    out.authUrl = ai.getAuthorizationUrl() || '';
+  } catch (y) {}
+  try {   // permessi che il token ha davvero
+    var t = JSON.parse(UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?access_token=' + ScriptApp.getOAuthToken(), { muteHttpExceptions: true }).getContentText());
+    out.fcmNelToken = String(t.scope || '').indexOf('firebase.messaging') >= 0;
+  } catch (y) {}
+  return out;
+}
 function contaDispositivi_() { var sh = foglioDispositivi_(); return Math.max(0, sh.getLastRow() - 1); }
 // "Avvisa tutti": nuovo evento a tutti quelli che hanno l'app (prima conta, poi con invia=1 manda)
 function avvisaTutti_(p) {
   var e = CUR_EV, pr = PropertiesService.getScriptProperties();
   var info = { ok: true, dispositivi: contaDispositivi_(), avvisato: +(pr.getProperty('AVVISATO_' + e.id) || 0) };
   if (String(p.invia) !== '1') return info;
-  var q = quandoEv_(e), r = pushA_(null, '🏁 Nuovo raduno: ' + e.nome, (q ? q + ' · ' : '') + 'Iscriviti dall\'app!', linkEvento_(e, p));
+  var q = quandoEv_(e), r;
+  try { r = pushA_(null, '🏁 Nuovo raduno: ' + e.nome, (q ? q + ' · ' : '') + 'Iscriviti dall\'app!', linkEvento_(e, p)); } catch (x) { return erroreFcm_(x); }
   pr.setProperty('AVVISATO_' + e.id, String(Date.now()));
   return { ok: true, inviati: r.inviati, falliti: r.falliti, dispositivi: r.dispositivi };
 }
@@ -1713,7 +1731,7 @@ function messaggioLive_(p) {
     return { ok: true, dispositivi: n };
   }
   if (!testo) return { ok: false, errore: 'Scrivi il messaggio' };
-  var r = pushA_(devs, '📣 ' + CUR_EV.nome, testo, linkEvento_(CUR_EV, p));
+  var r; try { r = pushA_(devs, '📣 ' + CUR_EV.nome, testo, linkEvento_(CUR_EV, p)); } catch (x) { return erroreFcm_(x); }
   return { ok: true, inviati: r.inviati, falliti: r.falliti, dispositivi: r.dispositivi };
 }
 /* ---------- accesso con Google (facoltativo) ---------- */
