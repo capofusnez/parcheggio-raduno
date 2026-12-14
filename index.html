@@ -1221,10 +1221,20 @@ async function startScan(e,login){scanLogin=!!login;
     if(v.readyState>=2){let txt='';
       try{if(detector){const r=await detector.detect(v);if(r[0])txt=r[0].rawValue}
         else if(window.jsQR){const w=Math.min(640,v.videoWidth),h=Math.round(w*v.videoHeight/v.videoWidth);cv.width=w;cv.height=h;cx.drawImage(v,0,0,w,h);const r=jsQR(cx.getImageData(0,0,w,h).data,w,h);if(r)txt=r.data}}catch(x){}
-      if(txt){if(scanLogin){if(/[#&]s=[^&]+&k=/.test(txt)){stopScan();$('linkIn').value=txt;$('linkGo').click();return}$('scanTxt').textContent=/iscrizione/.test(txt)?'Questo è il QR per le iscrizioni: serve quello Ingresso o Gara':'Questo non è un QR dello staff'}
-        else if(txt.startsWith('RUR|')){stopScan();apriPass(txt);return}else $('scanTxt').textContent='Questo non è un pass Revved Up Rebels'}}
+      if(txt){const st=/[#?&]k=\w{6,}/.test(txt)&&parseLink(txt);
+        if(scanLogin){if(st){stopScan();$('linkIn').value=txt;$('linkGo').click();return}$('scanTxt').textContent=/iscrizione/.test(txt)?'Questo è il QR per le iscrizioni: serve quello Ingresso o Gara':'Questo non è un QR dello staff'}
+        else if(txt.startsWith('RUR|')){stopScan();apriPass(txt);return}
+        else if(st){stopScan();qrStaff(txt,st);return}
+        else $('scanTxt').textContent=/iscrizione/.test(txt)?'Questo è il QR pubblico delle iscrizioni, non un pass':'Questo non è un pass Revved Up Rebels'}}
     requestAnimationFrame(tick)};
   tick()}
+// QR dello staff inquadrato con lo scanner dei pass: cambia accesso (dopo conferma)
+function qrStaff(txt,c){
+  if(conn&&c.k===conn.k){toast('Sei già entrato con questo QR');return}
+  const r=c.m==='gara'?'Gara':'staff';
+  ask(`Entrare come ${r} con questo QR?`,ruolo==='admin'?'Esci dall\'accesso amministratore su questo telefono: per tornare admin ti servirà di nuovo il tuo link o il codice via email.':'Questo telefono passa al nuovo accesso.','Entra').then(ok=>{if(!ok)return;
+    store.del('ruolo');store.del('chiavi');store.del('rows');ruolo='admin';chiavi=null;rows=[];
+    $('linkIn').value=txt;$('linkGo').click()})}
 function stopScan(){scanOn=false;try{scanStream&&scanStream.getTracks().forEach(t=>t.stop())}catch(x){}scanStream=null;if($('dScan').open)$('dScan').close();window.RURTesto&&RURTesto.pausa(false)}
 $('scanBtn').onclick=startScan;$('linkScan').onclick=e=>startScan(e,true);$('scanX').onclick=stopScan;$('dScan').addEventListener('close',()=>{if(scanOn)stopScan()});
 

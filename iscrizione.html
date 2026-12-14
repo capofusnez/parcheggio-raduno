@@ -38,7 +38,7 @@ label.btn{display:flex;align-items:center;justify-content:center}
 .ts-rec{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .ts-rec b{font-size:30px;color:#fff}.ts-rec ul{list-style:none;margin:8px 0 0;padding:0;font-size:14px;color:var(--mut)}.ts-rec li{display:flex;justify-content:space-between;padding:3px 0}
 .gbox{margin:4px 0 14px;padding-bottom:14px;border-bottom:1px solid var(--line)}.gbox .note{margin-top:8px;text-align:center}
-#gWeb{display:flex;justify-content:center;min-height:44px}
+#gWeb{display:flex;justify-content:center;min-height:44px;color-scheme:light;background:transparent;border-radius:12px;overflow:hidden}#gWeb iframe{color-scheme:light}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:12px;border:0;background:#fff;color:#1f1f1f;font:700 17px Barlow,sans-serif;cursor:pointer}
 .gok{display:flex;align-items:center;gap:10px;margin:4px 0 14px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:14px;color:var(--mut)}
 .gok img{width:36px;height:36px;border-radius:50%;background:#333;flex:none}.gok b{color:var(--ink);word-break:break-all}
@@ -231,7 +231,7 @@ dialog.lb .x{z-index:2;position:fixed;top:calc(12px + env(safe-area-inset-top));
       <h2>I tuoi dati</h2>
       <div class="gbox" id="gBox" hidden>
         <div id="gWeb"></div><button type="button" class="gbtn" id="gApp" hidden>🔑 Accedi con Google</button>
-        <div class="note" id="gNote">Facoltativo: compila nome ed email e ritrovi i tuoi pass su qualsiasi telefono.</div>
+        <div class="note" id="gNote">Facoltativo: accedi e ritrovi i tuoi pass su qualsiasi telefono.</div>
       </div>
       <div class="gok" id="gOk" hidden><img id="gFoto" alt=""><span>Accesso con Google<br><b id="gMail"></b></span><button type="button" id="gEsci">Esci</button></div>
       <label for="nome">Nome e cognome <i>*</i></label><input id="nome" name="name" autocomplete="name" maxlength="80" required>
@@ -607,13 +607,13 @@ async function entraGoogle(idToken){
     try{const c=await get({a:'controlla',dev:DEV});if(c.pass&&c.pass.length){renderPasses(c.pass);if(c.ultimo&&!$('nome').value.trim())$('nome').value=c.ultimo.nome||''}}catch(x){}
     if(window.RURNotif&&RURNotif.riregistra)RURNotif.riregistra()}
   paintGoogle();toastConf('Accesso con Google fatto ✓')}
-$('gApp').onclick=async()=>{try{const r=await CAP.Plugins.RurInsta.google({clientId:G_CLIENT});await entraGoogle(r.idToken)}catch(x){if(!/cancel|annull/i.test(String(x&&(x.code||x.message))))$('gNote').textContent='Accesso con Google non riuscito'}};
+$('gApp').onclick=async()=>{try{const r=await CAP.Plugins.RurInsta.google({clientId:G_CLIENT});await entraGoogle(r.idToken)}catch(x){if(!/cancel|annull/i.test(String(x&&(x.code||x.message))))$('gNote').textContent='Accesso con Google non riuscito ('+String((x&&(x.code||''))+' '+(x&&x.message||'')).trim().slice(0,140)+')'}};
 $('gEsci').onclick=()=>{store.set('google',null);paintGoogle();try{window.google&&google.accounts.id.disableAutoSelect()}catch(x){}};
 function avviaGoogle(){paintGoogle();
   if(NATIVO){$('gApp').hidden=!G_APP;$('gWeb').hidden=true;return}
   const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;
   s.onload=()=>{try{google.accounts.id.initialize({client_id:G_CLIENT,callback:r=>entraGoogle(r.credential),ux_mode:'popup'});
-    google.accounts.id.renderButton($('gWeb'),{theme:'filled_black',size:'large',shape:'pill',text:'continue_with',locale:'it',width:Math.min(360,$('gBox').clientWidth||320)})}catch(x){$('gBox').hidden=true}};
+    google.accounts.id.renderButton($('gWeb'),{theme:'outline',size:'large',shape:'rectangular',text:'continue_with',locale:'it',width:Math.min(360,$('gBox').clientWidth||320)})}catch(x){$('gBox').hidden=true}};
   s.onerror=()=>{$('gBox').hidden=true};document.head.appendChild(s)}
 avviaGoogle();
 /* ---------- tessera, feedback e foto della serata ---------- */
