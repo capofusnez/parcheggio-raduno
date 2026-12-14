@@ -1394,7 +1394,7 @@ function backup_(subito) {
     var it = DriveApp.getRootFolder().getFoldersByName('Backup Revved Up Rebels'), dir = it.hasNext() ? it.next() : DriveApp.createFolder('Backup Revved Up Rebels');
     var ss = SpreadsheetApp.getActive(), nome = 'Backup iscritti ' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH.mm');
     // copio solo i fogli (dati e formati), non lo script: così nel Drive non si accumulano copie del progetto
-    var nuovo = SpreadsheetApp.create(nome), primo = nuovo.getSheets()[0];
+    var nuovo = SpreadsheetApp.create(nome), primo = nuovo.getSheets()[0]; primo.setName('_tmp_' + Date.now());
     ss.getSheets().forEach(function (sh) {
       var c = sh.copyTo(nuovo); c.setName(sh.getName());
       if (sh.isSheetHidden()) c.hideSheet();
