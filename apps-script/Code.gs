@@ -1066,7 +1066,7 @@ function confermaIscritto_(p) {
   var out = { ok: true, stato: ok ? '' : 'RIFIUTATO' };
   // notifica sul telefono con cui si è iscritto (se ha l'app e ha dato il permesso)
   if (ok && dati.dev) {
-    try { out.push = pushA_([dati.dev], '🏁 Sei stato selezionato!', 'Il tuo pass per ' + CUR_EV.nome + ' è pronto: tocca per aprirlo.', linkEvento_(CUR_EV, p)).inviati; } catch (x) { out.pushErr = String(x.message || x); }
+    try { out.push = pushA_([dati.dev], '🏁 Sei stato selezionato!', 'Il tuo pass per ' + CUR_EV.nome + ' è pronto: tocca per aprirlo.', linkEvento_(CUR_EV, p), LOGO_URL).inviati; } catch (x) { out.pushErr = String(x.message || x); }
   }
   if (ok && p.card) {
     try {
@@ -1665,7 +1665,15 @@ function salvaToken_(p) {
   } finally { lock.releaseLock(); }
 }
 // manda una notifica ai dispositivi indicati (o a tutti con devs = null); toglie i token non più validi
-function pushA_(devs, titolo, testo, url) {
+// immagine a colori della notifica: la locandina dell'evento se c'è, altrimenti il logo
+var LOGO_URL = 'https://revveduprebels.pages.dev/logo-rur.png';
+function imgNotifica_(e) {
+  var v = String((e && e.locandina) || '');
+  if (/^drive:[\w-]+$/.test(v)) return 'https://drive.google.com/thumbnail?id=' + v.slice(6) + '&sz=w800';
+  if (/^[\w.\/-]+\.(png|jpe?g|webp)$/i.test(v)) return 'https://revveduprebels.pages.dev/' + v.replace(/^\/+/, '');
+  return LOGO_URL;
+}
+function pushA_(devs, titolo, testo, url, img) {
   var sh = foglioDispositivi_(), last = sh.getLastRow(); if (last < 2) return { inviati: 0, falliti: 0, dispositivi: 0 };
   var v = sh.getRange(2, 1, last - 1, 2).getValues(), voglio = devs ? {} : null;
   if (devs) devs.forEach(function (d) { voglio[String(d)] = 1; });
@@ -1675,7 +1683,7 @@ function pushA_(devs, titolo, testo, url) {
     var gruppo = dest.slice(i, i + 50);
     var risp = UrlFetchApp.fetchAll(gruppo.map(function (d) {
       return { url: urlApi, method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + tok, 'x-goog-user-project': FCM_PROGETTO },
-        payload: JSON.stringify({ message: { token: d.token, notification: { title: String(titolo).slice(0, 120), body: String(testo).slice(0, 400) },
+        payload: JSON.stringify({ message: { token: d.token, notification: { title: String(titolo).slice(0, 120), body: String(testo).slice(0, 400), image: img || LOGO_URL },
           data: { url: String(url || APP_URL) }, android: { priority: 'HIGH', notification: { icon: 'ic_stat_rur', color: '#E3262F' } } } }) };
     }));
     risp.forEach(function (r, k) {
@@ -1711,7 +1719,7 @@ function avvisaTutti_(p) {
   var info = { ok: true, dispositivi: contaDispositivi_(), avvisato: +(pr.getProperty('AVVISATO_' + e.id) || 0) };
   if (String(p.invia) !== '1') return info;
   var q = quandoEv_(e), r;
-  try { r = pushA_(null, '🏁 Nuovo raduno: ' + e.nome, (q ? q + ' · ' : '') + 'Iscriviti dall\'app!', linkEvento_(e, p)); } catch (x) { return erroreFcm_(x); }
+  try { r = pushA_(null, '🏁 Nuovo raduno: ' + e.nome, (q ? q + ' · ' : '') + 'Iscriviti dall\'app!', linkEvento_(e, p), imgNotifica_(e)); } catch (x) { return erroreFcm_(x); }
   pr.setProperty('AVVISATO_' + e.id, String(Date.now()));
   return { ok: true, inviati: r.inviati, falliti: r.falliti, dispositivi: r.dispositivi };
 }
@@ -1731,7 +1739,7 @@ function messaggioLive_(p) {
     return { ok: true, dispositivi: n };
   }
   if (!testo) return { ok: false, errore: 'Scrivi il messaggio' };
-  var r; try { r = pushA_(devs, '📣 ' + CUR_EV.nome, testo, linkEvento_(CUR_EV, p)); } catch (x) { return erroreFcm_(x); }
+  var r; try { r = pushA_(devs, '📣 ' + CUR_EV.nome, testo, linkEvento_(CUR_EV, p), LOGO_URL); } catch (x) { return erroreFcm_(x); }
   return { ok: true, inviati: r.inviati, falliti: r.falliti, dispositivi: r.dispositivi };
 }
 /* ---------- accesso con Google (facoltativo) ---------- */
