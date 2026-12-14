@@ -602,12 +602,19 @@ function inviaPassRiga_(sh, m, riga) {
 }
 
 
+// numero di telefono: solo cifre con + iniziale facoltativo, da 8 a 15 cifre; '' se non valido
+function telPulito_(v) { var x = String(v || '').replace(/[\s.\-\/()]/g, ''); return /^\+?\d{8,15}$/.test(x) ? x : ''; }
+
 // iscrizione fatta dal partecipante con la pagina pubblica
 function iscrivi_(p) {
   var t = function (k, n) { return String(p[k] || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n || 120); };
   var nome = t('nome'), auto = t('auto'), targa = t('targa', 20).toUpperCase().replace(/\s+/g, '');
   if (!nome || !auto || !targa) return { ok: false, errore: 'Mancano nome, auto o targa' };
   if (String(p.regolamento) !== '1') return { ok: false, errore: 'Serve accettare il regolamento' };
+  // telefono ed email obbligatori
+  if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(t('email', 100))) return { ok: false, errore: 'contatti', msg: 'Serve un\'email valida' };
+  p.tel = telPulito_(p.tel);
+  if (!p.tel) return { ok: false, errore: 'contatti', msg: 'Serve un numero di telefono valido' };
   // stesso telefono che iscrive un'altra auto: chiede conferma al partecipante e lo segnala allo staff
   var dev = t('dev', 40).replace(/[^\w-]/g, ''), gia = dev ? daTelefono_(dev, targa) : null;
   if (gia && String(p.conferma) !== '1') return { ok: false, errore: 'telefono', gia: gia };
@@ -650,7 +657,7 @@ function iscrivi_(p) {
     }
     var put = function (k, v) { if (m[k] >= 0 && v !== '') r[m[k]] = v; };
     put('nome', nome); put('insta', t('insta', 60)); put('email', t('email', 100)); put('gruppo', t('gruppo', 80));
-    put('targa', targa); put('auto', auto); put('tel', t('tel', 30));
+    put('targa', targa); put('auto', auto); put('tel', "'" + p.tel);   // l'apostrofo tiene il + e lo 0 iniziale (altrimenti il foglio lo legge come numero)
     if (fotoUrl) put('fotoAuto', fotoUrl);
     put('regolamento', 'Accetto regolamento e responsabilità (' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm') + ')');
     r[m.scarichi] = String(p.scarichi) === '1' ? 'SI' : 'NO';
@@ -660,6 +667,8 @@ function iscrivi_(p) {
     if (m.nome < 0) extra.push(nome);
     if (m.auto < 0) extra.push(auto);
     if (m.targa < 0) extra.push(targa);
+    if (m.tel < 0) extra.push('tel ' + p.tel);
+    if (m.email < 0) extra.push(t('email', 100));
     if (fotoUrl && m.fotoAuto < 0) extra.push('foto ' + fotoUrl);
     if (fotoErr) extra.push('foto non salvata');
     if (gia) extra.push('⚠ stesso telefono di ' + gia.nome + ' (' + gia.targa + ')');

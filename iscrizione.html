@@ -47,7 +47,7 @@ label.btn{display:flex;align-items:center;justify-content:center}
 .note{color:var(--mut);font-size:14px;margin:4px 0}
 label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
 label i{color:var(--red);font-style:normal}
-input[type=text],input[type=email],input:not([type]){width:100%;font:16px Barlow,sans-serif;color:var(--ink);padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);min-height:50px}
+input[type=text],input[type=email],input[type=tel],input:not([type]){width:100%;font:16px Barlow,sans-serif;color:var(--ink);padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);min-height:50px}
 input:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
 @media(max-width:420px){.two{grid-template-columns:1fr}}
@@ -239,7 +239,8 @@ dialog.lb .x{z-index:2;position:fixed;top:calc(12px + env(safe-area-inset-top));
         <div><label for="insta">Instagram</label><input id="insta" maxlength="60" autocapitalize="off" placeholder="@"></div>
         <div><label for="gruppo">Gruppo / club</label><input id="gruppo" maxlength="80"></div>
       </div>
-      <label for="email">Email</label><input id="email" type="email" autocomplete="email" maxlength="100" inputmode="email">
+      <label for="email">Email <i>*</i></label><input id="email" type="email" autocomplete="email" maxlength="100" inputmode="email" required>
+      <label for="tel">Telefono <i>*</i></label><input id="tel" type="tel" autocomplete="tel" maxlength="20" inputmode="tel" placeholder="Es. 333 123 4567" required>
     </div>
     <div class="card">
       <h2>La tua auto</h2>
@@ -334,8 +335,8 @@ async function load(){
   if(fatte[E]){giaView(fatte[E]);return}
   if(tel){giaView({nome:tel.nome,auto:tel.auto,targa:tel.targa,serv:true});return}
   const dd=store.get('dati',null);
-  if(dd&&dd.nome&&dd.auto&&dd.targa)return veloceView(dd);
-  openForm(dd,false);
+  if(dd&&dd.nome&&dd.auto&&dd.targa&&mailOk(dd.email)&&telOk(dd.tel))return veloceView(dd);
+  openForm(dd,false);if(dd&&dd.nome)$('formErr').textContent='Ora servono anche email e numero di telefono: completali qui sotto.';
 }
 $('retry').onclick=load;
 
@@ -360,10 +361,11 @@ $('vGo').onclick=async()=>{const dd=store.get('dati',{})||{};
   if(vsel.scarichi&&!vsel.alim){$('vErr').textContent='Per la gara scarichi scegli Benzina o Diesel.';return}
   if(!vsel.regolamento){$('vErr').textContent='Per iscriverti devi accettare il regolamento.';return}
   $('vErr').textContent='';$('vGo').disabled=true;const tx=$('vGo').textContent;$('vGo').textContent='Invio…';
-  try{const d={nome:dd.nome,insta:dd.insta||'',gruppo:dd.gruppo||'',email:dd.email||'',auto:dd.auto,targa:dd.targa,scarichi:vsel.scarichi,fotoRagazze:vsel.fotoRagazze,alim:vsel.scarichi?vsel.alim:''};
+  try{const d={nome:dd.nome,insta:dd.insta||'',gruppo:dd.gruppo||'',email:dd.email||'',tel:dd.tel||'',auto:dd.auto,targa:dd.targa,scarichi:vsel.scarichi,fotoRagazze:vsel.fotoRagazze,alim:vsel.scarichi?vsel.alim:''};
     const body=Object.assign({a:'iscrivi',e:E,r:R,dev:DEV},d,{scarichi:d.scarichi?1:0,fotoRagazze:d.fotoRagazze?1:0,regolamento:1,alim:d.alim},dd.fotoId?{fotoPrec:dd.fotoId}:{});
     const r=await fetch(API,{method:'POST',body:JSON.stringify(body)});const j=await r.json();
     if(!j.ok&&j.errore==='telefono'){openForm(dd,false);return}
+    if(!j.ok&&j.errore==='contatti'){openForm(dd,false);$('formErr').textContent=(j.msg||'Servono email e telefono')+': completali qui sotto.';return}
     if(!j.ok)throw Object.assign(new Error(j.errore||'errore'),{srv:true});
     fatto(d,j)}
   catch(x){$('vErr').textContent=x.srv?(x.message==='chiuse'?'Le iscrizioni sono appena state chiuse.':'Errore: '+x.message):'Invio non riuscito: controlla la connessione e riprova.'}
@@ -374,10 +376,12 @@ function sumHtml(d){if(d.serv)return `<b>${String(d.nome||'').replace(/[<>&"']/g
 let lastGia=null;
 function giaView(d){lastGia=d;const PV=Object.values(passi);$('giaT').textContent=PV.some(p=>p.daConfermare)?'In attesa di conferma ⏳':PV.some(p=>p.rifiutato)&&!PV.some(p=>!p.rifiutato&&!p.annullato)?'Iscrizione non confermata':PV.some(p=>p.attesa)?'Sei in lista d\'attesa':EV.conferma?'Sei stato selezionato ✓':'Sei già iscritto ✓';cardBtns();$('giaSum').innerHTML=sumHtml(d);show('stGia');$('giaMod').hidden=$('giaAltra').hidden=!!EV.chiuse}
 $('giaMod').onclick=()=>openForm(store.get('fatte',{})[E]||lastGia,true);
-$('giaAltra').onclick=()=>openForm({nome:(store.get('dati',{})||{}).nome,insta:(store.get('dati',{})||{}).insta,email:(store.get('dati',{})||{}).email,gruppo:(store.get('dati',{})||{}).gruppo},true);
+$('giaAltra').onclick=()=>{const s=store.get('dati',{})||{};openForm({nome:s.nome,insta:s.insta,email:s.email,tel:s.tel,gruppo:s.gruppo},true)};
 
+const mailOk=x=>/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(String(x||'').trim());
+const telOk=x=>/^\+?\d{8,15}$/.test(String(x||'').replace(/[\s.\-\/()]/g,''));
 function openForm(d,quiet){d=d||{};
-  ['nome','insta','gruppo','email','auto','targa'].forEach(k=>$(k).value=d[k]||'');
+  ['nome','insta','gruppo','email','tel','auto','targa'].forEach(k=>$(k).value=d[k]||'');
   sel={scarichi:!!d.scarichi&&!!quiet,fotoRagazze:!!d.fotoRagazze&&!!quiet,regolamento:false,alim:d.alim||''};
   foto='';$('photoPrev').hidden=true;$('photoTxt').hidden=false;targaGia=false;$('targaGia').hidden=true;$('formErr').textContent='';
   $('bentornato').hidden=!(d.nome&&!quiet);
@@ -402,8 +406,8 @@ function shrink(file,max,q){return new Promise((ok,ko)=>{const url=URL.createObj
 
 let conferma=false;
 $('stForm').onsubmit=async e=>{e.preventDefault();
-  const d={nome:$('nome').value.trim(),insta:$('insta').value.trim(),gruppo:$('gruppo').value.trim(),email:$('email').value.trim(),auto:$('auto').value.trim(),targa:$('targa').value.toUpperCase().replace(/\s+/g,''),scarichi:sel.scarichi,fotoRagazze:sel.fotoRagazze,alim:sel.scarichi?sel.alim:''};
-  const miss=[!d.nome&&'nome e cognome',!d.auto&&'modello dell\'auto',!d.targa&&'targa',EV.conferma&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)&&'email (serve per avvisarti quando lo staff conferma)'].filter(Boolean);
+  const d={nome:$('nome').value.trim(),insta:$('insta').value.trim(),gruppo:$('gruppo').value.trim(),email:$('email').value.trim(),tel:$('tel').value.trim(),auto:$('auto').value.trim(),targa:$('targa').value.toUpperCase().replace(/\s+/g,''),scarichi:sel.scarichi,fotoRagazze:sel.fotoRagazze,alim:sel.scarichi?sel.alim:''};
+  const miss=[!d.nome&&'nome e cognome',!d.auto&&'modello dell\'auto',!d.targa&&'targa',!mailOk(d.email)&&'un\'email valida',!telOk(d.tel)&&'un numero di telefono valido'].filter(Boolean);
   if(miss.length){$('formErr').textContent='Manca: '+miss.join(', ')+'.';return}
   if(sel.scarichi&&!sel.alim){$('formErr').textContent='Per la gara scarichi scegli Benzina o Diesel.';return}
   if(!sel.regolamento){$('formErr').textContent='Per iscriverti devi accettare il regolamento.';return}
@@ -412,13 +416,14 @@ $('stForm').onsubmit=async e=>{e.preventDefault();
     const body=Object.assign({a:'iscrivi',e:E,r:R,dev:DEV},conferma?{conferma:1}:{},d,{scarichi:d.scarichi?1:0,fotoRagazze:d.fotoRagazze?1:0,regolamento:1,alim:d.scarichi?sel.alim:''},foto?{foto}:{});
     const r=await fetch(API,{method:'POST',body:JSON.stringify(body)});const j=await r.json();
     if(!j.ok&&j.errore==='telefono'&&j.gia){telView(j.gia);$('send').disabled=false;$('send').textContent='Iscriviti';return}
+    if(!j.ok&&j.errore==='contatti'){$('formErr').textContent=(j.msg||'Servono email e telefono')+'.';$('send').disabled=false;$('send').textContent='Iscriviti';return}
     if(!j.ok)throw Object.assign(new Error(j.errore||'errore'),{srv:true});
     conferma=false;fatto(d,j)}
   catch(x){$('formErr').textContent=x.srv?(x.message==='chiuse'?'Le iscrizioni sono appena state chiuse.':x.message==='chiave'?'Il link non è più valido.':'Errore: '+x.message):'Invio non riuscito: controlla la connessione e riprova.'}
   $('send').disabled=false;$('send').textContent='Iscriviti'};
 function fatto(d,j){const prima=store.get('dati',{})||{};
     // per l'iscrizione veloce della prossima volta: dati, scelte e foto dell'auto
-    store.set('dati',{nome:d.nome,insta:d.insta,gruppo:d.gruppo,email:d.email,auto:d.auto,targa:d.targa,scarichi:!!d.scarichi,fotoRagazze:!!d.fotoRagazze,alim:d.alim||sel.alim||prima.alim||'',
+    store.set('dati',{nome:d.nome,insta:d.insta,gruppo:d.gruppo,email:d.email,tel:d.tel,auto:d.auto,targa:d.targa,scarichi:!!d.scarichi,fotoRagazze:!!d.fotoRagazze,alim:d.alim||sel.alim||prima.alim||'',
       fotoId:j.fotoId||(prima.targa===d.targa?prima.fotoId:'')||''});
     const fatte=store.get('fatte',{});fatte[E]=Object.assign({quando:Date.now(),id:j.id||''},d);store.set('fatte',fatte);
     if(j.pass){renderPasses([j.pass]);sorveglia()}
