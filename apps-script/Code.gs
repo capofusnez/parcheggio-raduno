@@ -1393,7 +1393,14 @@ function backup_(subito) {
   try {
     var it = DriveApp.getRootFolder().getFoldersByName('Backup Revved Up Rebels'), dir = it.hasNext() ? it.next() : DriveApp.createFolder('Backup Revved Up Rebels');
     var ss = SpreadsheetApp.getActive(), nome = 'Backup iscritti ' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH.mm');
-    DriveApp.getFileById(ss.getId()).makeCopy(nome, dir);
+    // copio solo i fogli (dati e formati), non lo script: così nel Drive non si accumulano copie del progetto
+    var nuovo = SpreadsheetApp.create(nome), primo = nuovo.getSheets()[0];
+    ss.getSheets().forEach(function (sh) {
+      var c = sh.copyTo(nuovo); c.setName(sh.getName());
+      if (sh.isSheetHidden()) c.hideSheet();
+    });
+    nuovo.deleteSheet(primo);
+    DriveApp.getFileById(nuovo.getId()).moveTo(dir);
     var vecchi = [], f = dir.getFiles(); while (f.hasNext()) { var x = f.next(); if (/^Backup iscritti /.test(x.getName())) vecchi.push(x); }
     vecchi.sort(function (a, b) { return b.getDateCreated() - a.getDateCreated(); }).slice(8).forEach(function (x) { try { x.setTrashed(true); } catch (y) {} });
     var q = Date.now(); pr.setProperty('ULTIMO_BACKUP', String(q));
