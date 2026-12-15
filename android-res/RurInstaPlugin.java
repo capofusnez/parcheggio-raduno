@@ -22,6 +22,7 @@ import androidx.credentials.CustomCredential;
 import androidx.credentials.GetCredentialRequest;
 import androidx.credentials.GetCredentialResponse;
 import androidx.credentials.exceptions.GetCredentialException;
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import com.getcapacitor.JSObject;
@@ -129,28 +130,46 @@ public class RurInstaPlugin extends Plugin {
     public void google(PluginCall call) {
         String cid = call.getString("clientId", "");
         if (cid.isEmpty()) { call.reject("manca clientId", "DATI"); return; }
+        // 1° tentativo: riquadro degli account che sale dal basso (GetGoogleIdOption), più compatibile su molti telefoni
+        try {
+            GetGoogleIdOption opz = new GetGoogleIdOption.Builder()
+                .setServerClientId(cid).setFilterByAuthorizedAccounts(false).setAutoSelectEnabled(false).build();
+            chiediGoogle(call, new GetCredentialRequest.Builder().addCredentialOption(opz).build(), cid, "");
+        } catch (Exception e) { googleBottone(call, cid, "A:" + e.getClass().getSimpleName() + " " + e.getMessage()); }
+    }
+
+    // 2° tentativo: finestra "Accedi con Google" (GetSignInWithGoogleOption)
+    private void googleBottone(PluginCall call, String cid, String primo) {
         try {
             GetSignInWithGoogleOption opz = new GetSignInWithGoogleOption.Builder(cid).build();
-            GetCredentialRequest req = new GetCredentialRequest.Builder().addCredentialOption(opz).build();
-            CredentialManager cm = CredentialManager.create(getContext());
-            cm.getCredentialAsync(getActivity(), req, null, ContextCompat.getMainExecutor(getContext()),
-                new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
-                    @Override
-                    public void onResult(GetCredentialResponse r) {
-                        Credential c = r.getCredential();
-                        if (c instanceof CustomCredential && GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(c.getType())) {
+            chiediGoogle(call, new GetCredentialRequest.Builder().addCredentialOption(opz).build(), null, primo);
+        } catch (Exception e) { call.reject(primo + " | B:" + e.getClass().getSimpleName() + " " + e.getMessage(), "ERRORE"); }
+    }
+
+    private void chiediGoogle(PluginCall call, GetCredentialRequest req, String cidPerRiprova, String prima) {
+        CredentialManager cm = CredentialManager.create(getContext());
+        cm.getCredentialAsync(getActivity(), req, null, ContextCompat.getMainExecutor(getContext()),
+            new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                @Override
+                public void onResult(GetCredentialResponse r) {
+                    Credential c = r.getCredential();
+                    if (c instanceof CustomCredential && GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(c.getType())) {
+                        try {
                             GoogleIdTokenCredential g = GoogleIdTokenCredential.createFrom(((CustomCredential) c).getData());
                             JSObject o = new JSObject();
                             o.put("idToken", g.getIdToken());
                             o.put("nome", g.getDisplayName());
                             call.resolve(o);
-                        } else call.reject("credenziale non Google", "TIPO");
-                    }
-                    @Override
-                    public void onError(GetCredentialException e) { call.reject(String.valueOf(e.getMessage()), e.getType()); }
-                });
-        } catch (Exception e) {
-            call.reject(String.valueOf(e.getMessage()), "ERRORE");
-        }
+                        } catch (Exception e) { call.reject(prima + " token:" + e.getMessage(), "TOKEN"); }
+                    } else call.reject(prima + " credenziale non Google: " + c.getType(), "TIPO");
+                }
+                @Override
+                public void onError(GetCredentialException e) {
+                    String det = e.getClass().getSimpleName() + " [" + e.getType() + "] " + e.getMessage();
+                    // primo metodo fallito (anche con "annullato", che su alcuni telefoni arriva dopo la scelta dell'account): provo il secondo
+                    if (cidPerRiprova != null) { googleBottone(call, cidPerRiprova, "A:" + det); return; }
+                    call.reject((prima.isEmpty() ? "" : prima + " | ") + "B:" + det, e.getType());
+                }
+            });
     }
 }
