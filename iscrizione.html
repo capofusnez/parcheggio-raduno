@@ -618,7 +618,7 @@ async function entraGoogle(idToken){
     try{const c=await get({a:'controlla',dev:DEV});if(c.pass&&c.pass.length){renderPasses(c.pass);if(c.ultimo&&!$('nome').value.trim())$('nome').value=c.ultimo.nome||''}}catch(x){}
     if(window.RURNotif&&RURNotif.riregistra)RURNotif.riregistra()}
   paintGoogle();toastConf('Accesso con Google fatto ✓')}
-$('gApp').onclick=async()=>{try{const r=await CAP.Plugins.RurInsta.google({clientId:G_CLIENT});await entraGoogle(r.idToken)}catch(x){
+$('gApp').onclick=async()=>{$('gNote').textContent='Accesso con Google in corso…';try{const r=await Promise.race([CAP.Plugins.RurInsta.google({clientId:G_CLIENT}),new Promise((_,no)=>setTimeout(()=>no(new Error('nessuna risposta da Google in 50 s')),50000))]);await entraGoogle(r.idToken)}catch(x){
   // piano B: se l'accesso di Android non va (su alcuni telefoni dice "annullato" anche dopo aver scelto l'account) si passa dal browser
   // mostro l'errore completo di Android (serve per capire perché l'accesso nell'app non va)
   const m=String(x&&x.message||x||'').trim().slice(0,700);

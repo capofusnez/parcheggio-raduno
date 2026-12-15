@@ -130,12 +130,9 @@ public class RurInstaPlugin extends Plugin {
     public void google(PluginCall call) {
         String cid = call.getString("clientId", "");
         if (cid.isEmpty()) { call.reject("manca clientId", "DATI"); return; }
-        // 1° tentativo: riquadro degli account che sale dal basso (GetGoogleIdOption), più compatibile su molti telefoni
-        try {
-            GetGoogleIdOption opz = new GetGoogleIdOption.Builder()
-                .setServerClientId(cid).setFilterByAuthorizedAccounts(false).setAutoSelectEnabled(false).build();
-            chiediGoogle(call, new GetCredentialRequest.Builder().addCredentialOption(opz).build(), cid, "");
-        } catch (Exception e) { googleBottone(call, cid, "A:" + e.getClass().getSimpleName() + " " + e.getMessage()); }
+        final boolean[] fatto = { false };
+        // 1° tentativo: finestra "Accedi con Google" a schermo intero (più robusta); 2°: riquadro degli account dal basso
+        metodo(call, cid, true, "", fatto);
     }
 
     // SHA-1 dei certificati con cui è firmata l'app installata (per confrontarli con i client OAuth su Google Cloud)
@@ -159,38 +156,59 @@ public class RurInstaPlugin extends Plugin {
         } catch (Exception e) { return "firma ?: " + e.getMessage(); }
     }
 
-    // 2° tentativo: finestra "Accedi con Google" (GetSignInWithGoogleOption)
-    private void googleBottone(PluginCall call, String cid, String primo) {
-        try {
-            GetSignInWithGoogleOption opz = new GetSignInWithGoogleOption.Builder(cid).build();
-            chiediGoogle(call, new GetCredentialRequest.Builder().addCredentialOption(opz).build(), null, primo);
-        } catch (Exception e) { call.reject(primo + " | B:" + e.getClass().getSimpleName() + " " + e.getMessage() + " | " + firme(), "ERRORE"); }
+    private GetCredentialRequest richiesta(String cid, boolean finestra) {
+        if (finestra) return new GetCredentialRequest.Builder().addCredentialOption(new GetSignInWithGoogleOption.Builder(cid).build()).build();
+        return new GetCredentialRequest.Builder().addCredentialOption(new GetGoogleIdOption.Builder()
+            .setServerClientId(cid).setFilterByAuthorizedAccounts(false).setAutoSelectEnabled(false).build()).build();
     }
 
-    private void chiediGoogle(PluginCall call, GetCredentialRequest req, String cidPerRiprova, String prima) {
-        CredentialManager cm = CredentialManager.create(getContext());
-        cm.getCredentialAsync(getActivity(), req, null, ContextCompat.getMainExecutor(getContext()),
-            new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
-                @Override
-                public void onResult(GetCredentialResponse r) {
-                    Credential c = r.getCredential();
-                    if (c instanceof CustomCredential && GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(c.getType())) {
-                        try {
-                            GoogleIdTokenCredential g = GoogleIdTokenCredential.createFrom(((CustomCredential) c).getData());
-                            JSObject o = new JSObject();
-                            o.put("idToken", g.getIdToken());
-                            o.put("nome", g.getDisplayName());
-                            call.resolve(o);
-                        } catch (Exception e) { call.reject(prima + " token:" + e.getMessage(), "TOKEN"); }
-                    } else call.reject(prima + " credenziale non Google: " + c.getType(), "TIPO");
-                }
-                @Override
-                public void onError(GetCredentialException e) {
-                    String det = e.getClass().getSimpleName() + " [" + e.getType() + "] " + e.getMessage();
-                    // primo metodo fallito (anche con "annullato", che su alcuni telefoni arriva dopo la scelta dell'account): provo il secondo
-                    if (cidPerRiprova != null) { googleBottone(call, cidPerRiprova, "A:" + det); return; }
-                    call.reject((prima.isEmpty() ? "" : prima + " | ") + "B:" + det + " | " + firme(), e.getType());
-                }
-            });
+    // un tentativo con limite di 20 secondi: se Google non risponde, annullo e passo al prossimo (o mi arrendo con il dettaglio)
+    private void metodo(final PluginCall call, final String cid, final boolean finestra, final String prima, final boolean[] fatto) {
+        final String tag = finestra ? "B" : "A";
+        final android.os.CancellationSignal stop = new android.os.CancellationSignal();
+        final boolean[] chiuso = { false };
+        final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+        final Runnable dopo = new Runnable() { public void run() {
+            if (chiuso[0] || fatto[0]) return; chiuso[0] = true;
+            try { stop.cancel(); } catch (Exception e) {}
+            prossimo(call, cid, finestra, prima + tag + ":nessuna risposta in 20 s", fatto);
+        } };
+        h.postDelayed(dopo, 20000);
+        try {
+            CredentialManager cm = CredentialManager.create(getContext());
+            cm.getCredentialAsync(getActivity(), richiesta(cid, finestra), stop, ContextCompat.getMainExecutor(getContext()),
+                new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                    @Override
+                    public void onResult(GetCredentialResponse r) {
+                        if (chiuso[0] || fatto[0]) return; chiuso[0] = true; h.removeCallbacks(dopo);
+                        Credential c = r.getCredential();
+                        if (c instanceof CustomCredential && GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(c.getType())) {
+                            try {
+                                GoogleIdTokenCredential g = GoogleIdTokenCredential.createFrom(((CustomCredential) c).getData());
+                                JSObject o = new JSObject();
+                                o.put("idToken", g.getIdToken());
+                                o.put("nome", g.getDisplayName());
+                                fatto[0] = true; call.resolve(o);
+                            } catch (Exception e) { prossimo(call, cid, finestra, prima + tag + ":token " + e.getMessage(), fatto); }
+                        } else prossimo(call, cid, finestra, prima + tag + ":credenziale " + c.getType(), fatto);
+                    }
+                    @Override
+                    public void onError(GetCredentialException e) {
+                        if (chiuso[0] || fatto[0]) return; chiuso[0] = true; h.removeCallbacks(dopo);
+                        prossimo(call, cid, finestra, prima + tag + ":" + e.getClass().getSimpleName() + " [" + e.getType() + "] " + e.getMessage(), fatto);
+                    }
+                });
+        } catch (Exception e) {
+            if (chiuso[0]) return; chiuso[0] = true; h.removeCallbacks(dopo);
+            prossimo(call, cid, finestra, prima + tag + ":" + e.getClass().getSimpleName() + " " + e.getMessage(), fatto);
+        }
     }
+
+    private void prossimo(PluginCall call, String cid, boolean eraFinestra, String finora, boolean[] fatto) {
+        if (fatto[0]) return;
+        if (eraFinestra) { metodo(call, cid, false, finora + " | ", fatto); return; }
+        fatto[0] = true;
+        call.reject(finora + " | " + firme(), "GOOGLE");
+    }
+
 }
