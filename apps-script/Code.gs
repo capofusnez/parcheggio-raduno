@@ -157,7 +157,7 @@ function gestisci_(p) {
         .map(function (e) { var o = pubblico_(e); o.r = e.chiave; if (e.archiviato) { o.archiviato = true; o.chiuse = true; }
           // posti limitati: quanti sono già occupati (solo per gli eventi ancora aperti)
           if (+e.maxIscritti > 0 && !e.archiviato && !e.chiuse) { try { CUR_EV = e; o.occupati = contaPosti_().confermati; } catch (x) {} }
-          return o; }) };
+          return o; }), avviso: avvisoPubblico_(tt) };
     }
     if (['iscrivi', 'info', 'controlla', 'classifica', 'candidati', 'vota', 'galleria', 'annulla', 'fotoMia', 'feedback', 'caricaFoto', 'tessera'].indexOf(p.a) >= 0) {
       var ev = eventi_()[String(p.e || '')];
@@ -224,6 +224,7 @@ function gestisci_(p) {
     if (p.a === 'feedbackLista') return admin ? feedbackLista_() : { ok: false, errore: 'permesso' };
     if (p.a === 'mandaPass') return admin ? mandaPass_(p) : { ok: false, errore: 'permesso' };
     if (p.a === 'avvisaTutti') return admin ? avvisaTutti_(p) : { ok: false, errore: 'permesso' };
+    if (p.a === 'avviso') return admin ? avviso_(p) : { ok: false, errore: 'permesso' };
     if (p.a === 'messaggioLive') return admin ? messaggioLive_(p) : { ok: false, errore: 'permesso' };
     if (p.a === 'fotoUtenti') return admin ? fotoDaApprovare_() : { ok: false, errore: 'permesso' };
     if (p.a === 'approvaFoto') return admin ? approvaFoto_(p) : { ok: false, errore: 'permesso' };
@@ -1717,6 +1718,32 @@ function erroreFcm_(x) {
     var t = JSON.parse(UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?access_token=' + ScriptApp.getOAuthToken(), { muteHttpExceptions: true }).getContentText());
     out.fcmNelToken = String(t.scope || '').indexOf('firebase.messaging') >= 0;
   } catch (y) {}
+  return out;
+}
+/* ---------- avviso in cima alla home (scritto dagli admin, facoltativa anche la notifica) ---------- */
+function avvisoLeggi_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('AVVISO') || 'null'); } catch (x) { return null; } }
+function avvisoPubblico_(tt) {
+  var a = avvisoLeggi_(); if (!a || !a.testo) return null;
+  if (a.scade && Date.now() > a.scade) return null;
+  var o = { id: a.id, testo: a.testo };
+  var e = a.ev && (tt || eventi_())[a.ev];
+  if (e && !e.archiviato) { o.ev = e.id; o.r = e.chiave || ''; o.nomeEv = e.nome; }
+  return o;
+}
+function avviso_(p) {
+  var pr = PropertiesService.getScriptProperties();
+  if (p.togli) { pr.deleteProperty('AVVISO'); return { ok: true, avviso: null }; }
+  if (!p.testo) { var c = avvisoLeggi_(); if (c && c.scade && Date.now() > c.scade) c = null; return { ok: true, avviso: c, dispositivi: contaDispositivi_() }; }
+  var testo = String(p.testo).replace(/\s+$/g, '').slice(0, 200);
+  if (!testo.trim()) return { ok: false, errore: 'Scrivi il testo dell\'avviso' };
+  var tt = eventi_(), e = p.ev && tt[p.ev] ? tt[p.ev] : null, ore = Math.max(0, Math.min(24 * 60, +p.ore || 0));
+  var a = { id: Date.now().toString(36), testo: testo, ev: e ? e.id : '', scade: ore ? Date.now() + ore * 36e5 : 0, quando: Date.now(), chi: CHI || '' };
+  pr.setProperty('AVVISO', JSON.stringify(a));
+  var out = { ok: true, avviso: a };
+  if (String(p.notifica) === '1') {
+    try { out.inviati = pushA_(null, '📣 Revved Up Rebels', testo, e ? linkEvento_(e, p) : APP_URL + 'home', e ? imgNotifica_(e) : LOGO_URL).inviati; }
+    catch (x) { var f = erroreFcm_(x); out.pushErr = f.errore; out.fcm = f; }
+  }
   return out;
 }
 function contaDispositivi_() { var sh = foglioDispositivi_(); return Math.max(0, sh.getLastRow() - 1); }

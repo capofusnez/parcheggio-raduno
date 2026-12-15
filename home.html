@@ -102,6 +102,13 @@ a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .rur-big .ev h3{font-size:24px}
 .rur-big .fbtns{grid-template-columns:minmax(0,1fr)!important;display:grid}
 .rur-big .fbtns a{min-width:0}
+.avv{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(135deg,#2a1214,#1b1b1f);border:2px solid var(--red,#e3262f);border-radius:16px;padding:14px 12px 14px 14px;margin-bottom:16px;box-shadow:0 6px 24px #e3262f22}
+.avv[hidden]{display:none}
+.avv>i{font-style:normal;font-size:26px;line-height:1}
+.avv .at{flex:1;min-width:0}
+.avv p{margin:0;font-size:17px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.avv a{display:inline-block;margin-top:8px;color:#fff;background:var(--red,#e3262f);text-decoration:none;font-weight:700;padding:8px 12px;border-radius:10px}
+.avv button{background:none;border:0;color:#aaa;font-size:20px;line-height:1;padding:2px 4px;cursor:pointer;flex:none}
 </style>
 </head>
 <body>
@@ -112,6 +119,7 @@ a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
   <div class="tag">Cars · Friends · Street · Passion — scegli l'evento e iscriviti</div>
 </header>
 <main>
+  <div class="avv" id="avviso" hidden></div>
   <a class="getapp" id="getApp" href="https://play.google.com/store/apps/details?id=it.capofusnez.revveduprebels" target="_blank" rel="noopener" hidden>📱 Scarica l'app da Google Play</a>
   <div id="rurInstalla"></div>
   <div class="notif" id="notifBox" hidden><b>🔔 Vuoi i promemoria dei raduni?</b><span>Ti avvisiamo il giorno prima e 2 ore prima degli eventi a cui sei iscritto, e quando si aprono le iscrizioni.</span>
@@ -146,6 +154,13 @@ const eur=n=>(+n||0).toLocaleString('it-IT',{style:'currency',currency:'EUR',max
 const imgUrl=v=>{v=String(v||'');return v.startsWith('drive:')?'https://drive.google.com/thumbnail?id='+encodeURIComponent(v.slice(6))+'&sz=w1200':/^[\w.\/-]+$/.test(v)?v:''};
 const parse=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?new Date(+m[1],m[2]-1,+m[3]):null};
 function linkEv(e){const app=location.hostname==='localhost';return 'iscrizione'+(app?'.html':'')+'#s='+encodeURIComponent(SCRIPT_ID)+'&e='+encodeURIComponent(e.id)+'&r='+encodeURIComponent(e.r||'')}
+/* avviso scritto dallo staff, in cima alla pagina (si chiude con la X; ricompare quando ne arriva uno nuovo) */
+function mostraAvviso(a){const b=$('avviso');let chiuso='';try{chiuso=localStorage.getItem('rur-avviso.chiuso')||''}catch(x){}
+  if(!a||!a.testo||a.id===chiuso){b.hidden=true;return}
+  const link=a.ev?linkEv({id:a.ev,r:a.r}):'';
+  b.innerHTML=`<i aria-hidden="true">📢</i><div class="at"><p>${esc(a.testo).replace(/\n/g,'<br>')}</p>${link?`<a href="${esc(link)}">${esc(a.nomeEv||'Vai all\'evento')} →</a>`:''}</div><button type="button" aria-label="Chiudi l'avviso">✕</button>`;
+  b.querySelector('button').onclick=()=>{b.hidden=true;try{localStorage.setItem('rur-avviso.chiuso',a.id)}catch(x){}};
+  b.hidden=false}
 /* notifiche (solo app Android) */
 let EVN=[];
 async function notifInit(){const N=window.RURNotif;if(!N||!N.disponibile)return;
@@ -186,7 +201,7 @@ function giaIscritto(lista){let fatte={},dev='';
 async function load(){
   try{
     const r=await fetch('https://script.google.com/macros/s/'+SCRIPT_ID+'/exec?a=pubblici');const j=await r.json();
-    controllaConferme(j.eventi||[]);
+    controllaConferme(j.eventi||[]);mostraAvviso(j.avviso);
     if(!j.ok)throw new Error(j.errore||'errore');
     const oggi=new Date();oggi.setHours(0,0,0,0);
     const ev=j.eventi.slice().sort((a,b)=>(parse(a.data)||9e15)-(parse(b.data)||9e15));
