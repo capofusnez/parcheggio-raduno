@@ -620,7 +620,7 @@ $('gApp').onclick=async()=>{try{const r=await CAP.Plugins.RurInsta.google({clien
   $('gNote').textContent=/cancel|annull/i.test(m)?'Non è andato? Prova dal browser qui sotto.':'Accesso con Google non riuscito ('+m+'): prova dal browser qui sotto.';
   $('gBrowser').hidden=false}};
 $('gBrowser').onclick=async()=>{let pkg='it.capofusnez.revveduprebels';try{pkg=(await CAP.Plugins.App.getInfo()).id||pkg}catch(x){}
-  const u='https://revveduprebels.pages.dev/accedi.html?pkg='+pkg+'&r='+encodeURIComponent(location.hash.replace(/^#/,''));
+  const u='https://revveduprebels.pages.dev/accedi.html?pkg='+pkg+'&r='+encodeURIComponent(String(window.RUR_H||location.hash||'').replace(/^#/,''));   // l'hash dell'evento (la pagina lo toglie dall'indirizzo appena caricata)
   try{await CAP.Plugins.RurInsta.apriBrowser({url:u});$('gNote').textContent='Scegli l\'account nel browser: poi torni qui da solo.'}
   catch(x){$('gNote').textContent='Non riesco ad aprire il browser ('+(x&&x.message||'errore')+')'}};
 $('gEsci').onclick=()=>{store.set('google',null);paintGoogle();try{window.google&&google.accounts.id.disableAutoSelect()}catch(x){}};
