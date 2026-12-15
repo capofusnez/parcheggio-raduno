@@ -3,6 +3,7 @@
   "short_name": "RevvedUpRebels",
   "description": "Check-in, pagamenti, gara scarichi e foto per i raduni Revved Up Rebels.",
   "lang": "it",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

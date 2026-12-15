@@ -9,6 +9,12 @@
 <meta name="theme-color" content="#0b0b0d">
 <title>Iscrizione · Revved Up Rebels</title>
 <link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RevvedUpRebels">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#121214;--card:#1f1f23;--ink:#f3efe9;--mut:#a7a3a0;--line:#34333a;--red:#e3262f;--yel:#ffc21a;--ok:#2fc173;--pic:#4ea0ff;color-scheme:dark}
@@ -280,6 +286,7 @@ dialog.lb .x{z-index:2;position:fixed;top:calc(12px + env(safe-area-inset-top));
 <button class="btn card-ig" id="doneCard" type="button">📸 Crea la card per Instagram</button>
     <button class="btn sec" id="doneMod">Modifica</button>
     <button class="btn sec" id="doneAltra">Iscrivi un'altra auto</button>
+    <div id="rurInstalla" style="margin-top:16px;text-align:left"></div>
   </div>
 
   <div class="card sec" id="secInfo" hidden><h2>Info utili</h2><div class="infotxt" id="infoTxt"></div><a class="mini" id="igBtn" target="_blank" rel="noopener" style="margin-top:12px" hidden></a></div>
@@ -667,5 +674,6 @@ load();
 <script src="deeplink.js"></script>
 <script src="xmas.js"></script>
 <script src="eggs.js"></script>
+<script src="installa.js"></script>
 </body>
 </html>

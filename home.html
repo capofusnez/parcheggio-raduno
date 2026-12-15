@@ -11,6 +11,11 @@
 <meta name="description" content="I raduni di Revved Up Rebels: date, luoghi e iscrizioni.">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RevvedUpRebels">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#121214;--card:#1f1f23;--ink:#f3efe9;--mut:#a7a3a0;--line:#34333a;--red:#e3262f;--ok:#2fc173;color-scheme:dark}
@@ -108,6 +113,7 @@ a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 </header>
 <main>
   <a class="getapp" id="getApp" href="https://play.google.com/store/apps/details?id=it.capofusnez.revveduprebels" target="_blank" rel="noopener" hidden>📱 Scarica l'app da Google Play</a>
+  <div id="rurInstalla"></div>
   <div class="notif" id="notifBox" hidden><b>🔔 Vuoi i promemoria dei raduni?</b><span>Ti avvisiamo il giorno prima e 2 ore prima degli eventi a cui sei iscritto, e quando si aprono le iscrizioni.</span>
     <div class="nb"><button type="button" id="notifSi">Attiva notifiche</button><button type="button" id="notifNo" class="no">No, grazie</button></div></div>
   <nav class="vista" id="vista"><button type="button" id="vFut" class="on">🏁 Prossimi eventi</button><button type="button" id="vPas">🕓 Eventi passati<i id="nPas"></i></button></nav>
@@ -119,7 +125,8 @@ a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
   <nav class="fbtns" aria-label="Altri link">
     <a href="regolamento" id="regLink2"><i>📜</i><span>Regolamento<small>Le regole dei raduni</small></span></a>
     <a href="privacy" id="privLink"><i>🔒</i><span>Privacy<small>Come usiamo i dati</small></span></a>
-    <a href="https://play.google.com/store/apps/details?id=it.capofusnez.revveduprebels" id="appLink" target="_blank" rel="noopener"><i>📱</i><span>App Android<small>Su Google Play</small></span></a>
+    <a href="https://play.google.com/store/apps/details?id=it.capofusnez.revveduprebels" id="appLink" data-solo-android target="_blank" rel="noopener"><i>📱</i><span>App Android<small>Su Google Play</small></span></a>
+    <a href="#" id="iosLink" data-installa-ios hidden><i>🍎</i><span>App iPhone<small>Aggiungi alla Home</small></span></a>
     <a href="./?staff=1" id="staffLink" class="staff"><i>🛠</i><span>Area staff<small>Solo organizzatori</small></span></a>
     <a href="#" id="notifTog" hidden><i>🔔</i><span id="notifTxt">Notifiche<small>Promemoria eventi</small></span></a>
   </nav>
@@ -128,6 +135,7 @@ a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 </footer>
 <script src="versione.js"></script>
 <script src="notifiche.js"></script>
+<script src="installa.js"></script>
 <script>
 {
 // indirizzo dello script Google (Gestisci deployment → URL app web, la parte tra /s/ e /exec)
