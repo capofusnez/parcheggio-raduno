@@ -138,12 +138,33 @@ public class RurInstaPlugin extends Plugin {
         } catch (Exception e) { googleBottone(call, cid, "A:" + e.getClass().getSimpleName() + " " + e.getMessage()); }
     }
 
+    // SHA-1 dei certificati con cui è firmata l'app installata (per confrontarli con i client OAuth su Google Cloud)
+    private String firme() {
+        try {
+            StringBuilder sb = new StringBuilder(getContext().getPackageName()).append(" SHA-1:");
+            android.content.pm.Signature[] sig;
+            if (Build.VERSION.SDK_INT >= 28) {
+                android.content.pm.SigningInfo si = getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), PackageManager.GET_SIGNING_CERTIFICATES).signingInfo;
+                sig = si.hasMultipleSigners() ? si.getApkContentsSigners() : si.getSigningCertificateHistory();
+            } else {
+                sig = getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), PackageManager.GET_SIGNATURES).signatures;
+            }
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-1");
+            for (android.content.pm.Signature x : sig) {
+                byte[] d = md.digest(x.toByteArray()); StringBuilder h = new StringBuilder();
+                for (int i = 0; i < d.length; i++) { if (i > 0) h.append(':'); h.append(String.format("%02X", d[i])); }
+                sb.append(' ').append(h);
+            }
+            return sb.toString();
+        } catch (Exception e) { return "firma ?: " + e.getMessage(); }
+    }
+
     // 2° tentativo: finestra "Accedi con Google" (GetSignInWithGoogleOption)
     private void googleBottone(PluginCall call, String cid, String primo) {
         try {
             GetSignInWithGoogleOption opz = new GetSignInWithGoogleOption.Builder(cid).build();
             chiediGoogle(call, new GetCredentialRequest.Builder().addCredentialOption(opz).build(), null, primo);
-        } catch (Exception e) { call.reject(primo + " | B:" + e.getClass().getSimpleName() + " " + e.getMessage(), "ERRORE"); }
+        } catch (Exception e) { call.reject(primo + " | B:" + e.getClass().getSimpleName() + " " + e.getMessage() + " | " + firme(), "ERRORE"); }
     }
 
     private void chiediGoogle(PluginCall call, GetCredentialRequest req, String cidPerRiprova, String prima) {
@@ -168,7 +189,7 @@ public class RurInstaPlugin extends Plugin {
                     String det = e.getClass().getSimpleName() + " [" + e.getType() + "] " + e.getMessage();
                     // primo metodo fallito (anche con "annullato", che su alcuni telefoni arriva dopo la scelta dell'account): provo il secondo
                     if (cidPerRiprova != null) { googleBottone(call, cidPerRiprova, "A:" + det); return; }
-                    call.reject((prima.isEmpty() ? "" : prima + " | ") + "B:" + det, e.getType());
+                    call.reject((prima.isEmpty() ? "" : prima + " | ") + "B:" + det + " | " + firme(), e.getType());
                 }
             });
     }
