@@ -1,13 +1,10 @@
 # © 2026 Capofusnez Lab per Revved Up Rebels. Tutti i diritti riservati. Vedi il file LICENSE.
-# Costruisce l'APK Android a ogni modifica su main (o a mano: Actions → Build APK → Run workflow)
+# Costruisce l'APK Android SOLO a mano: Actions → Build APK → Run workflow (le modifiche al sito non lo avviano)
 # e lo pubblica nelle Release: si scarica dal telefono con
 # https://github.com/capofusnez/parcheggio-raduno/releases/latest/download/RevvedUpRebels.apk
 name: Build APK
 
 on:
-  push:
-    branches: [main]
-    paths-ignore: ['README.md', 'apps-script/**', 'play/**', '.github/workflows/playstore.yml']
   workflow_dispatch:
 
 permissions:
