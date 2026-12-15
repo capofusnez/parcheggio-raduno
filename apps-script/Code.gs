@@ -279,7 +279,7 @@ function primoEvento_(tutti) {
   return l[0] || tutti[Object.keys(tutti)[0]];
 }
 function pubblico_(e, tutto) {
-  var o = { id: e.id, nome: e.nome, data: e.data || '', ora: e.ora || '', luogo: e.luogo || '', prezzo: +e.prezzo || 0, prezzoScarichi: +e.prezzoScarichi || 0, pag: pagTipo_(e), chiuse: !!e.chiuse, locandina: e.locandina || '',
+  var o = { id: e.id, nome: e.nome, data: e.data || '', ora: e.ora || '', luogo: e.luogo || '', prezzo: +e.prezzo || 0, prezzoScarichi: +e.prezzoScarichi || 0, pag: pagTipo_(e), cassa: e.cassa || '', chiuse: !!e.chiuse, locandina: e.locandina || '',
     info: e.info || '', instagram: e.instagram || '', fotografi: e.fotografi || '', classifica: modoClass_(e), contest: modoContest_(e),
     classificaLive: modoClass_(e) === 'live', votoAttivo: modoContest_(e) === 'voto',
     maxIscritti: +e.maxIscritti || 0, conferma: !!e.conferma, sponsor: Array.isArray(e.sponsor) ? e.sponsor : [], mappa: e.mappa || '', zone: e.zone || '' };
@@ -328,6 +328,11 @@ function finale_(tipo, id, val) {
   pr.setProperty(k, JSON.stringify(val));
 }
 // tipo di ingresso: gratis, donazione libera o quota obbligatoria
+// come si paga all'ingresso (solo se l'evento non è gratuito): testo da mostrare, '' se non specificato
+function cassaTxt_(e) {
+  if (!e || pagTipo_(e) === 'gratis' || !(+e.prezzo || +e.prezzoScarichi)) return '';
+  return e.cassa === 'contanti' ? '💶 Solo contanti: porta i soldi giusti, non c\'è il POS' : e.cassa === 'misto' ? '💶 Si paga in contanti o con carta' : '';
+}
 function pagTipo_(e) { return e.pag || ((+e.prezzo || +e.prezzoScarichi) ? 'donazione' : 'gratis'); }
 function listaEventi_() {
   var t = eventi_();
@@ -369,6 +374,7 @@ function salvaEvento_(p) {
     ['data', 'ora', 'luogo'].forEach(function (k) { if (p[k] !== undefined) e[k] = String(p[k]).slice(0, 120); });
     if (p.prezzo !== undefined) e.prezzo = +p.prezzo || 0;
     if (p.prezzoScarichi !== undefined) e.prezzoScarichi = +p.prezzoScarichi || 0;
+    if (p.cassa !== undefined) e.cassa = /^(contanti|misto)$/.test(String(p.cassa)) ? String(p.cassa) : '';
     if (p.pag !== undefined) { e.pag = /^(gratis|donazione|quota)$/.test(p.pag) ? p.pag : 'donazione'; if (e.pag === 'gratis') { e.prezzo = 0; e.prezzoScarichi = 0; } }
     if (p.chiuse !== undefined) e.chiuse = String(p.chiuse) === '1';
     if (p.info !== undefined) e.info = String(p.info).slice(0, 2000);
@@ -1601,6 +1607,7 @@ function mailPassHtml_(ps, e) {
     '<div style="font-size:22px;font-weight:bold;color:#ffffff">' + escMail_(ps.nome) + '</div>' +
     '<div style="font-size:15px;color:#bdb8b2;margin-top:2px">' + escMail_([ps.auto, ps.targa].filter(String).join(' · ')) + '</div>' +
     ((ps.scarichi || ps.foto) ? '<div style="margin-top:10px">' + (ps.scarichi ? tag('Gara scarichi', '#e3262f') : '') + (ps.foto ? tag('Foto', '#2f7bf2') : '') + '</div>' : '') +
+    (cassaTxt_(e) ? '<div style="margin-top:14px;padding:10px 12px;border-radius:12px;background:#2a2410;border:1px solid #e0b23a;color:#ffe08a;font-size:15px;font-weight:bold">' + escMail_(cassaTxt_(e)) + '</div>' : '') +
     '<div style="font-size:14px;color:#d8d3cc;line-height:1.5;margin-top:16px">Mostra questo QR allo staff all\'ingresso.<br>Fai uno <b>screenshot</b> di questa mail: così lo hai anche senza campo.</div>' +
     '<div style="font-size:13px;color:#8d8882;margin-top:16px">Ci vediamo al raduno! 🔥<br>#REVVEDUPREBELS</div>' +
     '</td></tr></table>' +
