@@ -602,7 +602,7 @@ async function call(p){if(conn&&conn.s==='DEMO')return demoCall(p);const r=await
 async function allinea(){if(!conn||conn.s==='DEMO'||conn.s===SCRIPT_PRINC)return;
   try{const r=await fetch('https://script.google.com/macros/s/'+SCRIPT_PRINC+'/exec?'+new URLSearchParams({k:conn.k,a:'list'}));const j=await r.json();
     if(j.ok){conn={s:SCRIPT_PRINC,k:conn.k};store.set('conn',conn);refresh()}}catch(e){}}
-function show(){const ok=!!conn;$('setup').style.display=ok?'none':'flex';$('app').style.display=ok?'':'none';if(ok){applyRuolo();if(!rows.length)iniziaCarica();setMode(mode);refresh();allinea()}}
+function show(){const ok=!!conn;$('setup').style.display=ok?'none':'flex';$('app').style.display=ok?'':'none';if(ok){applyRuolo();if(!rows.length)iniziaCarica();setMode(mode);refresh();allinea();segnaRuoloDev()}}
 const SCRIPT_PRINC='AKfycbz-Q4GlKzT-QYmIGru35uSHpVuMGJeiG0xIyWWU_o-a_0ZrF9yahoI6KRzVVliZexwD';
 $('linkGo').onclick=async()=>{const v=$('linkIn').value.trim();
   // si può incollare anche solo la chiave (es. il valore CHIAVE preso dalle Proprietà dello script)
@@ -991,6 +991,14 @@ $('lsClose').onclick=()=>$('dList').close();
 $('lsCopy').onclick=()=>listaCur&&copy(listaCur.t.toUpperCase()+' – '+(cfg.nome||'')+'\n'+listaCur.txt,'Lista copiata: incollala dove vuoi');
 $('lsShare').onclick=async()=>{if(!listaCur)return;const t=listaCur.t.toUpperCase()+' – '+(cfg.nome||'')+'\n'+listaCur.txt;
   try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e.name==='AbortError')return}copy(t,'Lista copiata: incollala su WhatsApp')};
+function segnaRuoloDev(){try{
+  if(!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()))return;
+  if(ruolo!=='admin'&&ruolo!=='ingresso')return;if(!conn||conn.s==='DEMO')return;
+  let dev='';try{dev=JSON.parse(localStorage.getItem('rur-iscr.dev')||'""')}catch(x){}
+  if(!dev){dev=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'');try{localStorage.setItem('rur-iscr.dev',JSON.stringify(dev))}catch(x){}}
+  if(window.RURNotif&&RURNotif.riregistra)RURNotif.riregistra();   // assicura il token push, senza chiedere il permesso
+  fetch(api({a:'ruoloDev',dev:dev})).catch(()=>{});
+}catch(x){}}
 $('logout').onclick=()=>{['conn','rows','queue','ev','eventi','ruolo','chiavi'].forEach(store.del);ruolo='admin';chiavi=null;conn=null;rows=[];queue=[];$('dMenu').close();show()};
 
 /* ---------- eventi ---------- */
@@ -1289,6 +1297,7 @@ show();
 </script>
 <script src="card.js"></script>
 <script src="deeplink.js"></script>
+<script src="notifiche.js"></script>
 <script src="xmas.js"></script>
 <script src="eggs.js"></script>
 </body>

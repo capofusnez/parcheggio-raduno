@@ -195,6 +195,7 @@ function gestisci_(p) {
     if (!ruolo) return { ok: false, errore: 'chiave' };
     RUOLO = ruolo;
     var admin = ruolo === 'admin';
+    if (p.a === 'ruoloDev') return ruoloDev_(p, ruolo);
     if (p.a === 'evento') return admin ? salvaEvento_(p) : { ok: false, errore: 'permesso' };
     if (p.a === 'elimina') return admin ? eliminaEvento_(p) : { ok: false, errore: 'permesso' };
     if (p.a === 'voti') { var tv = eventi_(); CUR_EV = tv[String(p.e || '')] || primoEvento_(tv); return admin ? risultatiVoto_() : { ok: false, errore: 'permesso' }; }
@@ -614,6 +615,7 @@ function telPulito_(v) { var x = String(v || '').replace(/[\s.\-\/()]/g, ''); re
 
 // iscrizione fatta dal partecipante con la pagina pubblica
 function iscrivi_(p) {
+  var risultato, avvisa = null;
   var t = function (k, n) { return String(p[k] || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n || 120); };
   var nome = t('nome'), auto = t('auto'), targa = t('targa', 20).toUpperCase().replace(/\s+/g, '');
   if (!nome || !auto || !targa) return { ok: false, errore: 'Mancano nome, auto o targa' };
@@ -692,9 +694,15 @@ function iscrivi_(p) {
     }
     var ps = passDi_(r, m);
     if (ps.attesa) ps.posizione = posizioneAttesa_(String(r[m.id]));
-    return { ok: true, aggiornata: riga > 0, fotoNonSalvata: fotoErr, id: String(r[m.id]), pass: ps, attesa: !!ps.attesa, daConfermare: !!ps.daConfermare,
+    if (riga < 0) avvisa = { nome: nome, auto: auto, targa: targa, stato: String(r[m.stato] || '') };   // iscrizione nuova: lo segnalo allo staff
+    risultato = { ok: true, aggiornata: riga > 0, fotoNonSalvata: fotoErr, id: String(r[m.id]), pass: ps, attesa: !!ps.attesa, daConfermare: !!ps.daConfermare,
       fotoId: fotoId_(fotoUrl || (m.fotoAuto >= 0 ? r[m.fotoAuto] : '')) };
   } finally { lock.releaseLock(); }
+  if (avvisa) try {
+    var coda = avvisa.stato === 'DA_CONFERMARE' ? ' — da valutare' : avvisa.stato === 'ATTESA' ? ' — lista d\'attesa' : '';
+    pushStaff_('📝 Nuova iscrizione · ' + CUR_EV.nome, avvisa.nome + ' · ' + avvisa.auto + ' (' + avvisa.targa + ')' + coda, APP_URL + 'home');
+  } catch (x) {}
+  return risultato;
 }
 
 // la pagina di iscrizione chiede se una targa è già iscritta a questo evento (non rivela altri dati)
@@ -1704,7 +1712,7 @@ function linkEvento_(e, p) {
 }
 function foglioDispositivi_() {
   var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName('Dispositivi');
-  if (!sh) { sh = ss.insertSheet('Dispositivi'); sh.getRange(1, 1, 1, 4).setValues([['Dispositivo', 'Token', 'App', 'Aggiornato']]).setFontWeight('bold'); sh.hideSheet(); }
+  if (!sh) { sh = ss.insertSheet('Dispositivi'); sh.getRange(1, 1, 1, 5).setValues([['Dispositivo', 'Token', 'App', 'Aggiornato', 'Ruolo']]).setFontWeight('bold'); sh.hideSheet(); }
   return sh;
 }
 // il telefono manda il suo indirizzo per le notifiche (uno per dispositivo)
@@ -1722,6 +1730,26 @@ function salvaToken_(p) {
     via.reverse().forEach(function (x) { sh.deleteRow(x); });   // stesso token su un vecchio dispositivo
     return { ok: true };
   } finally { lock.releaseLock(); }
+}
+// segna che un dispositivo è dello staff (admin/ingresso), così riceve l'avviso di nuova iscrizione
+function ruoloDev_(p, ruolo) {
+  var dev = devPulito_(p); if (!dev) return { ok: false, errore: 'dati' };
+  var r = (ruolo === 'admin' || ruolo === 'ingresso') ? ruolo : '';
+  var lock = LockService.getScriptLock(); if (!lock.tryLock(10000)) return { ok: true };
+  try {
+    var sh = foglioDispositivi_(), last = sh.getLastRow(), riga = -1;
+    if (last >= 2) { var col = sh.getRange(2, 1, last - 1, 1).getValues(); for (var i = 0; i < col.length; i++) if (String(col[i][0]) === dev) { riga = i + 2; break; } }
+    if (riga > 0) sh.getRange(riga, 5).setValue(r);
+    else sh.appendRow([dev, '', 'android', new Date(), r]);   // il token arriverà quando il telefono si registra
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+// avvisa solo i telefoni dello staff (admin e ingresso)
+function pushStaff_(titolo, testo, url) {
+  var sh = foglioDispositivi_(), last = sh.getLastRow(); if (last < 2) return;
+  var v = sh.getRange(2, 1, last - 1, 5).getValues(), devs = [];
+  v.forEach(function (r) { if (r[1] && (r[4] === 'admin' || r[4] === 'ingresso')) devs.push(String(r[0])); });
+  if (devs.length) pushA_(devs, titolo, testo, url, LOGO_URL);
 }
 // manda una notifica ai dispositivi indicati (o a tutti con devs = null); toglie i token non più validi
 // immagine a colori della notifica: la locandina dell'evento se c'è, altrimenti il logo
