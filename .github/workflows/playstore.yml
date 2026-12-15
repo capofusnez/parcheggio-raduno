@@ -98,13 +98,35 @@ jobs:
                   }
               }
               buildTypes {
-                  release { signingConfig signingConfigs.upload; minifyEnabled false }
+                  release {
+                      signingConfig signingConfigs.upload
+                      minifyEnabled true          // R8: ottimizza e offusca il codice (richiesto da Google Play)
+                      shrinkResources true
+                      proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+                  }
               }
           }
           GRADLE
+          # regole: tieni le classi che la pagina chiama per nome (plugin Capacitor e il nostro RurInsta)
+          cat >> app/proguard-rules.pro <<'RULES'
+          -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,Exceptions
+          -keep class it.capofusnez.** { *; }
+          -keep class com.getcapacitor.** { *; }
+          -keep class com.capacitorjs.plugins.** { *; }
+          -keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }
+          -keepclassmembers class * { @com.getcapacitor.PluginMethod public <methods>; @android.webkit.JavascriptInterface <methods>; }
+          -if class androidx.credentials.CredentialManager
+          -keep class androidx.credentials.playservices.** { *; }
+          -keep class com.google.android.libraries.identity.googleid.** { *; }
+          -dontwarn com.google.errorprone.annotations.**
+          -dontwarn javax.annotation.**
+          RULES
+          sed -i 's/^          //' app/proguard-rules.pro
+          tail -n 14 app/proguard-rules.pro
           chmod +x gradlew
           ./gradlew bundleRelease --no-daemon
           cp app/build/outputs/bundle/release/app-release.aab ../../RevvedUpRebels.aab
+          cp app/build/outputs/mapping/release/mapping.txt ../../mapping.txt 2>/dev/null || true
           rm -f "$RUNNER_TEMP/upload.jks"
 
       - name: Pubblica il file (release non "latest", per non toccare il link dell'APK)
@@ -112,4 +134,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="play-${{ github.run_number }}"
-          gh release create "$TAG" RevvedUpRebels.aab --target "$GITHUB_SHA" --title "Play Store $TAG" --notes "Pacchetto AAB da caricare nella Play Console." --latest=false --prerelease
+          gh release create "$TAG" RevvedUpRebels.aab $(ls mapping.txt 2>/dev/null) --target "$GITHUB_SHA" --title "Play Store $TAG" --notes "Pacchetto AAB da caricare nella Play Console." --latest=false --prerelease
