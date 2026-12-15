@@ -135,27 +135,6 @@ public class RurInstaPlugin extends Plugin {
         metodo(call, cid, true, "", fatto);
     }
 
-    // SHA-1 dei certificati con cui è firmata l'app installata (per confrontarli con i client OAuth su Google Cloud)
-    private String firme() {
-        try {
-            StringBuilder sb = new StringBuilder(getContext().getPackageName()).append(" SHA-1:");
-            android.content.pm.Signature[] sig;
-            if (Build.VERSION.SDK_INT >= 28) {
-                android.content.pm.SigningInfo si = getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), PackageManager.GET_SIGNING_CERTIFICATES).signingInfo;
-                sig = si.hasMultipleSigners() ? si.getApkContentsSigners() : si.getSigningCertificateHistory();
-            } else {
-                sig = getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), PackageManager.GET_SIGNATURES).signatures;
-            }
-            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-1");
-            for (android.content.pm.Signature x : sig) {
-                byte[] d = md.digest(x.toByteArray()); StringBuilder h = new StringBuilder();
-                for (int i = 0; i < d.length; i++) { if (i > 0) h.append(':'); h.append(String.format("%02X", d[i])); }
-                sb.append(' ').append(h);
-            }
-            return sb.toString();
-        } catch (Exception e) { return "firma ?: " + e.getMessage(); }
-    }
-
     private GetCredentialRequest richiesta(String cid, boolean finestra) {
         if (finestra) return new GetCredentialRequest.Builder().addCredentialOption(new GetSignInWithGoogleOption.Builder(cid).build()).build();
         return new GetCredentialRequest.Builder().addCredentialOption(new GetGoogleIdOption.Builder()
@@ -208,7 +187,7 @@ public class RurInstaPlugin extends Plugin {
         if (fatto[0]) return;
         if (eraFinestra) { metodo(call, cid, false, finora + " | ", fatto); return; }
         fatto[0] = true;
-        call.reject(finora + " | " + firme(), "GOOGLE");
+        call.reject(finora, "GOOGLE");
     }
 
 }

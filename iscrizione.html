@@ -620,9 +620,9 @@ async function entraGoogle(idToken){
   paintGoogle();toastConf('Accesso con Google fatto ✓')}
 $('gApp').onclick=async()=>{$('gNote').textContent='Accesso con Google in corso…';try{const r=await Promise.race([CAP.Plugins.RurInsta.google({clientId:G_CLIENT}),new Promise((_,no)=>setTimeout(()=>no(new Error('nessuna risposta da Google in 50 s')),50000))]);await entraGoogle(r.idToken)}catch(x){
   // piano B: se l'accesso di Android non va (su alcuni telefoni dice "annullato" anche dopo aver scelto l'account) si passa dal browser
-  // mostro l'errore completo di Android (serve per capire perché l'accesso nell'app non va)
-  const m=String(x&&x.message||x||'').trim().slice(0,700);
-  $('gNote').innerHTML='Accesso con Google non riuscito: prova dal browser qui sotto.<br><small style="opacity:.75;user-select:text;word-break:break-word">Dettaglio: '+escH(m)+'</small>';
+  // annullato dall'utente: nessun messaggio; altrimenti si propone l'accesso dal browser
+  const m=String(x&&x.message||x||'');
+  $('gNote').textContent=/USER_CANCELED|cancel/i.test(m)&&!/reauth/i.test(m)?'':'Accesso con Google non riuscito: prova dal browser qui sotto.';
   $('gBrowser').hidden=false}};
 $('gBrowser').onclick=async()=>{let pkg='it.capofusnez.revveduprebels';try{pkg=(await CAP.Plugins.App.getInfo()).id||pkg}catch(x){}
   const u='https://revveduprebels.pages.dev/accedi.html?pkg='+pkg+'&r='+encodeURIComponent(String(window.RUR_H||location.hash||'').replace(/^#/,''));   // l'hash dell'evento (la pagina lo toglie dall'indirizzo appena caricata)
