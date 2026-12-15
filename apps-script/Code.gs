@@ -986,17 +986,61 @@ function logoSponsor_(p) {
 }
 
 /* ---------- statistiche (solo amministratore) ---------- */
+var MARCHE_ = { 'abarth': 'Abarth', 'alfa': 'Alfa Romeo', 'alfaromeo': 'Alfa Romeo', 'aston': 'Aston Martin', 'audi': 'Audi', 'bentley': 'Bentley', 'bmw': 'BMW',
+  'byd': 'BYD', 'cadillac': 'Cadillac', 'chevrolet': 'Chevrolet', 'chevy': 'Chevrolet', 'chrysler': 'Chrysler', 'citroen': 'Citroën', 'citroën': 'Citroën', 'cupra': 'Cupra',
+  'dacia': 'Dacia', 'daihatsu': 'Daihatsu', 'dodge': 'Dodge', 'ds': 'DS', 'ferrari': 'Ferrari', 'fiat': 'Fiat', 'ford': 'Ford', 'honda': 'Honda', 'hyundai': 'Hyundai',
+  'infiniti': 'Infiniti', 'jaguar': 'Jaguar', 'jeep': 'Jeep', 'kia': 'Kia', 'lada': 'Lada', 'lamborghini': 'Lamborghini', 'lancia': 'Lancia', 'land': 'Land Rover', 'landrover': 'Land Rover',
+  'lexus': 'Lexus', 'lotus': 'Lotus', 'maserati': 'Maserati', 'mazda': 'Mazda', 'mclaren': 'McLaren', 'mercedes': 'Mercedes', 'merc': 'Mercedes', 'mercedesbenz': 'Mercedes', 'benz': 'Mercedes',
+  'mg': 'MG', 'mini': 'Mini', 'mitsubishi': 'Mitsubishi', 'nissan': 'Nissan', 'opel': 'Opel', 'vauxhall': 'Opel', 'peugeot': 'Peugeot', 'porsche': 'Porsche', 'renault': 'Renault',
+  'rover': 'Rover', 'saab': 'Saab', 'seat': 'Seat', 'skoda': 'Skoda', 'škoda': 'Skoda', 'smart': 'Smart', 'subaru': 'Subaru', 'suzuki': 'Suzuki', 'tesla': 'Tesla', 'toyota': 'Toyota',
+  'volkswagen': 'Volkswagen', 'vw': 'Volkswagen', 'wolkswagen': 'Volkswagen', 'volvo': 'Volvo', 'polestar': 'Polestar', 'genesis': 'Genesis', 'ssangyong': 'SsangYong', 'alpine': 'Alpine' };
+// modelli scritti senza la marca (es. "Golf 7 GTI") → marca
+var MODELLI_ = {
+  'Volkswagen': 'golf gti polo scirocco passat tiguan touareg tcross t-roc troc arteon up lupo corrado jetta bora beetle maggiolino maggiolone sharan touran caddy transporter multivan id3 id.3 id4 id.4 amarok vento fox',
+  'Fiat': 'punto panda 500 500x 500l uno tipo bravo stilo croma multipla doblo doblò ducato seicento 600 cinquecento coupe barchetta grandepunto grande',
+  'Abarth': '595 695 124',
+  'Renault': 'clio megane mégane twingo captur kadjar scenic espace laguna kangoo zoe arkana austral',
+  'Peugeot': '106 107 108 205 206 207 208 306 307 308 406 407 508 2008 3008 5008 rcz',
+  'Citroën': 'saxo c1 c2 c3 c4 c5 ds3 xsara berlingo picasso',
+  'Opel': 'corsa astra insignia vectra zafira meriva mokka adam calibra tigra kadett',
+  'Ford': 'fiesta focus mustang puma kuga mondeo ka ranger raptor escort sierra capri gt',
+  'Alfa Romeo': 'giulia giulietta mito stelvio tonale brera 147 156 159 166 gt 4c 33 75 155 spider',
+  'Lancia': 'ypsilon delta musa thema lybra kappa fulvia stratos',
+  'BMW': 'serie m1 m2 m3 m4 m5 m6 m8 x1 x2 x3 x4 x5 x6 x7 z3 z4 z8 i3 i4 i8 116 118 120 125 130 135 316 318 320 325 328 330 335 340 520 525 530 535 540 545 550',
+  'Audi': 'a1 a2 a3 a4 a5 a6 a7 a8 q2 q3 q5 q7 q8 tt tts ttrs r8 s1 s3 s4 s5 s6 s8 rs3 rs4 rs5 rs6 rs7 rsq3 etron e-tron',
+  'Mercedes': 'classe amg cla cls glc gle gla glb gls slk sl clk sls',
+  'Mazda': 'rx7 rx-7 rx8 rx-8 mx5 mx-5 miata mx3 cx3 cx-3 cx5 cx-5 cx30 cx-30 mazda2 mazda3 mazda6 rx',
+  'Honda': 'civic accord jazz crv cr-v hrv hr-v s2000 integra prelude nsx crx cr-x',
+  'Toyota': 'yaris corolla supra gt86 gr86 celica mr2 chr c-hr rav4 auris aygo prius hilux',
+  'Nissan': 'skyline gtr gt-r 350z 370z silvia micra juke qashqai navara',
+  'Subaru': 'impreza wrx sti brz forester legacy',
+  'Mitsubishi': 'lancer evo evolution colt pajero',
+  'Seat': 'ibiza leon león arona ateca tarraco cordoba altea mii',
+  'Cupra': 'formentor born',
+  'Skoda': 'octavia fabia superb kodiaq karoq kamiq scala',
+  'Porsche': '911 cayenne macan panamera boxster cayman taycan 944 964 993 996 997 991 992',
+  'Mini': 'cooper countryman clubman',
+  'Hyundai': 'i10 i20 i30 tucson kona ioniq santa veloster',
+  'Kia': 'picanto rio ceed sportage stinger niro sorento',
+  'Suzuki': 'swift jimny vitara ignis',
+  'Dacia': 'sandero duster logan spring jogger',
+  'Jeep': 'renegade compass wrangler cherokee',
+  'Tesla': 'model',
+  'Volvo': 'xc40 xc60 xc90 v40 v60 v70 v90 s60'
+};
+var MODELLO_A_MARCA_ = null;
 function marca_(auto) {
-  var a = String(auto || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  var a = String(auto || '').trim().toLowerCase().replace(/[(),;\/]+/g, ' ').replace(/\s+/g, ' ');
   if (!a) return '';
-  var alias = { vw: 'Volkswagen', volkswagen: 'Volkswagen', bmw: 'BMW', mercedes: 'Mercedes', 'mercedes-benz': 'Mercedes', alfa: 'Alfa Romeo', 'alfa romeo': 'Alfa Romeo',
-    land: 'Land Rover', 'land rover': 'Land Rover', mini: 'Mini', ds: 'DS', mg: 'MG', vauxhall: 'Opel', seat: 'Seat', cupra: 'Cupra', skoda: 'Skoda', 'škoda': 'Skoda' };
-  if (/^alfa/.test(a)) return 'Alfa Romeo';
-  if (/^land rover/.test(a)) return 'Land Rover';
-  if (/^mercedes|^merc /.test(a)) return 'Mercedes';
-  var p = a.split(/[ \-]/)[0];
-  if (alias[p]) return alias[p];
-  return p.charAt(0).toUpperCase() + p.slice(1);
+  if (/^alfa ?romeo|^alfa\b/.test(a)) return 'Alfa Romeo';
+  if (/^land ?rover/.test(a)) return 'Land Rover';
+  if (/^aston ?martin/.test(a)) return 'Aston Martin';
+  if (/^mercedes|^merc\b/.test(a)) return 'Mercedes';
+  var parole = a.split(' '), i, w;
+  for (i = 0; i < parole.length; i++) { w = parole[i].replace(/[^\wÀ-ſ-]/g, ''); if (MARCHE_[w]) return MARCHE_[w]; if (MARCHE_[w.replace(/-/g, '')]) return MARCHE_[w.replace(/-/g, '')]; }
+  if (!MODELLO_A_MARCA_) { MODELLO_A_MARCA_ = {}; Object.keys(MODELLI_).forEach(function (m) { MODELLI_[m].split(' ').forEach(function (x) { if (!MODELLO_A_MARCA_[x]) MODELLO_A_MARCA_[x] = m; }); }); }
+  for (i = 0; i < parole.length; i++) { w = parole[i].replace(/[^\wÀ-ſ.-]/g, ''); if (MODELLO_A_MARCA_[w]) return MODELLO_A_MARCA_[w]; if (MODELLO_A_MARCA_[w.replace(/-/g, '')]) return MODELLO_A_MARCA_[w.replace(/-/g, '')]; }
+  return 'Altro';
 }
 function statistiche_() {
   var tutti = eventi_(), ss = SpreadsheetApp.getActive(), eventi = [], marche = {}, persone = {};
