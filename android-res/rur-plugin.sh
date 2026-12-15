@@ -23,7 +23,7 @@ public class MainActivity extends BridgeActivity {
 JAVA
 # Instagram deve essere "visibile" all'app (Android 11+)
 grep -q 'com.instagram.android' app/src/main/AndroidManifest.xml || \
-  sed -i 's#</manifest>#    <queries>\n        <package android:name="com.instagram.android" />\n    </queries>\n</manifest>#' app/src/main/AndroidManifest.xml
+  sed -i 's#</manifest>#    <queries>\n        <package android:name="com.instagram.android" />\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <category android:name="android.intent.category.BROWSABLE" />\n            <data android:scheme="https" />\n        </intent>\n    </queries>\n</manifest>#' app/src/main/AndroidManifest.xml
 # il FileProvider di Capacitor deve poter condividere la cache
 grep -q 'cache-path' app/src/main/res/xml/file_paths.xml || \
   sed -i 's#</paths>#    <cache-path name="rur_cache" path="." />\n</paths>#' app/src/main/res/xml/file_paths.xml

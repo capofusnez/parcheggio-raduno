@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!-- © 2026 Capofusnez Lab per Revved Up Rebels. Tutti i diritti riservati. Vedi il file LICENSE. -->
+<!-- Accesso con Google aperto dall'app nel browser del telefono (piano B): dopo la scelta dell'account torna nell'app con il token -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d">
+<meta name="robots" content="noindex">
+<title>Revved Up Rebels · Accedi con Google</title>
+<link rel="icon" href="icon-192.png">
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;box-sizing:border-box;
+    background:#0b0b0d;color:#f3efe9;font:17px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center}
+  img.logo{width:150px;height:auto}
+  h1{margin:0;font-size:24px}
+  p{margin:0;color:#b9b4ad;max-width:340px}
+  #gWeb{min-height:44px;display:flex;justify-content:center;color-scheme:light;border-radius:12px;overflow:hidden}
+  a.torna{display:inline-block;background:#e3262f;color:#fff;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px;font-size:18px}
+  .err{color:#ff8a80}
+  footer{position:fixed;bottom:12px;left:0;right:0;font-size:12px;color:#666}
+</style>
+</head>
+<body>
+<img class="logo" src="logo-rur.png" alt="Revved Up Rebels">
+<h1 id="tit">Accedi con Google</h1>
+<p id="txt">Scegli il tuo account: poi torni nell'app Revved Up Rebels.</p>
+<div id="gWeb"></div>
+<a class="torna" id="torna" hidden>Torna all'app</a>
+<footer>© 2026 Capofusnez Lab per Revved Up Rebels · Tutti i diritti riservati</footer>
+<script>
+(function(){
+  var G_CLIENT='1056161009777-29mmgjitbhm2ip938t479nqs9ijmr806.apps.googleusercontent.com';
+  var q=new URLSearchParams(location.search);
+  var pkg=/^it\.capofusnez\.(revveduprebels|parcheggioraduno)$/.test(q.get('pkg')||'')?q.get('pkg'):'it.capofusnez.revveduprebels';
+  var r=String(q.get('r')||'').slice(0,500);
+  function $(id){return document.getElementById(id)}
+  function ok(token){
+    // il link torna nell'app (package indicato), che apre la pagina di iscrizione con il token
+    var path='/iscrizione?gt='+encodeURIComponent(token)+(r?'&h='+encodeURIComponent(r):'');
+    var intent='intent://revveduprebels.pages.dev'+path+'#Intent;scheme=https;package='+pkg+';end';
+    $('gWeb').hidden=true;$('tit').textContent='Fatto ✓';$('txt').textContent='Accesso riuscito. Se l\'app non si apre da sola, tocca qui sotto.';
+    var a=$('torna');a.href=intent;a.hidden=false;
+    setTimeout(function(){location.href=intent},150);
+  }
+  var s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;
+  s.onload=function(){try{
+    google.accounts.id.initialize({client_id:G_CLIENT,callback:function(res){ok(res.credential)},ux_mode:'popup'});
+    google.accounts.id.renderButton($('gWeb'),{theme:'outline',size:'large',shape:'rectangular',text:'continue_with',locale:'it',width:300});
+    google.accounts.id.prompt();
+  }catch(e){$('txt').className='err';$('txt').textContent='Google non risponde: riprova tra poco.'}};
+  s.onerror=function(){$('txt').className='err';$('txt').textContent='Non riesco a raggiungere Google: controlla la connessione.'};
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

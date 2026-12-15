@@ -6,6 +6,8 @@ import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
@@ -104,6 +106,25 @@ public class RurInstaPlugin extends Plugin {
     }
 
     // accesso con Google (facoltativo): restituisce l'ID token che il server verifica
+    @PluginMethod
+    public void apriBrowser(PluginCall call) {
+        String url = call.getString("url", "");
+        if (!url.startsWith("https://")) { call.reject("link non valido", "DATI"); return; }
+        try {
+            PackageManager pm = getContext().getPackageManager();
+            ResolveInfo ri = pm.resolveActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/")), PackageManager.MATCH_DEFAULT_ONLY);
+            String pkg = ri != null && ri.activityInfo != null ? ri.activityInfo.packageName : null;
+            if (pkg == null || "android".equals(pkg)) pkg = "com.android.chrome";
+            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            i.addCategory(Intent.CATEGORY_BROWSABLE);
+            i.setPackage(pkg);   // forza il browser: altrimenti il link del sito riaprirebbe l'app
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try { getContext().startActivity(i); }
+            catch (ActivityNotFoundException e) { i.setPackage(null); getContext().startActivity(i); }
+            call.resolve();
+        } catch (Exception e) { call.reject(String.valueOf(e.getMessage()), "ERRORE"); }
+    }
+
     @PluginMethod
     public void google(PluginCall call) {
         String cid = call.getString("clientId", "");

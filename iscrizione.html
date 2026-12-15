@@ -236,7 +236,7 @@ dialog.lb .x{z-index:2;position:fixed;top:calc(12px + env(safe-area-inset-top));
     <div class="card">
       <h2>I tuoi dati</h2>
       <div class="gbox" id="gBox" hidden>
-        <div id="gWeb"></div><button type="button" class="gbtn" id="gApp" hidden>🔑 Accedi con Google</button>
+        <div id="gWeb"></div><button type="button" class="gbtn" id="gApp" hidden>🔑 Accedi con Google</button><button type="button" class="gbtn" id="gBrowser" hidden style="margin-top:8px">🌐 Accedi con Google dal browser</button>
         <div class="note" id="gNote">Facoltativo: accedi e ritrovi i tuoi pass su qualsiasi telefono.</div>
       </div>
       <div class="gok" id="gOk" hidden><img id="gFoto" alt=""><span>Accesso con Google<br><b id="gMail"></b></span><button type="button" id="gEsci">Esci</button></div>
@@ -614,7 +614,15 @@ async function entraGoogle(idToken){
     try{const c=await get({a:'controlla',dev:DEV});if(c.pass&&c.pass.length){renderPasses(c.pass);if(c.ultimo&&!$('nome').value.trim())$('nome').value=c.ultimo.nome||''}}catch(x){}
     if(window.RURNotif&&RURNotif.riregistra)RURNotif.riregistra()}
   paintGoogle();toastConf('Accesso con Google fatto ✓')}
-$('gApp').onclick=async()=>{try{const r=await CAP.Plugins.RurInsta.google({clientId:G_CLIENT});await entraGoogle(r.idToken)}catch(x){if(!/cancel|annull/i.test(String(x&&(x.code||x.message))))$('gNote').textContent='Accesso con Google non riuscito ('+String((x&&(x.code||''))+' '+(x&&x.message||'')).trim().slice(0,140)+')'}};
+$('gApp').onclick=async()=>{try{const r=await CAP.Plugins.RurInsta.google({clientId:G_CLIENT});await entraGoogle(r.idToken)}catch(x){
+  // piano B: se l'accesso di Android non va (su alcuni telefoni dice "annullato" anche dopo aver scelto l'account) si passa dal browser
+  const m=String((x&&(x.code||''))+' '+(x&&x.message||'')).trim().slice(0,140);
+  $('gNote').textContent=/cancel|annull/i.test(m)?'Non è andato? Prova dal browser qui sotto.':'Accesso con Google non riuscito ('+m+'): prova dal browser qui sotto.';
+  $('gBrowser').hidden=false}};
+$('gBrowser').onclick=async()=>{let pkg='it.capofusnez.revveduprebels';try{pkg=(await CAP.Plugins.App.getInfo()).id||pkg}catch(x){}
+  const u='https://revveduprebels.pages.dev/accedi.html?pkg='+pkg+'&r='+encodeURIComponent(location.hash.replace(/^#/,''));
+  try{await CAP.Plugins.RurInsta.apriBrowser({url:u});$('gNote').textContent='Scegli l\'account nel browser: poi torni qui da solo.'}
+  catch(x){$('gNote').textContent='Non riesco ad aprire il browser ('+(x&&x.message||'errore')+')'}};
 $('gEsci').onclick=()=>{store.set('google',null);paintGoogle();try{window.google&&google.accounts.id.disableAutoSelect()}catch(x){}};
 function avviaGoogle(){paintGoogle();
   if(NATIVO){$('gApp').hidden=!G_APP;$('gWeb').hidden=true;return}
@@ -623,6 +631,8 @@ function avviaGoogle(){paintGoogle();
     google.accounts.id.renderButton($('gWeb'),{theme:'outline',size:'large',shape:'rectangular',text:'continue_with',locale:'it',width:Math.min(360,$('gBox').clientWidth||320)})}catch(x){$('gBox').hidden=true}};
   s.onerror=()=>{$('gBox').hidden=true};document.head.appendChild(s)}
 avviaGoogle();
+// ritorno dal browser (piano B): l'app riapre questa pagina con il token di Google
+{const gt=new URLSearchParams(location.search).get('gt');if(gt){history.replaceState(null,'',location.pathname+location.hash);entraGoogle(gt)}}
 /* ---------- tessera, feedback e foto della serata ---------- */
 const oggiISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const giornoArrivato=()=>!/^\d{4}-\d{2}-\d{2}/.test(EV&&EV.data||'')||oggiISO()>=EV.data.slice(0,10);
