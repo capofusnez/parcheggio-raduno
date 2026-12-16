@@ -5,6 +5,8 @@
 <script>window.RUR_H=location.hash</script>
 <meta charset="utf-8">
 <script src="access.js"></script>
+<script src="i18n-dati.js"></script>
+<script src="i18n.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0d">
 <title>Iscrizione · Revved Up Rebels</title>
@@ -177,9 +179,9 @@ dialog.lb .x{z-index:2;position:fixed;top:calc(12px + env(safe-area-inset-top));
 <body>
 <header>
   <button type="button" class="rur-aa" data-aa aria-label="Dimensione del testo">Aa</button>
-  <a class="backbtn" id="backBtn" href="home" aria-label="Torna agli eventi">←<span> Eventi</span></a>
+  <a class="backbtn" id="backBtn" href="home" aria-label="Torna agli eventi">←<span data-t="i_eventi"> Eventi</span></a>
   <img class="logo" src="logo-rur.png" alt="Revved Up Rebels">
-  <h1 id="evNome">Iscrizione</h1>
+  <h1 id="evNome" data-t="i_h1">Iscrizione</h1>
   <div class="when" id="evWhen"></div>
   <span class="price" id="evPrice" hidden></span><span class="cassa" id="evCassa" hidden></span>
   <div class="posti" id="evPosti" hidden></div>
@@ -187,94 +189,94 @@ dialog.lb .x{z-index:2;position:fixed;top:calc(12px + env(safe-area-inset-top));
 <main>
   <div class="card evbar" id="evBar" hidden>
     <div id="cdBox"></div>
-    <div class="acts2"><a class="mini" id="mapBtn" target="_blank" rel="noopener">📍 Portami lì</a><a class="mini" id="calBtn" target="_blank" rel="noopener">📅 Calendario</a></div>
+    <div class="acts2"><a class="mini" id="mapBtn" target="_blank" rel="noopener"><span data-t="i_portami">📍 Portami lì</span></a><a class="mini" id="calBtn" target="_blank" rel="noopener"><span data-t="i_cal">📅 Calendario</span></a></div>
   </div>
   <div id="passBox"></div>
-  <div class="card" id="stLoad"><h2>Un attimo…</h2><div class="note">Carico i dati dell'evento.</div></div>
-  <div class="card" id="stErr" hidden><h2 id="errT">Link non valido</h2><div class="note" id="errX">Chiedi il link giusto agli organizzatori.</div><button class="btn sec" id="retry" hidden>Riprova</button></div>
+  <div class="card" id="stLoad"><h2 data-t="i_attimo">Un attimo…</h2><div class="note" data-t="i_carico_ev">Carico i dati dell'evento.</div></div>
+  <div class="card" id="stErr" hidden><h2 id="errT">Link non valido</h2><div class="note" id="errX">Chiedi il link giusto agli organizzatori.</div><button class="btn sec" id="retry" hidden data-t="i_riprova">Riprova</button></div>
 
   <div class="card" id="stGia" hidden>
     <h2 id="giaT">Sei già iscritto ✓</h2>
     <div class="sum" id="giaSum"></div>
-<button class="btn card-ig" id="giaCard" type="button">📸 Crea la card per Instagram</button>
-    <button class="btn sec" id="giaMod">Modifica la mia iscrizione</button>
-    <button class="btn sec" id="giaAltra">Iscrivi un'altra auto</button>
+<button class="btn card-ig" id="giaCard" type="button"></button>
+    <button class="btn sec" id="giaMod" data-t="i_mod_mia">Modifica la mia iscrizione</button>
+    <button class="btn sec" id="giaAltra" data-t="i_altra_auto">Iscrivi un'altra auto</button>
   </div>
 
   <div id="extraBox">
     <div class="card xcard" id="tsCard" hidden></div>
     <div class="card xcard" id="fbCard" hidden>
-      <h2>⭐ Com'è andata?</h2>
-      <div class="note">Dacci un voto: ci aiuta a fare meglio il prossimo raduno.</div>
+      <h2 data-t="i_fb_t">⭐ Com'è andata?</h2>
+      <div class="note" data-t="i_fb_note">Dacci un voto: ci aiuta a fare meglio il prossimo raduno.</div>
       <div class="stars" id="fbStars"><button type="button" data-v="1">★</button><button type="button" data-v="2">★</button><button type="button" data-v="3">★</button><button type="button" data-v="4">★</button><button type="button" data-v="5">★</button></div>
-      <textarea id="fbTxt" rows="3" maxlength="1000" placeholder="Un commento (facoltativo)"></textarea>
-      <button type="button" class="btn" id="fbGo" disabled>Invia il voto</button>
+      <textarea id="fbTxt" rows="3" maxlength="1000" data-t-ph="i_fb_ph" placeholder="Un commento (facoltativo)"></textarea>
+      <button type="button" class="btn" id="fbGo" disabled data-t="i_fb_go">Invia il voto</button>
       <div class="note" id="fbMsg" style="text-align:center;margin-top:8px"></div>
     </div>
     <div class="card xcard" id="fuCard" hidden>
-      <h2>📷 Le tue foto della serata</h2>
-      <div class="note">Carica le foto che hai scattato: quelle scelte dallo staff finiscono nella galleria dell'evento.</div>
-      <label class="btn sec" for="fuIn" id="fuLbl" style="margin-top:12px">📷 Scegli le foto</label><input type="file" id="fuIn" accept="image/*" multiple hidden>
+      <h2 data-t="i_fu_t">📷 Le tue foto della serata</h2>
+      <div class="note" data-t="i_fu_note">Carica le foto che hai scattato: quelle scelte dallo staff finiscono nella galleria dell'evento.</div>
+      <label class="btn sec" for="fuIn" id="fuLbl" style="margin-top:12px" data-t="i_fu_lbl">📷 Scegli le foto</label><input type="file" id="fuIn" accept="image/*" multiple hidden>
       <div class="fubar" id="fuBar" hidden><i></i></div>
       <div class="note" id="fuMsg" style="text-align:center;margin-top:8px"></div>
     </div>
   </div>
 
   <div class="card veloce" id="stVeloce" hidden>
-    <h2>⚡ Iscrizione veloce</h2>
-    <div class="note">Bentornato! Ti iscriviamo con i dati e la foto dell'auto della tua ultima iscrizione.</div>
+    <h2 data-t="i_vel_t">⚡ Iscrizione veloce</h2>
+    <div class="note" data-t="i_vel_note">Bentornato! Ti iscriviamo con i dati e la foto dell'auto della tua ultima iscrizione.</div>
     <div class="vrow"><img id="vFoto" alt="" hidden><div><b id="vNome"></b><span id="vAuto"></span></div></div>
-    <button type="button" class="opt" data-v="scarichi"><span class="ck"></span><div><b>Partecipo alla gara scarichi</b><span id="vScTxt">Misuriamo i dB</span></div></button>
-    <div class="alimq" id="vAlimQ" hidden>La tua auto è a benzina o diesel? (la gara ha due podi)</div><div class="alim" id="vAlimBox" hidden><button type="button" data-a="Benzina">⛽ Benzina</button><button type="button" data-a="Diesel">🛢 Diesel</button></div>
-    <button type="button" class="opt ft" data-v="fotoRagazze"><span class="ck"></span><div><b>Voglio le foto con le ragazze immagine</b></div></button>
-    <button type="button" class="opt rg" data-v="regolamento"><span class="ck"></span><div><b>Accetto il regolamento e le responsabilità, come nell'iscrizione completa (patente, assicurazione e revisione in regola, rispetto del Codice della Strada). <i style="color:var(--red);font-style:normal">*</i></b></div></button>
+    <button type="button" class="opt" data-v="scarichi"><span class="ck"></span><div><b data-t="i_gara_opt">Partecipo alla gara scarichi</b><span id="vScTxt" data-t="i_db">Misuriamo i dB</span></div></button>
+    <div class="alimq" id="vAlimQ" hidden data-t="i_alim_q">La tua auto è a benzina o diesel? (la gara ha due podi)</div><div class="alim" id="vAlimBox" hidden><button type="button" data-a="Benzina" data-t="i_benzina">⛽ Benzina</button><button type="button" data-a="Diesel" data-t="i_diesel">🛢 Diesel</button></div>
+    <button type="button" class="opt ft" data-v="fotoRagazze"><span class="ck"></span><div><b data-t="i_foto_opt">Voglio le foto con le ragazze immagine</b></div></button>
+    <button type="button" class="opt rg" data-v="regolamento"><span class="ck"></span><div><b><span data-t="i_vel_reg">Accetto il regolamento e le responsabilità, come nell'iscrizione completa (patente, assicurazione e revisione in regola, rispetto del Codice della Strada).</span> <i style="color:var(--red);font-style:normal">*</i></b></div></button>
     <button type="button" class="btn" id="vGo">⚡ Iscriviti con un tocco</button>
     <div class="err" id="vErr"></div>
-    <button type="button" class="linkbtn" id="vCambia">Cambia dati, auto o foto</button>
+    <button type="button" class="linkbtn" id="vCambia" data-t="i_vel_cambia">Cambia dati, auto o foto</button>
   </div>
 
   <form id="stForm" hidden autocomplete="on" novalidate>
-    <div class="card" id="bentornato" hidden><h2>Bentornato!</h2><div class="note">Abbiamo compilato i dati della tua ultima iscrizione da questo telefono. Controllali e scegli per questo evento.</div></div>
+    <div class="card" id="bentornato" hidden><h2 data-t="i_bentornato">Bentornato!</h2><div class="note" data-t="i_bentornato_note">Abbiamo compilato i dati della tua ultima iscrizione da questo telefono. Controllali e scegli per questo evento.</div></div>
     <div class="card">
-      <h2>I tuoi dati</h2>
+      <h2 data-t="i_tuoi_dati">I tuoi dati</h2>
       <div class="gbox" id="gBox" hidden>
-        <div id="gWeb"></div><button type="button" class="gbtn" id="gApp" hidden>🔑 Accedi con Google</button><button type="button" class="gbtn" id="gBrowser" hidden style="margin-top:8px">🌐 Accedi con Google dal browser</button>
-        <div class="note" id="gNote">Facoltativo: accedi e ritrovi i tuoi pass su qualsiasi telefono.</div>
+        <div id="gWeb"></div><button type="button" class="gbtn" id="gApp" hidden data-t="i_g_accedi">🔑 Accedi con Google</button><button type="button" class="gbtn" id="gBrowser" hidden style="margin-top:8px" data-t="i_g_browser">🌐 Accedi con Google dal browser</button>
+        <div class="note" id="gNote" data-t="i_g_note">Facoltativo: accedi e ritrovi i tuoi pass su qualsiasi telefono.</div>
       </div>
-      <div class="gok" id="gOk" hidden><img id="gFoto" alt=""><span>Accesso con Google<br><b id="gMail"></b></span><button type="button" id="gEsci">Esci</button></div>
-      <label for="nome">Nome e cognome <i>*</i></label><input id="nome" name="name" autocomplete="name" maxlength="80" required>
+      <div class="gok" id="gOk" hidden><img id="gFoto" alt=""><span><span data-t="i_g_ok">Accesso con Google</span><br><b id="gMail"></b></span><button type="button" id="gEsci" data-t="i_esci">Esci</button></div>
+      <label for="nome"><span data-t="i_nome">Nome e cognome</span> <i>*</i></label><input id="nome" name="name" autocomplete="name" maxlength="80" required>
       <div class="two">
         <div><label for="insta">Instagram</label><input id="insta" maxlength="60" autocapitalize="off" placeholder="@"></div>
-        <div><label for="gruppo">Gruppo / club</label><input id="gruppo" maxlength="80"></div>
+        <div><label for="gruppo" data-t="i_gruppo">Gruppo / club</label><input id="gruppo" maxlength="80"></div>
       </div>
-      <label for="email">Email <i>*</i></label><input id="email" type="email" autocomplete="email" maxlength="100" inputmode="email" required>
-      <label for="tel">Telefono <i>*</i></label><input id="tel" type="tel" autocomplete="tel" maxlength="20" inputmode="tel" placeholder="Es. 333 123 4567" required>
+      <label for="email"><span data-t="i_email">Email</span> <i>*</i></label><input id="email" type="email" autocomplete="email" maxlength="100" inputmode="email" required>
+      <label for="tel"><span data-t="i_tel">Telefono</span> <i>*</i></label><input id="tel" type="tel" autocomplete="tel" maxlength="20" inputmode="tel" data-t-ph="i_tel_ph" placeholder="Es. 333 123 4567" required>
     </div>
     <div class="card">
-      <h2>La tua auto</h2>
+      <h2 data-t="i_tua_auto">La tua auto</h2>
       <div class="two">
-        <div><label for="auto">Modello <i>*</i></label><input id="auto" maxlength="80" placeholder="Es. Golf 7 GTI" required></div>
-        <div><label for="targa">Targa <i>*</i></label><input id="targa" maxlength="12" autocapitalize="characters" style="text-transform:uppercase" required></div>
+        <div><label for="auto"><span data-t="i_modello">Modello</span> <i>*</i></label><input id="auto" maxlength="80" data-t-ph="i_auto_ph" placeholder="Es. Golf 7 GTI" required></div>
+        <div><label for="targa"><span data-t="i_targa">Targa</span> <i>*</i></label><input id="targa" maxlength="12" autocapitalize="characters" style="text-transform:uppercase" required></div>
       </div>
-      <div class="warn" id="targaGia" hidden>Questa targa risulta già iscritta a questo evento. Se invii di nuovo, aggiorni l'iscrizione esistente.</div>
-      <label>Foto dell'auto</label>
-      <label class="photo" id="photoBox" for="foto"><span id="photoTxt"><b>📷 Aggiungi una foto</b><br>Scatta o scegli dalla galleria</span><img id="photoPrev" alt="" hidden></label>
+      <div class="warn" id="targaGia" hidden data-t="i_targa_gia">Questa targa risulta già iscritta a questo evento. Se invii di nuovo, aggiorni l'iscrizione esistente.</div>
+      <label data-t="i_foto_auto">Foto dell'auto</label>
+      <label class="photo" id="photoBox" for="foto"><span id="photoTxt"><b data-t="i_add_foto">📷 Aggiungi una foto</b><br><span data-t="i_scatta">Scatta o scegli dalla galleria</span></span><img id="photoPrev" alt="" hidden></label>
       <input id="foto" type="file" accept="image/*" hidden>
     </div>
     <div class="card">
-      <h2>Al raduno</h2>
-      <button type="button" class="opt" data-o="scarichi"><span class="ck"></span><div><b>Partecipo alla gara scarichi</b><span id="scTxt">Misuriamo i dB: vince il più rumoroso</span></div></button>
-      <div class="alimq" id="alimQ" hidden>La tua auto è a benzina o diesel? (la gara ha due podi)</div><div class="alim" id="alimBox" hidden><button type="button" data-a="Benzina">⛽ Benzina</button><button type="button" data-a="Diesel">🛢 Diesel</button></div>
-      <button type="button" class="opt ft" data-o="fotoRagazze"><span class="ck"></span><div><b>Voglio le foto con le ragazze immagine</b><span>Ti chiamiamo noi durante la serata</span></div></button>
-      <details class="regbox"><summary>📄 Leggi il regolamento e le responsabilità</summary><div id="regTxt" class="note">Caricamento…</div></details>
-      <button type="button" class="opt rg" data-o="regolamento"><span class="ck"></span><div><b>Ho letto e accetto il regolamento: rispetto il Codice della Strada e le regole dell'evento, ho patente, assicurazione e revisione in regola, e sollevo gli organizzatori da ogni responsabilità per il mio comportamento e per eventuali danni. <i style="color:var(--red);font-style:normal">*</i></b></div></button>
+      <h2 data-t="i_al_raduno">Al raduno</h2>
+      <button type="button" class="opt" data-o="scarichi"><span class="ck"></span><div><b data-t="i_gara_opt">Partecipo alla gara scarichi</b><span id="scTxt" data-t="i_db_full">Misuriamo i dB: vince il più rumoroso</span></div></button>
+      <div class="alimq" id="alimQ" hidden data-t="i_alim_q">La tua auto è a benzina o diesel? (la gara ha due podi)</div><div class="alim" id="alimBox" hidden><button type="button" data-a="Benzina" data-t="i_benzina">⛽ Benzina</button><button type="button" data-a="Diesel" data-t="i_diesel">🛢 Diesel</button></div>
+      <button type="button" class="opt ft" data-o="fotoRagazze"><span class="ck"></span><div><b data-t="i_foto_opt">Voglio le foto con le ragazze immagine</b><span data-t="i_foto_sub">Ti chiamiamo noi durante la serata</span></div></button>
+      <details class="regbox"><summary data-t="i_reg_summary">📄 Leggi il regolamento e le responsabilità</summary><div id="regTxt" class="note" data-t="i_caricamento">Caricamento…</div></details>
+      <button type="button" class="opt rg" data-o="regolamento"><span class="ck"></span><div><b><span data-t="i_reg_full">Ho letto e accetto il regolamento: rispetto il Codice della Strada e le regole dell'evento, ho patente, assicurazione e revisione in regola, e sollevo gli organizzatori da ogni responsabilità per il mio comportamento e per eventuali danni.</span> <i style="color:var(--red);font-style:normal">*</i></b></div></button>
     </div>
     <div class="card" id="stTel" hidden style="border-color:#7a5a12;background:#2a2108">
-      <h2 style="color:#ffd977">Da questo telefono c'è già un'iscrizione</h2>
+      <h2 style="color:#ffd977" data-t="i_tel_t">Da questo telefono c'è già un'iscrizione</h2>
       <div class="sum" id="telSum"></div>
-      <div class="note" style="margin-top:8px">Ogni auto si iscrive una volta sola. Se è davvero un'altra auto (per esempio iscrivi un amico), puoi continuare: lo staff vedrà che le iscrizioni arrivano dallo stesso telefono.</div>
-      <button type="button" class="btn" id="telSi">È un'altra auto, iscrivi</button>
-      <button type="button" class="btn sec" id="telNo">Annulla</button>
+      <div class="note" style="margin-top:8px" data-t="i_tel_note">Ogni auto si iscrive una volta sola. Se è davvero un'altra auto (per esempio iscrivi un amico), puoi continuare: lo staff vedrà che le iscrizioni arrivano dallo stesso telefono.</div>
+      <button type="button" class="btn" id="telSi" data-t="i_tel_si">È un'altra auto, iscrivi</button>
+      <button type="button" class="btn sec" id="telNo" data-t="i_annulla">Annulla</button>
     </div>
     <button type="submit" class="btn" id="send">Iscriviti</button>
     <div class="err" id="formErr"></div>
@@ -285,17 +287,17 @@ dialog.lb .x{z-index:2;position:fixed;top:calc(12px + env(safe-area-inset-top));
     <h2 id="doneT">Iscrizione ricevuta!</h2>
     <div class="note" id="doneX"></div>
     <div class="sum" id="doneSum"></div>
-<button class="btn card-ig" id="doneCard" type="button">📸 Crea la card per Instagram</button>
-    <button class="btn sec" id="doneMod">Modifica</button>
-    <button class="btn sec" id="doneAltra">Iscrivi un'altra auto</button>
+<button class="btn card-ig" id="doneCard" type="button"></button>
+    <button class="btn sec" id="doneMod" data-t="i_modifica">Modifica</button>
+    <button class="btn sec" id="doneAltra" data-t="i_altra_auto">Iscrivi un'altra auto</button>
     <div id="rurInstalla" style="margin-top:16px;text-align:left"></div>
   </div>
 
-  <div class="card sec" id="secInfo" hidden><h2>Info utili</h2><div class="infotxt" id="infoTxt"></div><a class="mini" id="igBtn" target="_blank" rel="noopener" style="margin-top:12px" hidden></a></div>
-  <div class="card sec" id="secFoto" hidden><h2>📸 Foto dell'evento <small id="galN" style="font:600 14px Barlow,sans-serif;color:var(--mut)"></small></h2><div class="links" id="fotoLinks"></div><div class="gal" id="gal" style="margin-top:10px"></div></div>
-  <div class="card sec" id="secMeteo" hidden><h2>🌤 Meteo dell'evento</h2><div id="meteo"></div><div class="note" style="margin-top:8px">Previsioni Open-Meteo, si aggiornano ogni volta che apri la pagina.</div></div>
-  <div class="card sec" id="secMappa" hidden><h2>🗺 Mappa del parcheggio</h2><img id="mappaImg" alt="Mappa del parcheggio" hidden><div class="zone" id="zone"></div></div>
-  <div class="card sec" id="secSpons" hidden><h2>🤝 Sponsor</h2><div class="note">Grazie a chi rende possibile il raduno.</div><div class="spons" id="spons"></div></div>
+  <div class="card sec" id="secInfo" hidden><h2 data-t="i_info_t">Info utili</h2><div class="infotxt" id="infoTxt"></div><a class="mini" id="igBtn" target="_blank" rel="noopener" style="margin-top:12px" hidden></a></div>
+  <div class="card sec" id="secFoto" hidden><h2><span data-t="i_foto_ev_t">📸 Foto dell'evento</span> <small id="galN" style="font:600 14px Barlow,sans-serif;color:var(--mut)"></small></h2><div class="links" id="fotoLinks"></div><div class="gal" id="gal" style="margin-top:10px"></div></div>
+  <div class="card sec" id="secMeteo" hidden><h2 data-t="i_meteo_t">🌤 Meteo dell'evento</h2><div id="meteo"></div><div class="note" style="margin-top:8px" data-t="i_meteo_note">Previsioni Open-Meteo, si aggiornano ogni volta che apri la pagina.</div></div>
+  <div class="card sec" id="secMappa" hidden><h2 data-t="i_mappa_t">🗺 Mappa del parcheggio</h2><img id="mappaImg" alt="Mappa del parcheggio" hidden><div class="zone" id="zone"></div></div>
+  <div class="card sec" id="secSpons" hidden><h2 data-t="i_spons_t">🤝 Sponsor</h2><div class="note" data-t="i_spons_note">Grazie a chi rende possibile il raduno.</div><div class="spons" id="spons"></div></div>
   <img class="loc" alt="Locandina dell'evento" id="loc" hidden>
 </main>
 <div class="rur-copy" style="text-align:center;font-size:12px;line-height:1.4;color:#77767a;padding:14px 12px calc(24px + env(safe-area-inset-bottom))">© 2026 Capofusnez Lab per Revved Up Rebels · Tutti i diritti riservati</div>
@@ -305,10 +307,11 @@ dialog.lb .x{z-index:2;position:fixed;top:calc(12px + env(safe-area-inset-top));
 <script>
 {
 const $=id=>document.getElementById(id);
+const T=(k,v)=>window.RURLang?RURLang.t(k,v):k;const RD=(d,o)=>window.RURLang?RURLang.data(d,o):d.toLocaleDateString('it-IT',o);
 const LS='rur-iscr';
 const store={get(k,d){try{const v=localStorage.getItem(LS+'.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(LS+'.'+k,JSON.stringify(v))}catch(e){}}};
 // i dati del link restano in memoria e spariscono dalla barra degli indirizzi
-const cassaTxt=e=>{if(!e||(e.pag||((+e.prezzo||+e.prezzoScarichi)?'donazione':'gratis'))==='gratis'||!(+e.prezzo||+e.prezzoScarichi))return'';return e.cassa==='contanti'?'💶 Solo contanti: porta i soldi giusti, non c\'è il POS':e.cassa==='misto'?'💶 Si paga in contanti o con carta':''};
+const cassaTxt=e=>{if(!e||(e.pag||((+e.prezzo||+e.prezzoScarichi)?'donazione':'gratis'))==='gratis'||!(+e.prezzo||+e.prezzoScarichi))return'';return e.cassa==='contanti'?T('cassa_contanti'):e.cassa==='misto'?T('cassa_misto'):''};
 let raw=location.hash.slice(1);
 try{if(raw)sessionStorage.setItem(LS+'.link',raw);else raw=sessionStorage.getItem(LS+'.link')||''}catch(x){}
 const IN_APP=location.hostname==='localhost';
@@ -317,8 +320,8 @@ const h=new URLSearchParams(raw);
 const S=(h.get('s')||'').replace(/[^\w-]/g,''),E=(h.get('e')||'').replace(/\W/g,''),R=(h.get('r')||'').replace(/\W/g,'');
 const API='https://script.google.com/macros/s/'+S+'/exec';
 const show=id=>['stLoad','stErr','stGia','stForm','stDone','stVeloce'].forEach(x=>$(x).hidden=x!==id);
-const eur=n=>(+n||0).toLocaleString('it-IT',{style:'currency',currency:'EUR',maximumFractionDigits:2}).replace(',00','');
-const fmtData=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}):String(d||'')};
+const eur=n=>window.RURLang?RURLang.eur(n):(+n||0)+' €';
+const fmtData=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?RD(new Date(+m[1],m[2]-1,+m[3]),{weekday:'long',day:'numeric',month:'long'}):String(d||'')};
 // codice anonimo di questo telefono: serve a riconoscere chi prova a iscriversi due volte
 let DEV=store.get('dev','');if(!DEV){DEV=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'');store.set('dev',DEV)}
 let EV=null,sel={scarichi:false,fotoRagazze:false,regolamento:false},foto='',targaGia=false;
@@ -327,27 +330,27 @@ function fail(t,x,retry){$('errT').textContent=t;$('errX').textContent=x;$('retr
 async function get(p){const r=await fetch(API+'?'+new URLSearchParams(Object.assign({e:E,r:R},p)));const j=await r.json();if(!j.ok)throw Object.assign(new Error(j.errore||'errore'),{srv:true});return j}
 
 async function load(){
-  if(!S||!E||!R)return fail('Link incompleto','Apri il link di iscrizione che hai ricevuto dagli organizzatori.');
+  if(!S||!E||!R)return fail(T('i_fail_inc_t'),T('i_fail_inc_x'));
   show('stLoad');
   const ctrlP=get({a:'controlla',dev:DEV}).catch(()=>null);   // in parallelo con le info dell'evento
   try{const j=await get({a:'info'});EV=j.evento}
-  catch(e){return e.srv?fail('Link non valido','Questo link di iscrizione non è più attivo. Chiedi quello nuovo agli organizzatori.'):fail('Nessuna connessione','Controlla la rete e riprova.',true)}
+  catch(e){return e.srv?fail(T('i_link_ko'),T('i_fail_ko_x')):fail(T('i_fail_rete_t'),T('i_fail_rete_x'),true)}
   $('evNome').textContent=EV.nome;document.title='Iscrizione · '+EV.nome;
   $('evWhen').textContent=[fmtData(EV.data),EV.ora,EV.luogo].filter(Boolean).join(' · ');
   {const v=String(EV.locandina||''),u=v.startsWith('drive:')?'https://drive.google.com/thumbnail?id='+encodeURIComponent(v.slice(6))+'&sz=w1200':/^[\w.\/-]+$/.test(v)?v:'';if(u){$('loc').src=u;$('loc').onload=()=>$('loc').hidden=false}}
-  {const t=EV.pag||(EV.prezzo||EV.prezzoScarichi?'donazione':'gratis'),pt=t==='gratis'?'Ingresso gratuito':t==='quota'?(EV.prezzo?'Contributo ingresso '+eur(EV.prezzo)+' · si paga all\'ingresso':''):(EV.prezzo?'Donazione libera '+eur(EV.prezzo)+' all\'ingresso':'');if(pt){$('evPrice').hidden=false;$('evPrice').textContent=pt}
+  {const t=EV.pag||(EV.prezzo||EV.prezzoScarichi?'donazione':'gratis'),pt=t==='gratis'?T('i_pt_gratis'):t==='quota'?(EV.prezzo?T('i_pt_quota',{p:eur(EV.prezzo)}):''):(EV.prezzo?T('i_pt_don',{p:eur(EV.prezzo)}):'');if(pt){$('evPrice').hidden=false;$('evPrice').textContent=pt}
   const ct=cassaTxt(EV);if(ct){$('evCassa').hidden=false;$('evCassa').textContent=ct}}
-  if(EV.prezzoScarichi)$('scTxt').textContent='Misuriamo i dB: vince il più rumoroso · +'+eur(EV.prezzoScarichi);
+  if(EV.prezzoScarichi)$('scTxt').textContent=T('i_db_full')+' · +'+eur(EV.prezzoScarichi);
   extras();postiView();
   const fatte=store.get('fatte',{});let tel=null;
   try{const c=await ctrlP;if(c){tel=c.telefono;if(c.pass)renderPasses(c.pass)}}catch(x){}
   sorveglia();
-  if(EV.chiuse&&!fatte[E]&&!tel)return fail('Iscrizioni chiuse','Le iscrizioni per questo evento sono chiuse. Per informazioni scrivi agli organizzatori.');
+  if(EV.chiuse&&!fatte[E]&&!tel)return fail(T('i_fail_chiuse_t'),T('i_fail_chiuse_x'));
   if(fatte[E]){giaView(fatte[E]);return}
   if(tel){giaView({nome:tel.nome,auto:tel.auto,targa:tel.targa,serv:true});return}
   const dd=store.get('dati',null);
   if(dd&&dd.nome&&dd.auto&&dd.targa&&mailOk(dd.email)&&telOk(dd.tel))return veloceView(dd);
-  openForm(dd,false);if(dd&&dd.nome)$('formErr').textContent='Ora servono anche email e numero di telefono: completali qui sotto.';
+  openForm(dd,false);if(dd&&dd.nome)$('formErr').textContent=T('i_err_contatti')+T('i_completa');
 }
 $('retry').onclick=load;
 
@@ -355,37 +358,37 @@ $('retry').onclick=load;
 function pieno(){return +EV.maxIscritti>0&&EV.occupati!=null&&EV.occupati>=+EV.maxIscritti}
 function postiView(){const b=$('evPosti'),max=+EV.maxIscritti||0;if(!max||EV.chiuse||EV.occupati==null){b.hidden=true;return}
   const lib=Math.max(0,max-EV.occupati);b.hidden=false;b.className='posti '+(lib?'ok':'pieno');
-  b.textContent=lib?`Posti disponibili: ${lib} su ${max}`:'Posti esauriti · ti iscrivi in lista d\'attesa';
-  $('send').textContent=lib?'Iscriviti':'Iscriviti in lista d\'attesa';$('vGo').textContent=lib?'⚡ Iscriviti con un tocco':'⚡ Mettimi in lista d\'attesa'}
+  b.textContent=lib?T('i_posti_disp',{lib,max}):T('i_posti_pieno');
+  $('send').textContent=lib?T('i_iscriviti'):T('i_iscriviti_att');$('vGo').textContent=lib?T('i_vel_go'):T('i_vel_go_att')}
 
 /* iscrizione veloce */
 let vsel={};
 function veloceView(dd){vsel={scarichi:!!dd.scarichi,fotoRagazze:!!dd.fotoRagazze,regolamento:false,alim:dd.alim||''};
   $('vNome').textContent=dd.nome;$('vAuto').textContent=[dd.auto,dd.targa,dd.insta?(dd.insta.startsWith('@')?dd.insta:'@'+dd.insta):''].filter(Boolean).join(' · ');
   if(dd.fotoId){$('vFoto').src='https://drive.google.com/thumbnail?id='+encodeURIComponent(dd.fotoId)+'&sz=w300';$('vFoto').onload=()=>$('vFoto').hidden=false;$('vFoto').onerror=()=>$('vFoto').hidden=true}else $('vFoto').hidden=true;
-  if(EV.prezzoScarichi)$('vScTxt').textContent='Misuriamo i dB · +'+eur(EV.prezzoScarichi);
+  if(EV.prezzoScarichi)$('vScTxt').textContent=T('i_db')+' · +'+eur(EV.prezzoScarichi);
   $('vErr').textContent='';vpaint();show('stVeloce');postiView()}
 function vpaint(){document.querySelectorAll('#stVeloce .opt').forEach(b=>{const on=vsel[b.dataset.v];b.classList.toggle('on',on);b.querySelector('.ck').textContent=on?'✓':''});alimPaint('vAlimBox','vAlimQ',vsel)}
 $('stVeloce').addEventListener('click',e=>{const o=e.target.closest('.opt');if(!o)return;vsel[o.dataset.v]=!vsel[o.dataset.v];vpaint()});
 $('vCambia').onclick=()=>openForm(store.get('dati',null),false);
 $('vGo').onclick=async()=>{const dd=store.get('dati',{})||{};
-  if(vsel.scarichi&&!vsel.alim){$('vErr').textContent='Per la gara scarichi scegli Benzina o Diesel.';return}
-  if(!vsel.regolamento){$('vErr').textContent='Per iscriverti devi accettare il regolamento.';return}
-  $('vErr').textContent='';$('vGo').disabled=true;const tx=$('vGo').textContent;$('vGo').textContent='Invio…';
+  if(vsel.scarichi&&!vsel.alim){$('vErr').textContent=T('i_err_alim');return}
+  if(!vsel.regolamento){$('vErr').textContent=T('i_err_reg');return}
+  $('vErr').textContent='';$('vGo').disabled=true;const tx=$('vGo').textContent;$('vGo').textContent=T('i_invio');
   try{const d={nome:dd.nome,insta:dd.insta||'',gruppo:dd.gruppo||'',email:dd.email||'',tel:dd.tel||'',auto:dd.auto,targa:dd.targa,scarichi:vsel.scarichi,fotoRagazze:vsel.fotoRagazze,alim:vsel.scarichi?vsel.alim:''};
     const body=Object.assign({a:'iscrivi',e:E,r:R,dev:DEV},d,{scarichi:d.scarichi?1:0,fotoRagazze:d.fotoRagazze?1:0,regolamento:1,alim:d.alim},dd.fotoId?{fotoPrec:dd.fotoId}:{});
     const r=await fetch(API,{method:'POST',body:JSON.stringify(body)});const j=await r.json();
     if(!j.ok&&j.errore==='telefono'){openForm(dd,false);return}
-    if(!j.ok&&j.errore==='contatti'){openForm(dd,false);$('formErr').textContent=(j.msg||'Servono email e telefono')+': completali qui sotto.';return}
+    if(!j.ok&&j.errore==='contatti'){openForm(dd,false);$('formErr').textContent=(j.msg||T('i_err_contatti'))+T('i_completa');return}
     if(!j.ok)throw Object.assign(new Error(j.errore||'errore'),{srv:true});
     fatto(d,j)}
-  catch(x){$('vErr').textContent=x.srv?(x.message==='chiuse'?'Le iscrizioni sono appena state chiuse.':'Errore: '+x.message):'Invio non riuscito: controlla la connessione e riprova.'}
+  catch(x){$('vErr').textContent=x.srv?(x.message==='chiuse'?T('i_err_chiuse'):T('i_err_pref')+x.message):T('i_err_invio')}
   $('vGo').disabled=false;$('vGo').textContent=tx};
 
-function sumHtml(d){if(d.serv)return `<b>${String(d.nome||'').replace(/[<>&"']/g,'')}</b><br>${String(d.auto||'').replace(/[<>&"']/g,'')} · ${String(d.targa||'').replace(/[<>&"']/g,'')}<br><span style="color:#a7a3a0">Iscrizione fatta da questo telefono</span>`;const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  return `<b>${esc(d.nome)}</b><br>${esc(d.auto)} · ${esc(d.targa)}<br>${d.scarichi?'Gara scarichi ✓'+(d.alim?' ('+esc(d.alim)+')':''):'Niente gara scarichi'} · ${d.fotoRagazze?'Foto ✓':'Niente foto'}`}
+function sumHtml(d){if(d.serv)return `<b>${String(d.nome||'').replace(/[<>&"']/g,'')}</b><br>${String(d.auto||'').replace(/[<>&"']/g,'')} · ${String(d.targa||'').replace(/[<>&"']/g,'')}<br><span style="color:#a7a3a0">${T('i_sum_serv')}</span>`;const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  return `<b>${esc(d.nome)}</b><br>${esc(d.auto)} · ${esc(d.targa)}<br>${d.scarichi?T('i_sum_gara_si')+(d.alim?' ('+esc(d.alim)+')':''):T('i_sum_gara_no')} · ${d.fotoRagazze?T('i_sum_foto_si'):T('i_sum_foto_no')}`}
 let lastGia=null;
-function giaView(d){lastGia=d;const PV=Object.values(passi);$('giaT').textContent=PV.some(p=>p.daConfermare)?'In attesa di conferma ⏳':PV.some(p=>p.rifiutato)&&!PV.some(p=>!p.rifiutato&&!p.annullato)?'Iscrizione non confermata':PV.some(p=>p.attesa)?'Sei in lista d\'attesa':EV.conferma?'Sei stato selezionato ✓':'Sei già iscritto ✓';cardBtns();$('giaSum').innerHTML=sumHtml(d);show('stGia');$('giaMod').hidden=$('giaAltra').hidden=!!EV.chiuse}
+function giaView(d){lastGia=d;const PV=Object.values(passi);$('giaT').textContent=PV.some(p=>p.daConfermare)?T('i_gia_att'):PV.some(p=>p.rifiutato)&&!PV.some(p=>!p.rifiutato&&!p.annullato)?T('i_gia_nonconf'):PV.some(p=>p.attesa)?T('i_gia_lista'):EV.conferma?T('i_gia_sel'):T('i_gia_iscritto');cardBtns();$('giaSum').innerHTML=sumHtml(d);show('stGia');$('giaMod').hidden=$('giaAltra').hidden=!!EV.chiuse}
 $('giaMod').onclick=()=>openForm(store.get('fatte',{})[E]||lastGia,true);
 $('giaAltra').onclick=()=>{const s=store.get('dati',{})||{};openForm({nome:s.nome,insta:s.insta,email:s.email,tel:s.tel,gruppo:s.gruppo},true)};
 
@@ -418,20 +421,20 @@ function shrink(file,max,q){return new Promise((ok,ko)=>{const url=URL.createObj
 let conferma=false;
 $('stForm').onsubmit=async e=>{e.preventDefault();
   const d={nome:$('nome').value.trim(),insta:$('insta').value.trim(),gruppo:$('gruppo').value.trim(),email:$('email').value.trim(),tel:$('tel').value.trim(),auto:$('auto').value.trim(),targa:$('targa').value.toUpperCase().replace(/\s+/g,''),scarichi:sel.scarichi,fotoRagazze:sel.fotoRagazze,alim:sel.scarichi?sel.alim:''};
-  const miss=[!d.nome&&'nome e cognome',!d.auto&&'modello dell\'auto',!d.targa&&'targa',!mailOk(d.email)&&'un\'email valida',!telOk(d.tel)&&'un numero di telefono valido'].filter(Boolean);
-  if(miss.length){$('formErr').textContent='Manca: '+miss.join(', ')+'.';return}
-  if(sel.scarichi&&!sel.alim){$('formErr').textContent='Per la gara scarichi scegli Benzina o Diesel.';return}
-  if(!sel.regolamento){$('formErr').textContent='Per iscriverti devi accettare il regolamento.';return}
-  $('formErr').textContent='';$('send').disabled=true;$('send').textContent=foto?'Invio la foto…':'Invio…';
+  const miss=[!d.nome&&T('i_m_nome'),!d.auto&&T('i_m_auto'),!d.targa&&T('i_m_targa'),!mailOk(d.email)&&T('i_m_email'),!telOk(d.tel)&&T('i_m_tel')].filter(Boolean);
+  if(miss.length){$('formErr').textContent=T('i_err_manca')+miss.join(', ')+'.';return}
+  if(sel.scarichi&&!sel.alim){$('formErr').textContent=T('i_err_alim');return}
+  if(!sel.regolamento){$('formErr').textContent=T('i_err_reg');return}
+  $('formErr').textContent='';$('send').disabled=true;$('send').textContent=foto?T('i_invio_foto'):T('i_invio');
   try{
     const body=Object.assign({a:'iscrivi',e:E,r:R,dev:DEV},conferma?{conferma:1}:{},d,{scarichi:d.scarichi?1:0,fotoRagazze:d.fotoRagazze?1:0,regolamento:1,alim:d.scarichi?sel.alim:''},foto?{foto}:{});
     const r=await fetch(API,{method:'POST',body:JSON.stringify(body)});const j=await r.json();
-    if(!j.ok&&j.errore==='telefono'&&j.gia){telView(j.gia);$('send').disabled=false;$('send').textContent='Iscriviti';return}
-    if(!j.ok&&j.errore==='contatti'){$('formErr').textContent=(j.msg||'Servono email e telefono')+'.';$('send').disabled=false;$('send').textContent='Iscriviti';return}
+    if(!j.ok&&j.errore==='telefono'&&j.gia){telView(j.gia);$('send').disabled=false;$('send').textContent=T('i_iscriviti');return}
+    if(!j.ok&&j.errore==='contatti'){$('formErr').textContent=(j.msg||T('i_err_contatti'))+'.';$('send').disabled=false;$('send').textContent=T('i_iscriviti');return}
     if(!j.ok)throw Object.assign(new Error(j.errore||'errore'),{srv:true});
     conferma=false;fatto(d,j)}
-  catch(x){$('formErr').textContent=x.srv?(x.message==='chiuse'?'Le iscrizioni sono appena state chiuse.':x.message==='chiave'?'Il link non è più valido.':'Errore: '+x.message):'Invio non riuscito: controlla la connessione e riprova.'}
-  $('send').disabled=false;$('send').textContent='Iscriviti'};
+  catch(x){$('formErr').textContent=x.srv?(x.message==='chiuse'?T('i_err_chiuse'):x.message==='chiave'?T('i_err_chiave'):T('i_err_pref')+x.message):T('i_err_invio')}
+  $('send').disabled=false;$('send').textContent=T('i_iscriviti')};
 function fatto(d,j){const prima=store.get('dati',{})||{};
     // per l'iscrizione veloce della prossima volta: dati, scelte e foto dell'auto
     store.set('dati',{nome:d.nome,insta:d.insta,gruppo:d.gruppo,email:d.email,tel:d.tel,auto:d.auto,targa:d.targa,scarichi:!!d.scarichi,fotoRagazze:!!d.fotoRagazze,alim:d.alim||sel.alim||prima.alim||'',
@@ -439,10 +442,10 @@ function fatto(d,j){const prima=store.get('dati',{})||{};
     const fatte=store.get('fatte',{});fatte[E]=Object.assign({quando:Date.now(),id:j.id||''},d);store.set('fatte',fatte);
     if(j.pass){renderPasses([j.pass]);sorveglia()}
     if(window.RURNotif&&!j.attesa&&!j.daConfermare)RURNotif.iscritto(EV,location.pathname.split('/').pop()+'#s='+encodeURIComponent(S)+'&e='+encodeURIComponent(E)+'&r='+encodeURIComponent(R));
-    $('doneT').textContent=j.daConfermare?'Iscrizione ricevuta: in attesa di conferma':j.attesa?'Sei in lista d\'attesa':j.aggiornata?'Iscrizione aggiornata!':'Iscrizione ricevuta!';
-    $('doneX').textContent=j.daConfermare?'Lo staff valuterà la tua iscrizione. Se viene confermata ricevi una mail'+(d.email?' a '+d.email:'')+' e su questa pagina compare il pass con il QR, insieme alla card SELEZIONATO da condividere.'
-      :j.attesa?`I posti sono esauriti: sei in lista d'attesa${j.pass&&j.pass.posizione?' (posizione '+j.pass.posizione+')':''}. Se si libera un posto entri in automatico e il pass diventa valido qui.`
-      :[EV.data||EV.luogo?'Ci vediamo '+[fmtData(EV.data),EV.ora].filter(Boolean).join(' '):'',EV.pag!=='gratis'&&(EV.prezzo||d.scarichi&&+EV.prezzoScarichi)?(EV.pag==='quota'?'Il contributo di ':'La donazione di ')+eur((+EV.prezzo||0)+(d.scarichi?+EV.prezzoScarichi||0:0))+(EV.pag==='quota'?' si paga all\'ingresso.':' si lascia all\'ingresso.')+(EV.cassa==='contanti'?' Solo contanti, non c\'è il POS.':''):''].filter(Boolean).join('. ');
+    $('doneT').textContent=j.daConfermare?T('i_done_att'):j.attesa?T('i_done_lista'):j.aggiornata?T('i_done_agg'):T('i_done_ok');
+    $('doneX').textContent=j.daConfermare?T('i_donex_att',{mail:(d.email?' a '+d.email:'')})
+      :j.attesa?T('i_donex_lista',{pos:(j.pass&&j.pass.posizione?T('i_donex_pos',{n:j.pass.posizione}):'')})
+      :[EV.data||EV.luogo?T('i_donex_vediamo',{quando:[fmtData(EV.data),EV.ora].filter(Boolean).join(' ')}):'',EV.pag!=='gratis'&&(EV.prezzo||d.scarichi&&+EV.prezzoScarichi)?(EV.pag==='quota'?T('i_donex_quota',{p:eur((+EV.prezzo||0)+(d.scarichi?+EV.prezzoScarichi||0:0))}):T('i_donex_don',{p:eur((+EV.prezzo||0)+(d.scarichi?+EV.prezzoScarichi||0:0))}))+(EV.cassa==='contanti'?T('i_donex_contanti'):''):''].filter(Boolean).join('. ');
     $('doneSum').innerHTML=sumHtml(d);show('stDone');scrollTo({top:0})}
 $('doneMod').onclick=()=>openForm(store.get('fatte',{})[E],true);
 $('doneAltra').onclick=$('giaAltra').onclick;
@@ -451,28 +454,28 @@ function telView(g){const x=v=>String(v||'').replace(/[<>&"']/g,'');
   $('telSum').innerHTML=`<b>${x(g.nome)}</b><br>${x(g.auto)} · ${x(g.targa)}`;$('stTel').hidden=false;$('stTel').scrollIntoView({behavior:'smooth'})}
 $('telSi').onclick=()=>{conferma=true;$('stTel').hidden=true;$('stForm').requestSubmit()};
 $('telNo').onclick=()=>{$('stTel').hidden=true;conferma=false};
-fetch(IN_APP?'regolamento.html':'regolamento').then(r=>r.text()).then(t=>{const d=new DOMParser().parseFromString(t,'text/html').getElementById('regolamento');if(d){$('regTxt').className='';$('regTxt').replaceChildren(d)}}).catch(()=>{$('regTxt').textContent='Regolamento non disponibile offline.'});
+fetch(IN_APP?'regolamento.html':'regolamento').then(r=>r.text()).then(t=>{const d=new DOMParser().parseFromString(t,'text/html').getElementById('regolamento');if(d){$('regTxt').className='';$('regTxt').replaceChildren(d)}}).catch(()=>{$('regTxt').textContent=T('i_reg_offline')});
 /* ---------- extra della pagina evento ---------- */
 const escH=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function quando(){const m=String(EV.data||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return null;
   const o=String(EV.ora||'').match(/(\d{1,2})(?:[:.](\d{2}))?/);return new Date(+m[1],m[2]-1,+m[3],o?+o[1]:0,o&&o[2]?+o[2]:0)}
 function countdown(){const t=quando();if(!t){$('cdBox').innerHTML='';return}
   const ms=t-Date.now();
-  if(ms<=0){$('cdBox').innerHTML=`<div class="cdtxt">${ms>-8*3600e3?'🔥 Evento in corso!':'Evento concluso — grazie a tutti!'}</div>`;return}
+  if(ms<=0){$('cdBox').innerHTML=`<div class="cdtxt">${ms>-8*3600e3?T('i_cd_incorso'):T('i_cd_fine')}</div>`;return}
   const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),mi=Math.floor(ms%36e5/6e4);
-  $('cdBox').innerHTML=`<div class="cd"><div><b>${d}</b><span>giorni</span></div><div><b>${h}</b><span>ore</span></div><div><b>${mi}</b><span>min</span></div></div>`}
+  $('cdBox').innerHTML=`<div class="cd"><div><b>${d}</b><span>${T('i_cd_giorni')}</span></div><div><b>${h}</b><span>${T('i_cd_ore')}</span></div><div><b>${mi}</b><span>${T('i_cd_min')}</span></div></div>`}
 function logoUrl(v){v=String(v||'');return v.startsWith('drive:')?'https://drive.google.com/thumbnail?id='+encodeURIComponent(v.slice(6))+'&sz=w400':''}
 function sponsorView(){const l=(EV.sponsor||[]).filter(x=>x&&(x.n||x.logo));if(!l.length)return;$('secSpons').hidden=false;
   $('spons').innerHTML=l.map(x=>{const inner=(x.logo?`<img src="${escH(logoUrl(x.logo))}" alt="${escH(x.n||'Sponsor')}" loading="lazy">`:'')+(x.n?`<span>${escH(x.n)}</span>`:'');
     return x.u?`<a href="${escH(x.u)}" target="_blank" rel="noopener"${x.logo?'':' class="nologo"'}>${inner}</a>`:`<div${x.logo?'':' class="nologo"'}>${inner}</div>`}).join('')}
 /* ---------- meteo (Open-Meteo, gratuito e senza chiave) ---------- */
-const WMO={0:['☀️','Sereno'],1:['🌤','Poco nuvoloso'],2:['⛅','Parz. nuvoloso'],3:['☁️','Nuvoloso'],45:['🌫','Nebbia'],48:['🌫','Nebbia'],51:['🌦','Pioviggine'],53:['🌦','Pioviggine'],55:['🌦','Pioviggine'],56:['🌧','Pioggia gelata'],57:['🌧','Pioggia gelata'],61:['🌧','Pioggia debole'],63:['🌧','Pioggia'],65:['🌧','Pioggia forte'],66:['🌧','Pioggia gelata'],67:['🌧','Pioggia gelata'],71:['🌨','Neve debole'],73:['🌨','Neve'],75:['❄️','Neve forte'],77:['🌨','Neve'],80:['🌦','Rovesci'],81:['🌧','Rovesci'],82:['⛈','Rovesci forti'],85:['🌨','Rovesci di neve'],86:['❄️','Rovesci di neve'],95:['⛈','Temporale'],96:['⛈','Temporale'],99:['⛈','Temporale']};
+const WMO={0:['☀️','w0'],1:['🌤','w1'],2:['⛅','w2'],3:['☁️','w3'],45:['🌫','wneb'],48:['🌫','wneb'],51:['🌦','wpiov'],53:['🌦','wpiov'],55:['🌦','wpiov'],56:['🌧','wgel'],57:['🌧','wgel'],61:['🌧','wdeb'],63:['🌧','wpio'],65:['🌧','wforte'],66:['🌧','wgel'],67:['🌧','wgel'],71:['🌨','wnevedeb'],73:['🌨','wneve'],75:['❄️','wneveforte'],77:['🌨','wneve'],80:['🌦','wrov'],81:['🌧','wrov'],82:['⛈','wrovforte'],85:['🌨','wrovneve'],86:['❄️','wrovneve'],95:['⛈','wtemp'],96:['⛈','wtemp'],99:['⛈','wtemp']};
 async function meteo(){try{
   if(!EV.data||!EV.luogo||EV.archiviato)return;
   const giorno=new Date(EV.data+'T12:00'),diff=(giorno-new Date())/864e5;if(diff<-1||diff>15)return;
   let geo=null;const pezzi=EV.luogo.split(',').map(x=>x.trim()).filter(Boolean);
   for(const q of [pezzi[pezzi.length-1],EV.luogo,...pezzi.slice(0,-1)]){if(!q)continue;
-    const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=it&name='+encodeURIComponent(q.replace(/^(stazione|bar|parcheggio|piazzale)\b.*?\b(di|a)\s+/i,'')));const j=await r.json();
+    const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language='+(window.RURLang?RURLang.code:'it')+'&name='+encodeURIComponent(q.replace(/^(stazione|bar|parcheggio|piazzale)\b.*?\b(di|a)\s+/i,'')));const j=await r.json();
     if(j.results&&j.results.length){geo=j.results[0];break}}
   if(!geo)return;
   const u=`https://api.open-meteo.com/v1/forecast?latitude=${geo.latitude}&longitude=${geo.longitude}&hourly=temperature_2m,precipitation_probability,weather_code&timezone=Europe%2FRome&start_date=${EV.data}&end_date=${EV.data}`;
@@ -480,7 +483,7 @@ async function meteo(){try{
   const h0=Math.max(0,Math.min(23,parseInt((EV.ora||'18:00').slice(0,2))||18));
   const at=i=>({t:Math.round(j.hourly.temperature_2m[i]),p:j.hourly.precipitation_probability?j.hourly.precipitation_probability[i]:null,w:WMO[j.hourly.weather_code[i]]||['🌡','']});
   const x=at(h0),ore=[0,1,2,3].map(k=>h0+k*2).filter(i=>i<24);
-  $('meteo').innerHTML=`<div class="meteo"><div class="ic">${x.w[0]}</div><div><b>${x.t}° · ${escH(x.w[1])}</b><span>${escH(geo.name)} alle ${String(h0).padStart(2,'0')}:00${x.p!=null?' · pioggia '+x.p+'%':''}</span></div>
+  $('meteo').innerHTML=`<div class="meteo"><div class="ic">${x.w[0]}</div><div><b>${x.t}° · ${escH(T(x.w[1]))}</b><span>${escH(geo.name)} ${T('i_meteo_alle')} ${String(h0).padStart(2,'0')}:00${x.p!=null?' · '+T('i_meteo_pioggia')+' '+x.p+'%':''}</span></div>
     <div class="h">${ore.map(i=>{const y=at(i);return `<div>${String(i).padStart(2,'0')}:00<i>${y.w[0]}</i>${y.t}°${y.p!=null?'<br><small>'+y.p+'%</small>':''}</div>`}).join('')}</div></div>`;
   $('secMeteo').hidden=false}catch(e){}}
 /* ---------- mappa del parcheggio ---------- */
@@ -496,40 +499,40 @@ function avvisoConferma(){const att=store.get('daConf',{})||{};let cambia=false;
   Object.values(passi).forEach(p=>{const k=p.ev+'|'+p.id;
     if(p.daConfermare){if(!att[k]){att[k]=1;cambia=true}}
     else if(att[k]){delete att[k];cambia=true;
-      if(!p.rifiutato&&!p.annullato){toastConf('🏁 Sei stato selezionato! Ecco il tuo pass.');
+      if(!p.rifiutato&&!p.annullato){toastConf(T('i_toast_sel'));
         const link=location.pathname.split('/').pop()+'#s='+encodeURIComponent(S)+'&e='+encodeURIComponent(E)+'&r='+encodeURIComponent(R);
-        if(window.RURNotif){RURNotif.iscritto(EV,link);if(RURNotif.subito)RURNotif.subito('🏁 Sei stato selezionato!','La tua iscrizione a '+EV.nome+' è confermata: apri il pass.',link)}}}});
+        if(window.RURNotif){RURNotif.iscritto(EV,link);if(RURNotif.subito)RURNotif.subito(T('sel_title'),T('sel_body',{ev:EV.nome}),link)}}}});
   if(cambia)store.set('daConf',att)}
 function toastConf(t){const b=document.createElement('div');b.textContent=t;b.style.cssText='position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:60;background:#1b1b1f;border:2px solid #2fbf71;color:#f3efe9;border-radius:14px;padding:12px 16px;font:700 16px Barlow,sans-serif;box-shadow:0 8px 30px #000a;max-width:90vw;text-align:center';document.body.appendChild(b);setTimeout(()=>b.remove(),6000)}
 // in attesa di conferma: controlla da solo ogni 20 s (e quando si torna sulla pagina) e aggiorna il pass
 let sorvT=0,sorvBusy=false;
 function inAttesa(){return Object.values(passi).some(p=>p&&p.daConfermare)}
 async function ricontrolla(){if(sorvBusy||document.hidden||!inAttesa())return;sorvBusy=true;
-  try{const c=await get({a:'controlla',dev:DEV});if(c.pass){renderPasses(c.pass);if(lastGia&&!$('stGia').hidden)giaView(lastGia);if(!$('stDone').hidden&&!inAttesa()&&passOk()){$('doneT').textContent='Sei stato selezionato ✓';$('doneX').textContent='Ecco il tuo pass con il QR: mostralo all\'ingresso.'}}}catch(x){}
+  try{const c=await get({a:'controlla',dev:DEV});if(c.pass){renderPasses(c.pass);if(lastGia&&!$('stGia').hidden)giaView(lastGia);if(!$('stDone').hidden&&!inAttesa()&&passOk()){$('doneT').textContent=T('i_gia_sel');$('doneX').textContent=T('i_ecco_qr')}}}catch(x){}
   sorvBusy=false}
 function sorveglia(){if(!sorvT){sorvT=setInterval(ricontrolla,20000);document.addEventListener('visibilitychange',ricontrolla)}}
 function passOk(){return Object.values(passi).find(p=>p&&!p.annullato&&!p.daConfermare&&!p.rifiutato&&!p.attesa)}
 function cardBtns(){const ok=!!passOk()||(!Object.keys(passi).length&&!EV.conferma);
-  ['giaCard','doneCard'].forEach(k=>{$(k).hidden=!ok;$(k).textContent='🔥 Mostra che ci sei'})}
+  ['giaCard','doneCard'].forEach(k=>{$(k).hidden=!ok;$(k).textContent=T('i_mostra')})}
 async function creaCard(){const pass=passOk()||{},dd=store.get('dati',{})||{};
-  const w=document.createElement('div');w.className='cardwait';w.textContent='Preparo la card…';document.body.appendChild(w);
+  const w=document.createElement('div');w.className='cardwait';w.textContent=T('i_card_prep');document.body.appendChild(w);
   try{let foto=null;
     if(pass.id){try{const j=await get({a:'fotoMia',dev:DEV,id:pass.id});if(j.b64)foto='data:'+(j.tipo||'image/jpeg')+';base64,'+j.b64}catch(e){}}
-    const sel=!!EV.conferma,dataUrl=await RURCard.disegna({titolo:sel?'SELEZIONATO':'IO CI SARÒ',timbro:sel,ev:EV,auto:pass.auto||dd.auto||'',insta:dd.insta||'',foto,logo:IN_APP?'logo-rur.png':'/logo-rur.png'});
+    const sel=!!EV.conferma,dataUrl=await RURCard.disegna({titolo:sel?T('i_card_sel'):T('i_card_io'),timbro:sel,ev:EV,auto:pass.auto||dd.auto||'',insta:dd.insta||'',foto,logo:IN_APP?'logo-rur.png':'/logo-rur.png'});
     const nome=sel?'selezionato-revvedup.jpg':'io-ci-saro-revvedup.jpg';
     w.remove();
-    const tit=sel?'Selezionato':'Io ci sarò',txt=(sel?'Selezionato per il ':'Ci vediamo al ')+EV.nome+'! #revveduprebels';
-    lb(`<img alt="Card" src="${dataUrl}" style="max-height:calc(62vh / var(--rurz,1));display:block;margin:0 auto;border-radius:12px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px auto 0;max-width:min(88vw,420px)"><button type="button" class="mini" id="cIg">📷 Instagram</button><button type="button" class="mini" id="cDl">⬇ Scarica</button><button type="button" class="mini" id="cSh" style="grid-column:1/-1">📤 Altre app</button></div><div class="note" id="cNote" style="color:#ccc;margin-top:8px;text-align:center"></div>`);
+    const tit=sel?T('i_card_sel'):T('i_card_io'),txt=(sel?T('i_card_sel')+' · ':'')+EV.nome+'! #revveduprebels';
+    lb(`<img alt="Card" src="${dataUrl}" style="max-height:calc(62vh / var(--rurz,1));display:block;margin:0 auto;border-radius:12px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px auto 0;max-width:min(88vw,420px)"><button type="button" class="mini" id="cIg">${T('i_card_ig')}</button><button type="button" class="mini" id="cDl">${T('i_card_dl')}</button><button type="button" class="mini" id="cSh" style="grid-column:1/-1">${T('i_card_sh')}</button></div><div class="note" id="cNote" style="color:#ccc;margin-top:8px;text-align:center"></div>`);
     const nota=t=>{$('cNote').textContent=t};
     $('cIg').onclick=async()=>{const r=await RURCard.instagram(dataUrl,nome,tit,txt);
-      nota(r==='noig'?'Instagram non è installato su questo telefono: usa Scarica o Altre app.':r==='salvata'?'Card salvata: in Instagram scegli la foto appena scaricata.':r==='mostra'?'Tieni premuto sull\'immagine per salvarla, poi pubblicala su Instagram.':'')};
+      nota(r==='noig'?T('i_card_noig'):r==='salvata'?T('i_card_salvata'):r==='mostra'?T('i_card_tieni'):'')};
     $('cDl').onclick=async()=>{const r=await RURCard.scarica(dataUrl,nome,tit,txt);
-      nota(r==='galleria'?'✓ Salvata nella galleria (album Revved Up Rebels).':r==='scaricata'?'✓ Card scaricata.':r==='mostra'?'Tieni premuto sull\'immagine e scegli "Salva".':'')};
-    $('cSh').onclick=async()=>{if(!await RURCard.condividi(dataUrl,nome,tit,txt))nota('Tieni premuto sull\'immagine per salvarla.')}}
-  catch(e){w.remove();alert('Non sono riuscito a creare la card. Riprova.')}}
+      nota(r==='galleria'?T('i_card_galleria'):r==='scaricata'?T('i_card_scaricata'):r==='mostra'?T('i_card_tienisalva'):'')};
+    $('cSh').onclick=async()=>{if(!await RURCard.condividi(dataUrl,nome,tit,txt))nota(T('i_card_tienisemplice'))}}
+  catch(e){w.remove();alert(T('i_card_ko'))}}
 $('giaCard').onclick=creaCard;$('doneCard').onclick=creaCard;
 function extras(){meteo();mappaView();
-  if(EV.conferma){const l=document.querySelector('label[for=email]');if(l)l.textContent='Email * (ti avvisiamo qui quando lo staff conferma)'}
+  if(EV.conferma){const l=document.querySelector('label[for=email]');if(l)l.textContent=T('i_email_conf')}
   const t=quando();
   if(t||EV.luogo){$('evBar').hidden=false;countdown();setInterval(countdown,30000)}
   if(EV.luogo)$('mapBtn').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(EV.luogo);else $('mapBtn').hidden=true;
@@ -538,13 +541,13 @@ function extras(){meteo();mappaView();
     $('calBtn').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(EV.nome)+'&dates='+f(t)+'/'+f(e)+'&ctz=Europe/Rome&location='+encodeURIComponent(EV.luogo||'')+'&details='+encodeURIComponent('Revved Up Rebels · '+location.origin+'/home')}
   else $('calBtn').hidden=true;
   if(EV.info||EV.instagram){$('secInfo').hidden=false;$('infoTxt').textContent=EV.info||'';
-    if(EV.instagram){const ig=$('igBtn');ig.hidden=false;ig.href='https://instagram.com/'+encodeURIComponent(EV.instagram);ig.textContent='📷 Seguici su Instagram @'+EV.instagram}}
+    if(EV.instagram){const ig=$('igBtn');ig.hidden=false;ig.href='https://instagram.com/'+encodeURIComponent(EV.instagram);ig.textContent=T('i_seguici')+EV.instagram}}
   sponsorView();
   const fl=linkFoto(EV.fotografi);
   const links=a=>$('fotoLinks').innerHTML=a.map(x=>`<a class="mini" href="${escH(x.u)}" target="_blank" rel="noopener">📸 ${escH(x.n)}</a>`).join('');
-  if(fl.length){$('secFoto').hidden=false;links(fl);if(fl.some(x=>x.drive))$('gal').innerHTML='<div class="note">Carico le foto…</div>'}
+  if(fl.length){$('secFoto').hidden=false;links(fl);if(fl.some(x=>x.drive))$('gal').innerHTML='<div class="note">'+T('i_foto_carico')+'</div>'}
   get({a:'galleria'}).then(j=>{if(j.foto&&j.foto.length){$('secFoto').hidden=false;GAL=j.foto;links(fl.filter(x=>!x.drive));
-    $('galN').textContent=j.foto.length+' foto';
+    $('galN').textContent=T('i_foto_n',{n:j.foto.length});
     $('gal').innerHTML=j.foto.map((id,i)=>`<img loading="lazy" alt="Foto evento" data-i="${i}" src="https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w400">`).join('');
     if(h.get('foto'))setTimeout(()=>$('secFoto').scrollIntoView({behavior:'smooth'}),300)}
     else if(fl.some(x=>x.drive))$('gal').innerHTML=''}).catch(()=>{if(fl.some(x=>x.drive))$('gal').innerHTML=''});
@@ -561,12 +564,12 @@ document.addEventListener('keydown',e=>{if(!$('lb').open||!$('lbIn').querySelect
 function lb(html){$('lbIn').innerHTML=html;$('lb').showModal()}
 $('lbX').onclick=()=>$('lb').close();
 function linkFoto(t){return String(t||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const p=x.split('|').map(y=>y.trim());
-  let u=p.find(y=>/^(https?:\/\/|www\.|[\w-]+(\.[\w-]+)+\/)/i.test(y));if(!u)return null;const n=p.find(y=>y!==u)||(/photos|goo\.gl/i.test(u)?'Album Google Foto':/drive/i.test(u)?'Cartella foto':'Foto');
+  let u=p.find(y=>/^(https?:\/\/|www\.|[\w-]+(\.[\w-]+)+\/)/i.test(y));if(!u)return null;const n=p.find(y=>y!==u)||(/photos|goo\.gl/i.test(u)?T('i_foto_album'):/drive/i.test(u)?T('i_foto_cartella'):T('i_foto_gen'));
   u=/^https?:\/\//i.test(u)?u.replace(/^http:/i,'https:'):'https://'+u;return{n,u,drive:/drive\.google\.com\/drive\/(u\/\d+\/)?folders\//i.test(u)}}).filter(Boolean)}
 function linksGara(){const mc=EV.classifica||(EV.classificaLive?'live':'off'),mv=EV.contest||(EV.votoAttivo?'voto':'off');if(mc==='off'&&mv==='off')return;
   const q='#s='+S+'&e='+E+'&r='+R,u=t=>'gara'+(IN_APP?'.html':'')+q+'&t='+t;
   const box=document.createElement('div');box.className='acts2';box.style.marginTop='0';
-  box.innerHTML=(mc!=='off'?`<a class="mini" href="${u('scarichi')}">🔊 Gara scarichi${mc==='live'?' · LIVE':''}</a>`:'')+(mv!=='off'?`<a class="mini" href="${u('contest')}">🏆 Auto più bella${mv==='voto'?' · VOTA':''}</a>`:'');
+  box.innerHTML=(mc!=='off'?`<a class="mini" href="${u('scarichi')}">${T('c_gara')}${mc==='live'?' · LIVE':''}</a>`:'')+(mv!=='off'?`<a class="mini" href="${u('contest')}">${T('c_contest')}${mv==='voto'?' · VOTA':''}</a>`:'');
   $('evBar').hidden=false;$('evBar').appendChild(box)}
 
 /* ---------- pass d'ingresso con QR ---------- */
@@ -582,22 +585,22 @@ async function renderPasses(list){(list||[]).forEach(p=>{if(p&&p.id)passi[p.id]=
   await logoP;if(!window.QRCode){$('passBox').innerHTML='';return}
   $('passBox').innerHTML='';
   l.forEach(p=>{const d=document.createElement('div');d.className='pass'+(p.attesa||p.daConfermare?' att':p.annullato||p.rifiutato?' ann':'');
-    const testa=`<img src="${IN_APP?'logo-rur.png':'/logo-rur.png'}" alt="" style="width:74px;display:block;margin:6px auto 0"><div class="ptag">${p.daConfermare?'IN ATTESA DI CONFERMA':p.rifiutato?'ISCRIZIONE NON CONFERMATA':p.attesa?'LISTA D\'ATTESA':p.annullato?'ISCRIZIONE ANNULLATA':'PASS D\'INGRESSO'} · ${escH(EV.nome.toUpperCase())}</div><h3>${escH(p.nome)}</h3><div class="pcar">${escH(p.auto)} · ${escH(p.targa)}</div>`;
+    const testa=`<img src="${IN_APP?'logo-rur.png':'/logo-rur.png'}" alt="" style="width:74px;display:block;margin:6px auto 0"><div class="ptag">${p.daConfermare?T('i_pt_qr_att'):p.rifiutato?T('i_pt_qr_rif'):p.attesa?T('i_pt_qr_lista'):p.annullato?T('i_pt_qr_ann'):T('i_pt_qr_pass')} · ${escH(EV.nome.toUpperCase())}</div><h3>${escH(p.nome)}</h3><div class="pcar">${escH(p.auto)} · ${escH(p.targa)}</div>`;
     const puoAnnullare=!p.entrato&&!p.annullato&&!EV.chiuse&&!EV.archiviato;
-    if(p.daConfermare)d.innerHTML=testa+`<div class="attbox"><b>⏳ Lo staff sta valutando</b>La tua iscrizione deve essere confermata dagli organizzatori. Quando arriva l'ok ricevi una mail${p.email===false?'':''} e qui compare il pass con il QR, insieme alla card SELEZIONATO.</div>`;
-    else if(p.rifiutato)d.innerHTML=testa+`<div class="note" style="margin:12px 0">Lo staff non ha confermato la tua iscrizione a questo evento. Per informazioni scrivi agli organizzatori.</div>`;
-    else if(p.attesa)d.innerHTML=testa+`<div class="attbox"><b>${p.posizione?'Posizione '+p.posizione:'In attesa'}</b>I posti sono esauriti. Se si libera un posto entri in automatico e qui compare il pass con il QR.</div>`;
-    else if(p.annullato)d.innerHTML=testa+`<div class="note" style="margin:12px 0">Hai annullato questa iscrizione. Se cambi idea puoi iscriverti di nuovo${+EV.maxIscritti?' (se i posti sono finiti, in lista d\'attesa)':''}.</div>`;
-    else{d.innerHTML=testa+`<div class="qr" title="Ingrandisci"></div><div class="pills">${p.entrato?'<span class="pill g">Ingresso fatto ✓</span>':''}${p.scarichi?'<span class="pill r">Gara scarichi</span>':''}${p.foto?'<span class="pill b">Foto</span>':''}</div>${p.zona?`<div class="pzona">📍 Zona: ${escH(p.zona)}</div>`:''}${cassaTxt(EV)&&!p.entrato?`<div class="cassa">${escH(cassaTxt(EV))}</div>`:''}<div class="note" style="margin-top:8px">Mostra questo QR allo staff all'ingresso. Fai uno screenshot per averlo anche senza campo.</div>`;
+    if(p.daConfermare)d.innerHTML=testa+`<div class="attbox"><b>${T('i_pt_val_t')}</b>${T('i_pt_val_x')}</div>`;
+    else if(p.rifiutato)d.innerHTML=testa+`<div class="note" style="margin:12px 0">${T('i_pt_rif_x')}</div>`;
+    else if(p.attesa)d.innerHTML=testa+`<div class="attbox"><b>${p.posizione?T('i_pt_lista_pos',{n:p.posizione}):T('i_pt_lista_att')}</b>${T('i_pt_lista_x')}</div>`;
+    else if(p.annullato)d.innerHTML=testa+`<div class="note" style="margin:12px 0">${T('i_pt_ann_x',{att:(+EV.maxIscritti?T('i_pt_ann_att'):'')})}</div>`;
+    else{d.innerHTML=testa+`<div class="qr" title="Ingrandisci"></div><div class="pills">${p.entrato?'<span class="pill g">'+T('i_pill_entrato')+'</span>':''}${p.scarichi?'<span class="pill r">'+T('i_pill_gara')+'</span>':''}${p.foto?'<span class="pill b">'+T('i_pill_foto')+'</span>':''}</div>${p.zona?`<div class="pzona">${T('i_pt_zona')}${escH(p.zona)}</div>`:''}${cassaTxt(EV)&&!p.entrato?`<div class="cassa">${escH(cassaTxt(EV))}</div>`:''}<div class="note" style="margin-top:8px">${T('i_pt_qrnote')}</div>`;
       const cv=qrCanvas('RUR|'+p.ev+'|'+p.id,600);d.querySelector('.qr').appendChild(cv);
       d.querySelector('.qr').onclick=()=>{lb('');const big=qrCanvas('RUR|'+p.ev+'|'+p.id,900);$('lbIn').className='qrfull';big.style.maxWidth='92vmin';big.style.height='auto';$('lbIn').appendChild(big)}}
-    if(puoAnnullare){const b=document.createElement('button');b.className='annBtn';b.textContent='Non vengo più: annulla iscrizione';
-      b.onclick=async()=>{if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Tocca di nuovo per confermare l\'annullamento';return}
-        b.disabled=true;b.textContent='Annullo…';
+    if(puoAnnullare){const b=document.createElement('button');b.className='annBtn';b.textContent=T('i_ann_btn');
+      b.onclick=async()=>{if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent=T('i_ann_conf');return}
+        b.disabled=true;b.textContent=T('i_ann_corso');
         try{const j=await get({a:'annulla',dev:DEV,id:p.id});passi={};const f=store.get('fatte',{});delete f[E];store.set('fatte',f);renderPasses(j.pass||[]);
           try{const i=await get({a:'info'});EV=i.evento;postiView()}catch(x){}
-          const dd=store.get('dati',null);if(EV.chiuse)fail('Iscrizione annullata','Grazie per averci avvisato.');else if(dd&&dd.nome)veloceView(dd);else openForm(dd,false)}
-        catch(x){b.disabled=false;b.dataset.ok='';b.textContent=x.srv?'Errore: '+x.message:'Non riuscito: controlla la rete'}};
+          const dd=store.get('dati',null);if(EV.chiuse)fail(T('i_fail_ann_t'),T('i_fail_ann_x'));else if(dd&&dd.nome)veloceView(dd);else openForm(dd,false)}
+        catch(x){b.disabled=false;b.dataset.ok='';b.textContent=x.srv?T('i_err_pref')+x.message:T('i_ann_rete')}};
       d.appendChild(b)}
     $('passBox').appendChild(d)});paintExtra()}
 /* ---------- accesso con Google (facoltativo) ---------- */

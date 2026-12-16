@@ -35,7 +35,8 @@
   function selettore() {
     if (document.getElementById('rurLang')) return;
     var wrap = document.createElement('div'); wrap.id = 'rurLang';
-    wrap.style.cssText = 'position:fixed;top:calc(8px + env(safe-area-inset-top));right:10px;z-index:80';
+    // a sinistra del pulsante "Aa" (dimensione testo), per non coprirlo
+    wrap.style.cssText = 'position:fixed;top:calc(12px + env(safe-area-inset-top));right:calc(max(3vw,10px) + 62px);z-index:80';
     var btn = document.createElement('button'); btn.type = 'button';
     btn.setAttribute('aria-label', 'Lingua / Language');
     btn.style.cssText = 'display:flex;align-items:center;gap:5px;background:rgba(20,20,22,.82);color:#f3efe9;border:1px solid #44434a;border-radius:99px;padding:6px 11px;font:700 14px Barlow,system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(6px)';
