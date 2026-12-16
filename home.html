@@ -5,6 +5,8 @@
 <script>window.RUR_H=location.hash</script>
 <meta charset="utf-8">
 <script src="access.js"></script>
+<script src="i18n-dati.js"></script>
+<script src="i18n.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0d">
 <title>Revved Up Rebels · Eventi</title>
@@ -116,27 +118,27 @@ a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 <header>
   <button type="button" class="rur-aa" data-aa aria-label="Dimensione del testo">Aa</button>
   <img class="logo" src="logo-rur.png" alt="Revved Up Rebels">
-  <h1>I nostri raduni</h1>
-  <div class="tag">Cars · Friends · Street · Passion — scegli l'evento e iscriviti</div>
+  <h1 data-t="h1_raduni">I nostri raduni</h1>
+  <div class="tag" data-t="tag_home">Cars · Friends · Street · Passion — scegli l'evento e iscriviti</div>
 </header>
 <main>
   <div class="avv" id="avviso" hidden></div>
-  <a class="getapp" id="getApp" href="https://play.google.com/store/apps/details?id=it.capofusnez.revveduprebels" target="_blank" rel="noopener" hidden>📱 Scarica l'app da Google Play</a>
+  <a class="getapp" id="getApp" href="https://play.google.com/store/apps/details?id=it.capofusnez.revveduprebels" target="_blank" rel="noopener" hidden data-t="getapp">📱 Scarica l'app da Google Play</a>
   <div id="rurInstalla"></div>
-  <div class="notif" id="notifBox" hidden><b>🔔 Vuoi i promemoria dei raduni?</b><span>Ti avvisiamo il giorno prima e 2 ore prima degli eventi a cui sei iscritto, e quando si aprono le iscrizioni.</span>
-    <div class="nb"><button type="button" id="notifSi">Attiva notifiche</button><button type="button" id="notifNo" class="no">No, grazie</button></div></div>
-  <nav class="vista" id="vista"><button type="button" id="vFut" class="on">🏁 Prossimi eventi</button><button type="button" id="vPas">🕓 Eventi passati<i id="nPas"></i></button></nav>
+  <div class="notif" id="notifBox" hidden><b data-t="notif_title">🔔 Vuoi i promemoria dei raduni?</b><span data-t="notif_body">Ti avvisiamo il giorno prima e 2 ore prima degli eventi a cui sei iscritto, e quando si aprono le iscrizioni.</span>
+    <div class="nb"><button type="button" id="notifSi" data-t="notif_si">Attiva notifiche</button><button type="button" id="notifNo" class="no" data-t="notif_no">No, grazie</button></div></div>
+  <nav class="vista" id="vista"><button type="button" id="vFut" class="on" data-t="v_fut">🏁 Prossimi eventi</button><button type="button" id="vPas"><span data-t="v_pas">🕓 Eventi passati</span><i id="nPas"></i></button></nav>
   <div id="list"><div class="sk"></div><div class="sk"></div></div>
   <div id="past" class="past" hidden></div>
-  <div class="avviso"><b>Regolamento</b>I nostri sono raduni statici, non gare. Si arriva e si riparte rispettando il Codice della Strada: niente sgommate, burnout o tirate, né dentro né fuori dall'evento. Ognuno è responsabile della propria guida e dei danni che causa; gli organizzatori non rispondono dei comportamenti dei partecipanti. <a href="regolamento" id="regLink">Leggi il regolamento completo →</a></div>
+  <div class="avviso"><b data-t="reg_box_title">Regolamento</b><span data-t="reg_box_text">I nostri sono raduni statici, non gare. </span><a href="regolamento" id="regLink" data-t="reg_link">Leggi il regolamento completo →</a></div>
 </main>
 <footer>
   <nav class="fbtns" aria-label="Altri link">
-    <a href="regolamento" id="regLink2"><i>📜</i><span>Regolamento<small>Le regole dei raduni</small></span></a>
-    <a href="privacy" id="privLink"><i>🔒</i><span>Privacy<small>Come usiamo i dati</small></span></a>
-    <a href="https://play.google.com/store/apps/details?id=it.capofusnez.revveduprebels" id="appLink" data-solo-android target="_blank" rel="noopener"><i>📱</i><span>App Android<small>Su Google Play</small></span></a>
-    <a href="#" id="iosLink" data-installa-ios hidden><i>🍎</i><span>App iPhone<small>Aggiungi alla Home</small></span></a>
-    <a href="./?staff=1" id="staffLink" class="staff"><i>🛠</i><span>Area staff<small>Solo organizzatori</small></span></a>
+    <a href="regolamento" id="regLink2"><i>📜</i><span><span data-t="f_reg">Regolamento</span><small data-t="f_reg_sub">Le regole dei raduni</small></span></a>
+    <a href="privacy" id="privLink"><i>🔒</i><span><span data-t="f_priv">Privacy</span><small data-t="f_priv_sub">Come usiamo i dati</small></span></a>
+    <a href="https://play.google.com/store/apps/details?id=it.capofusnez.revveduprebels" id="appLink" data-solo-android target="_blank" rel="noopener"><i>📱</i><span><span data-t="f_app">App Android</span><small data-t="f_app_sub">Su Google Play</small></span></a>
+    <a href="#" id="iosLink" data-installa-ios hidden><i>🍎</i><span><span data-t="f_ios">App iPhone</span><small data-t="f_ios_sub">Aggiungi alla Home</small></span></a>
+    <a href="./?staff=1" id="staffLink" class="staff"><i>🛠</i><span><span class="stxt" data-t="f_staff">Area staff</span><small class="ssub" data-t="f_staff_sub">Solo organizzatori</small></span></a>
     <a href="#" id="notifTog" hidden><i>🔔</i><span id="notifTxt">Notifiche<small>Promemoria eventi</small></span></a>
   </nav>
   <div class="ftag">#REVVEDUPREBELS</div>
@@ -150,49 +152,50 @@ a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 // indirizzo dello script Google (Gestisci deployment → URL app web, la parte tra /s/ e /exec)
 const SCRIPT_ID='AKfycbz-Q4GlKzT-QYmIGru35uSHpVuMGJeiG0xIyWWU_o-a_0ZrF9yahoI6KRzVVliZexwD';
 const $=id=>document.getElementById(id);
+const T=(k,v)=>window.RURLang?RURLang.t(k,v):k;const RD=(d,o)=>window.RURLang?RURLang.data(d,o):d.toLocaleDateString('it-IT',o);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const eur=n=>(+n||0).toLocaleString('it-IT',{style:'currency',currency:'EUR',maximumFractionDigits:2}).replace(',00','');
+const eur=n=>window.RURLang?RURLang.eur(n):(+n||0)+' €';
 const imgUrl=v=>{v=String(v||'');return v.startsWith('drive:')?'https://drive.google.com/thumbnail?id='+encodeURIComponent(v.slice(6))+'&sz=w1200':/^[\w.\/-]+$/.test(v)?v:''};
-const cassaTxt=e=>{if(!e||(e.pag||((+e.prezzo||+e.prezzoScarichi)?'donazione':'gratis'))==='gratis'||!(+e.prezzo||+e.prezzoScarichi))return'';return e.cassa==='contanti'?'💶 Solo contanti: porta i soldi giusti, non c\'è il POS':e.cassa==='misto'?'💶 Si paga in contanti o con carta':''};
+const cassaTxt=e=>{if(!e||(e.pag||((+e.prezzo||+e.prezzoScarichi)?'donazione':'gratis'))==='gratis'||!(+e.prezzo||+e.prezzoScarichi))return'';return e.cassa==='contanti'?T('cassa_contanti'):e.cassa==='misto'?T('cassa_misto'):''};
 const parse=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?new Date(+m[1],m[2]-1,+m[3]):null};
 function linkEv(e){const app=location.hostname==='localhost';return 'iscrizione'+(app?'.html':'')+'#s='+encodeURIComponent(SCRIPT_ID)+'&e='+encodeURIComponent(e.id)+'&r='+encodeURIComponent(e.r||'')}
 /* avviso scritto dallo staff, in cima alla pagina (si chiude con la X; ricompare quando ne arriva uno nuovo) */
 function mostraAvviso(a){const b=$('avviso');let chiuso='';try{chiuso=localStorage.getItem('rur-avviso.chiuso')||''}catch(x){}
   if(!a||!a.testo||a.id===chiuso){b.hidden=true;return}
   const link=a.ev?linkEv({id:a.ev,r:a.r}):'';
-  b.innerHTML=`<i aria-hidden="true">📢</i><div class="at"><p>${esc(a.testo).replace(/\n/g,'<br>')}</p>${link?`<a href="${esc(link)}">${esc(a.nomeEv||'Vai all\'evento')} →</a>`:''}</div><button type="button" aria-label="Chiudi l'avviso">✕</button>`;
+  b.innerHTML=`<i aria-hidden="true">📢</i><div class="at"><p>${esc(a.testo).replace(/\n/g,'<br>')}</p>${link?`<a href="${esc(link)}">${esc(a.nomeEv||T('avviso_vai'))} →</a>`:''}</div><button type="button" aria-label="Chiudi l'avviso">✕</button>`;
   b.querySelector('button').onclick=()=>{b.hidden=true;try{localStorage.setItem('rur-avviso.chiuso',a.id)}catch(x){}};
   b.hidden=false}
 /* notifiche (solo app Android) */
 let EVN=[];
 async function notifInit(){const N=window.RURNotif;if(!N||!N.disponibile)return;
   const on=await N.attive();$('notifTog').hidden=false;$('notifTog').classList.toggle('on',on);$('notifTog').querySelector('i').textContent=on?'🔔':'🔕';
-  $('notifTxt').innerHTML='Notifiche<small>'+(on?'Attive · tocca per spegnere':'Spente · tocca per attivare')+'</small>';
+  $('notifTxt').innerHTML=T('f_notif')+'<small>'+(on?T('notif_on'):T('notif_off'))+'</small>';
   if(await N.daChiedere())$('notifBox').hidden=false;
   N.pianifica(EVN,linkEv)}
-$('notifSi').onclick=async()=>{$('notifBox').hidden=true;const ok=await RURNotif.attiva();notifInit();if(!ok)alert('Le notifiche sono bloccate: puoi attivarle dalle impostazioni del telefono, alla voce app RevvedUpRebels.')};
+$('notifSi').onclick=async()=>{$('notifBox').hidden=true;const ok=await RURNotif.attiva();notifInit();if(!ok)alert(T('notif_blocked'))};
 $('notifNo').onclick=()=>{$('notifBox').hidden=true;RURNotif.spegni();notifInit()};
-$('notifTog').onclick=async e=>{e.preventDefault();const N=window.RURNotif;if(await N.attive()){N.spegni()}else{const ok=await N.attiva();if(!ok)alert('Le notifiche sono bloccate: attivale dalle impostazioni del telefono, alla voce app RevvedUpRebels.')}notifInit()};
+$('notifTog').onclick=async e=>{e.preventDefault();const N=window.RURNotif;if(await N.attive()){N.spegni()}else{const ok=await N.attiva();if(!ok)alert(T('notif_blocked'))}notifInit()};
 function card(e){const d=parse(e.data),closed=!!e.chiuse,app=location.hostname==='localhost';
   const q='#s='+encodeURIComponent(SCRIPT_ID)+'&e='+encodeURIComponent(e.id)+'&r='+encodeURIComponent(e.r||'');
   const link='iscrizione'+(app?'.html':'')+q,gara=t=>'gara'+(app?'.html':'')+q+'&t='+t;
-  const meta=[d?d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'',e.ora,e.luogo].filter(Boolean).join(' · ');
+  const meta=[d?RD(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'',e.ora,e.luogo].filter(Boolean).join(' · ');
   const img=imgUrl(e.locandina),mc=e.classifica||(e.classificaLive?'live':'off'),mv=e.contest||(e.votoAttivo?'voto':'off');
   return `<div class="ev${closed?' closed':''}">${img?`<a class="poster" href="${esc(link)}"><img src="${esc(img)}" alt="Locandina ${esc(e.nome)}" loading="lazy" onerror="this.parentNode.remove()"></a>`:''}
-    <div class="date${d?'':' nd'}">${d?`<b>${d.getDate()}</b><span>${esc(d.toLocaleDateString('it-IT',{month:'short'}).replace('.',''))}</span>`:'<b>?</b><span>data</span>'}</div>
-    <div><h3>${esc(e.nome)}</h3><div class="meta">${esc(meta||'Data e luogo in arrivo')}</div>${!closed&&cassaTxt(e)?`<div class="cassa">${esc(cassaTxt(e))}</div>`:''}
-    <div class="row">${(()=>{if(!d)return'';const g=Math.ceil((d-new Date(new Date().setHours(0,0,0,0)))/864e5);return g>1?`<span class="pill">⏳ tra ${g} giorni</span>`:g===1?'<span class="pill">⏳ domani</span>':g===0?'<span class="pill open">🔥 oggi</span>':''})()}<span class="pill${closed?'':' open'}">${closed?'Iscrizioni chiuse':'Iscrizioni aperte'}</span>${+(e.pag||(e.prezzo?'donazione':'gratis'))==='gratis'?'<span class="pill">🆓 Ingresso gratuito</span>':e.prezzo?`<span class="pill">${e.pag==='quota'?'🎟 Contributo':'🤝 Donazione'} ${esc(eur(e.prezzo))}</span>`:''}${postiPill(e,closed)}</div></div>
-    <div class="btns"><a class="cta" data-ev="${esc(e.id)}" data-cl="${closed?1:0}" href="${esc(link)}">${closed?'Dettagli':'Iscriviti →'}</a>${mc!=='off'?`<a class="cta g2" href="${esc(gara('scarichi'))}">🔊 Gara scarichi${mc==='live'?' <i>LIVE</i>':''}</a>`:''}${mv!=='off'?`<a class="cta g2" href="${esc(gara('contest'))}">🏆 Auto più bella${mv==='voto'?' <i>VOTA</i>':''}</a>`:''}${fotoBtn(e,link)}</div>${sponsorStrip(e)}</div>`}
+    <div class="date${d?'':' nd'}">${d?`<b>${d.getDate()}</b><span>${esc(RD(d,{month:'short'}).replace('.',''))}</span>`:'<b>?</b><span>•</span>'}</div>
+    <div><h3>${esc(e.nome)}</h3><div class="meta">${esc(meta||T('c_data_arrivo'))}</div>${!closed&&cassaTxt(e)?`<div class="cassa">${esc(cassaTxt(e))}</div>`:''}
+    <div class="row">${(()=>{if(!d)return'';const g=Math.ceil((d-new Date(new Date().setHours(0,0,0,0)))/864e5);return g>1?`<span class="pill">⏳ ${T('c_giorni',{n:g})}</span>`:g===1?`<span class="pill">⏳ ${T('c_domani')}</span>`:g===0?`<span class="pill open">${T('c_oggi')}</span>`:''})()}<span class="pill${closed?'':' open'}">${closed?T('c_chiuse'):T('c_aperte')}</span>${+(e.pag||(e.prezzo?'donazione':'gratis'))==='gratis'?`<span class="pill">${T('c_gratis')}</span>`:e.prezzo?`<span class="pill">${e.pag==='quota'?T('c_contributo'):T('c_donazione')} ${esc(eur(e.prezzo))}</span>`:''}${postiPill(e,closed)}</div></div>
+    <div class="btns"><a class="cta" data-ev="${esc(e.id)}" data-cl="${closed?1:0}" href="${esc(link)}">${closed?T('c_dettagli'):T('c_iscriviti')}</a>${mc!=='off'?`<a class="cta g2" href="${esc(gara('scarichi'))}">${T('c_gara')}${mc==='live'?' <i>LIVE</i>':''}</a>`:''}${mv!=='off'?`<a class="cta g2" href="${esc(gara('contest'))}">${T('c_contest')}${mv==='voto'?' <i>VOTA</i>':''}</a>`:''}${fotoBtn(e,link)}</div>${sponsorStrip(e)}</div>`}
 function postiPill(e,closed){const max=+e.maxIscritti||0;if(!max||closed||e.occupati==null)return'';const lib=Math.max(0,max-e.occupati);
-  return lib?`<span class="pill${lib<=Math.max(3,max*.1)?' warn':''}">${lib<=Math.max(3,max*.1)?'🔥 ':''}${lib} posti liberi</span>`:'<span class="pill warn">Posti esauriti · lista d\'attesa</span>'}
+  return lib?`<span class="pill${lib<=Math.max(3,max*.1)?' warn':''}">${lib<=Math.max(3,max*.1)?'🔥 ':''}${T('c_posti',{n:lib})}</span>`:`<span class="pill warn">${T('c_esauriti')}</span>`}
 function sponsorStrip(e){const l=(e.sponsor||[]).filter(x=>x&&x.logo).slice(0,6);if(!l.length)return'';
-  return `<div class="spons"><span>Sponsor</span>${l.map(x=>`<img src="https://drive.google.com/thumbnail?id=${encodeURIComponent(x.logo.slice(6))}&sz=w200" alt="${esc(x.n||'Sponsor')}" title="${esc(x.n||'')}" loading="lazy" onerror="this.remove()">`).join('')}</div>`}
+  return `<div class="spons"><span>${T('c_sponsor')}</span>${l.map(x=>`<img src="https://drive.google.com/thumbnail?id=${encodeURIComponent(x.logo.slice(6))}&sz=w200" alt="${esc(x.n||'Sponsor')}" title="${esc(x.n||'')}" loading="lazy" onerror="this.remove()">`).join('')}</div>`}
 function fotoBtn(e,link){const l=String(e.fotografi||'').split('\n').map(x=>x.split('|').map(y=>y.trim()).find(y=>/^(https?:\/\/|www\.|[\w-]+(\.[\w-]+)+\/)/i.test(y))).filter(Boolean);if(!l.length)return'';
   const ext=l.length===1&&!/drive\.google\.com\/drive\/(u\/\d+\/)?folders\//i.test(l[0]);
-  const u=ext?(/^https?:/i.test(l[0])?l[0].replace(/^http:/i,'https:'):'https://'+l[0]):link.replace(/^iscrizione(\.html)?/,'foto$1');return `<a class="cta g2" href="${esc(u)}"${ext?' target="_blank" rel="noopener"':''}>📸 Foto</a>`}
+  const u=ext?(/^https?:/i.test(l[0])?l[0].replace(/^http:/i,'https:'):'https://'+l[0]):link.replace(/^iscrizione(\.html)?/,'foto$1');return `<a class="cta g2" href="${esc(u)}"${ext?' target="_blank" rel="noopener"':''}>${T('c_foto')}</a>`}
 /* telefono gia iscritto: bottone "Gia iscritto - mostra pass" */
 function segna(id){try{const m=JSON.parse(localStorage.getItem('rur-notif.iscritto')||'{}');if(!m[id]){m[id]=1;localStorage.setItem('rur-notif.iscritto',JSON.stringify(m));notifInit()}}catch(x){}
-document.querySelectorAll('.cta[data-ev="'+CSS.escape(id)+'"]').forEach(a=>{a.classList.add('ok');a.innerHTML='✓ Già iscritto<small>Mostra iscrizione e pass</small>'})}
+document.querySelectorAll('.cta[data-ev="'+CSS.escape(id)+'"]').forEach(a=>{a.classList.add('ok');a.innerHTML='✓ '+T('c_gia_iscritto')+'<small>'+T('c_gia_sub')+'</small>'})}
 function giaIscritto(lista){let fatte={},dev='';
   try{fatte=JSON.parse(localStorage.getItem('rur-iscr.fatte')||'{}')||{};dev=JSON.parse(localStorage.getItem('rur-iscr.dev')||'""')||''}catch(x){}
   Object.keys(fatte).forEach(segna);
@@ -209,18 +212,18 @@ async function load(){
     const ev=j.eventi.slice().sort((a,b)=>(parse(a.data)||9e15)-(parse(b.data)||9e15));
     const pass=e=>e.archiviato||(parse(e.data)&&parse(e.data)<oggi);
     const futuri=ev.filter(e=>!pass(e)),passati=ev.filter(pass).reverse();
-    $('list').innerHTML=futuri.length?futuri.map(card).join(''):'<div class="empty"><b>Nessun evento in programma</b>Seguici su Instagram per sapere quando apriamo le iscrizioni.</div>';
+    $('list').innerHTML=futuri.length?futuri.map(card).join(''):`<div class="empty"><b>${T('empty_fut_t')}</b>${T('empty_fut_b')}</div>`;
     $('nPas').textContent=passati.length||'';
-    $('past').innerHTML=passati.length?passati.map(card).join(''):'<div class="empty"><b>Nessun evento passato</b>Qui troverai i raduni già fatti, con risultati e foto.</div>';
+    $('past').innerHTML=passati.length?passati.map(card).join(''):`<div class="empty"><b>${T('empty_pas_t')}</b>${T('empty_pas_b')}</div>`;
     giaIscritto(futuri);
     EVN=futuri;notifInit();
   }catch(x){
-    $('list').innerHTML=x instanceof TypeError?'<div class="err"><b>Eventi non disponibili</b>Controlla la connessione e ricarica la pagina.</div>':'<div class="err"><b>Eventi in aggiornamento</b>Riprova tra poco.</div>';
+    $('list').innerHTML=x instanceof TypeError?`<div class="err"><b>${T('err_t')}</b>${T('err_b')}</div>`:`<div class="err"><b>${T('err2_t')}</b>${T('err2_b')}</div>`;
   }
 }
 if(location.hostname==='localhost'){$('appLink').remove();$('staffLink').href='index.html?staff=1';$('regLink').href=$('regLink2').href='regolamento.html';$('privLink').href='privacy.html'}
 if(!window.APP_VER&&/android/i.test(navigator.userAgent))$('getApp').hidden=false;
-try{if(localStorage.getItem('parcheggio-raduno.conn')){$('staffLink').querySelector('span').innerHTML='Torna allo staff<small>Sei collegato</small>'}}catch(x){}
+try{if(localStorage.getItem('parcheggio-raduno.conn')){{const sp=$('staffLink').querySelector('.stxt'),su=$('staffLink').querySelector('.ssub');if(sp)sp.textContent=T('torna_staff');if(su)su.textContent=T('torna_staff_sub')}}}catch(x){}
 function vista(p){$('vFut').classList.toggle('on',!p);$('vPas').classList.toggle('on',p);$('list').hidden=p;$('past').hidden=!p;try{sessionStorage.setItem('rur-vista',p?'1':'')}catch(x){}}
 $('vFut').onclick=()=>vista(false);$('vPas').onclick=()=>vista(true);
 try{if(sessionStorage.getItem('rur-vista'))vista(true)}catch(x){}
@@ -231,7 +234,7 @@ load();
   fetch('https://api.github.com/repos/capofusnez/parcheggio-raduno/releases/latest').then(r=>r.json()).then(j=>{
     const n=+(String(j.tag_name||'').match(/(\d+)$/)||[])[1];if(!(n>v))return;
     const b=document.createElement('a');b.href='https://revveduprebels.pages.dev/app';b.className='upd';
-    b.innerHTML='<b>Nuova versione dell\'app</b><span>Tocca per scaricarla e installarla sopra quella vecchia</span>';
+    b.innerHTML='<b>'+T('upd_t')+'</b><span>'+T('upd_b')+'</span>';
     document.body.prepend(b)}).catch(()=>{})})();
 }
 </script>
@@ -248,8 +251,8 @@ async function controllaConferme(evs){try{
     (j.pass||[]).forEach(p=>{const k=p.ev+'|'+p.id;if(!att[k]||p.daConfermare)return;delete att[k];
       if(p.rifiutato||p.annullato)return;
       const app=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),link=(app?'iscrizione.html':'iscrizione')+'#s='+encodeURIComponent(SCRIPT_ID)+'&e='+encodeURIComponent(e)+'&r='+encodeURIComponent(ev.r||'');
-      if(window.RURNotif&&RURNotif.subito)RURNotif.subito('🏁 Sei stato selezionato!','La tua iscrizione a '+ev.nome+' è confermata: apri il pass.',link);
-      const b=document.createElement('a');b.href=link;b.textContent='🏁 Sei stato selezionato per '+ev.nome+'! Tocca per il pass';
+      if(window.RURNotif&&RURNotif.subito)RURNotif.subito(T('sel_title'),T('sel_body',{ev:ev.nome}),link);
+      const b=document.createElement('a');b.href=link;b.textContent=T('sel_toast',{ev:ev.nome});
       b.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60;background:#1b1b1f;border:2px solid #2fbf71;color:#f3efe9;border-radius:14px;padding:12px 16px;font:700 16px Barlow,sans-serif;box-shadow:0 8px 30px #000a;max-width:92vw;text-align:center;text-decoration:none';
       document.body.appendChild(b);setTimeout(()=>b.remove(),9000)})}
   localStorage.setItem('rur-iscr.daConf',JSON.stringify(att))}catch(e){}}
