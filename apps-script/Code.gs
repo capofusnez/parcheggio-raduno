@@ -27,8 +27,8 @@ var APP_URL = 'https://revveduprebels.pages.dev/';
 var URL_APP_WEB = '';
 
 // colonne aggiunte dall'app in fondo al foglio
-var APP_COLS = ['ID app', 'Entrato', 'Ora ingresso', 'Pagato', 'Scarichi', 'Foto', 'N° gara', 'dB gara', 'Note app', 'Telefono app', 'Stato', 'Alimentazione', 'Staff', 'Zona', 'Pass inviato'];
-var KEYS = { 'ID app': 'id', 'Entrato': 'entrato', 'Ora ingresso': 'ora', 'Pagato': 'pagato', 'Scarichi': 'scarichi', 'Foto': 'foto', 'N° gara': 'num', 'dB gara': 'db', 'Note app': 'note', 'Telefono app': 'dev', 'Stato': 'stato', 'Alimentazione': 'alim', 'Staff': 'staff', 'Zona': 'zona', 'Pass inviato': 'passInv' };
+var APP_COLS = ['ID app', 'Entrato', 'Ora ingresso', 'Pagato', 'Scarichi', 'Foto', 'N° gara', 'dB gara', 'Note app', 'Telefono app', 'Stato', 'Alimentazione', 'Staff', 'Zona', 'Pass inviato', 'Lingua app'];
+var KEYS = { 'ID app': 'id', 'Entrato': 'entrato', 'Ora ingresso': 'ora', 'Pagato': 'pagato', 'Scarichi': 'scarichi', 'Foto': 'foto', 'N° gara': 'num', 'dB gara': 'db', 'Note app': 'note', 'Telefono app': 'dev', 'Stato': 'stato', 'Alimentazione': 'alim', 'Staff': 'staff', 'Zona': 'zona', 'Pass inviato': 'passInv', 'Lingua app': 'lingua' };
 
 // riconoscimento delle domande del modulo dal titolo della colonna
 var FIELDS = [
@@ -157,7 +157,7 @@ function gestisci_(p) {
         .map(function (e) { var o = pubblico_(e); o.r = e.chiave; if (e.archiviato) { o.archiviato = true; o.chiuse = true; }
           // posti limitati: quanti sono già occupati (solo per gli eventi ancora aperti)
           if (+e.maxIscritti > 0 && !e.archiviato && !e.chiuse) { try { CUR_EV = e; o.occupati = contaPosti_().confermati; } catch (x) {} }
-          return o; }), avviso: avvisoPubblico_(tt) };
+          return o; }), avviso: avvisoPubblico_(tt, p.lang) };
     }
     if (['iscrivi', 'info', 'controlla', 'classifica', 'candidati', 'vota', 'galleria', 'annulla', 'fotoMia', 'feedback', 'caricaFoto', 'tessera'].indexOf(p.a) >= 0) {
       var ev = eventi_()[String(p.e || '')];
@@ -335,6 +335,81 @@ function cassaTxt_(e) {
   return e.cassa === 'contanti' ? '💶 Solo contanti: porta i soldi giusti, non c\'è il POS' : e.cassa === 'misto' ? '💶 Si paga in contanti o con carta' : '';
 }
 function pagTipo_(e) { return e.pag || ((+e.prezzo || +e.prezzoScarichi) ? 'donazione' : 'gratis'); }
+
+/* ---------- lingue partecipanti (it base; en/de/es) — lo staff resta in italiano ---------- */
+var LINGUE_OK = { it: 1, en: 1, de: 1, es: 1 };
+function langPulito_(v) { v = String(v || '').slice(0, 2).toLowerCase(); return LINGUE_OK[v] ? v : 'it'; }
+var MSG_ = {
+  it: { pass_sub: '🎟 Il tuo pass per {ev}', pass_tag: 'PASS D\'INGRESSO', pass_gara: 'Gara scarichi', pass_foto: 'Foto',
+    pass_mostra: 'Mostra questo QR allo staff all\'ingresso.', pass_screen: 'Fai uno <b>screenshot</b> di questa mail: così lo hai anche senza campo.',
+    pass_ci: 'Ci vediamo al raduno! 🔥', pass_body: 'Ciao {nome}, ecco il tuo pass per {ev} ({quando}). Apri la mail per vedere il QR da mostrare all\'ingresso.',
+    mail_auto: 'Questa mail è automatica: non rispondere.',
+    sel_sub: '🏁 Sei stato selezionato: {ev}', sel_ciao: 'Ciao {nome},',
+    sel_p1: 'lo staff ha confermato la tua iscrizione a <b>{ev}</b>{quando} con la tua <b>{auto}</b>.',
+    sel_p2: 'Apri la pagina dell\'evento dallo stesso telefono con cui ti sei iscritto: trovi il <b>pass con il QR</b> da mostrare all\'ingresso e la card <b>SELEZIONATO</b> da condividere nelle storie.',
+    sel_btn: 'Apri il mio pass',
+    push_sel_t: '🏁 Sei stato selezionato!', push_sel_b: 'Il tuo pass per {ev} è pronto: tocca per aprirlo.',
+    push_new_t: '🏁 Nuovo raduno: {ev}', push_new_b: 'Iscriviti dall\'app!',
+    cassa_contanti: '💶 Solo contanti: porta i soldi giusti, non c\'è il POS', cassa_misto: '💶 Si paga in contanti o con carta' },
+  en: { pass_sub: '🎟 Your pass for {ev}', pass_tag: 'ENTRY PASS', pass_gara: 'Exhaust contest', pass_foto: 'Photos',
+    pass_mostra: 'Show this QR to the staff at the entrance.', pass_screen: 'Take a <b>screenshot</b> of this email: that way you have it even with no signal.',
+    pass_ci: 'See you at the meet! 🔥', pass_body: 'Hi {nome}, here is your pass for {ev} ({quando}). Open the email to see the QR to show at the entrance.',
+    mail_auto: 'This is an automated email: please do not reply.',
+    sel_sub: '🏁 You have been selected: {ev}', sel_ciao: 'Hi {nome},',
+    sel_p1: 'the staff has confirmed your registration for <b>{ev}</b>{quando} with your <b>{auto}</b>.',
+    sel_p2: 'Open the event page from the same phone you registered with: you will find the <b>QR pass</b> to show at the entrance and the <b>SELECTED</b> card to share in your stories.',
+    sel_btn: 'Open my pass',
+    push_sel_t: '🏁 You have been selected!', push_sel_b: 'Your pass for {ev} is ready: tap to open it.',
+    push_new_t: '🏁 New meet: {ev}', push_new_b: 'Register from the app!',
+    cassa_contanti: '💶 Cash only: bring the exact amount, there is no card machine', cassa_misto: '💶 Pay by cash or card' },
+  de: { pass_sub: '🎟 Dein Pass für {ev}', pass_tag: 'EINTRITTSPASS', pass_gara: 'Auspuff-Wettbewerb', pass_foto: 'Fotos',
+    pass_mostra: 'Zeig diesen QR dem Personal am Eingang.', pass_screen: 'Mach einen <b>Screenshot</b> dieser E-Mail: so hast du ihn auch ohne Empfang.',
+    pass_ci: 'Wir sehen uns beim Treffen! 🔥', pass_body: 'Hallo {nome}, hier ist dein Pass für {ev} ({quando}). Öffne die E-Mail, um den QR für den Eingang zu sehen.',
+    mail_auto: 'Diese E-Mail ist automatisch: bitte nicht antworten.',
+    sel_sub: '🏁 Du bist dabei: {ev}', sel_ciao: 'Hallo {nome},',
+    sel_p1: 'das Personal hat deine Anmeldung für <b>{ev}</b>{quando} mit deinem <b>{auto}</b> bestätigt.',
+    sel_p2: 'Öffne die Event-Seite mit demselben Telefon, mit dem du dich angemeldet hast: dort findest du den <b>QR-Pass</b> für den Eingang und die <b>SELECTED</b>-Karte für deine Storys.',
+    sel_btn: 'Meinen Pass öffnen',
+    push_sel_t: '🏁 Du bist dabei!', push_sel_b: 'Dein Pass für {ev} ist bereit: zum Öffnen tippen.',
+    push_new_t: '🏁 Neues Treffen: {ev}', push_new_b: 'Melde dich in der App an!',
+    cassa_contanti: '💶 Nur Bar: bring das passende Geld mit, es gibt kein Kartenlesegerät', cassa_misto: '💶 Zahlung bar oder mit Karte' },
+  es: { pass_sub: '🎟 Tu pase para {ev}', pass_tag: 'PASE DE ENTRADA', pass_gara: 'Concurso de escapes', pass_foto: 'Fotos',
+    pass_mostra: 'Muestra este QR al personal en la entrada.', pass_screen: 'Haz una <b>captura</b> de este correo: así lo tienes aunque no haya cobertura.',
+    pass_ci: '¡Nos vemos en la quedada! 🔥', pass_body: 'Hola {nome}, aquí tienes tu pase para {ev} ({quando}). Abre el correo para ver el QR que debes mostrar en la entrada.',
+    mail_auto: 'Este correo es automático: no respondas.',
+    sel_sub: '🏁 Has sido seleccionado: {ev}', sel_ciao: 'Hola {nome},',
+    sel_p1: 'el personal ha confirmado tu inscripción a <b>{ev}</b>{quando} con tu <b>{auto}</b>.',
+    sel_p2: 'Abre la página del evento desde el mismo teléfono con el que te inscribiste: encontrarás el <b>pase con QR</b> para mostrar en la entrada y la tarjeta <b>SELECCIONADO</b> para compartir en tus historias.',
+    sel_btn: 'Abrir mi pase',
+    push_sel_t: '🏁 ¡Has sido seleccionado!', push_sel_b: 'Tu pase para {ev} está listo: toca para abrirlo.',
+    push_new_t: '🏁 Nueva quedada: {ev}', push_new_b: '¡Inscríbete desde la app!',
+    cassa_contanti: '💶 Solo efectivo: trae el dinero justo, no hay datáfono', cassa_misto: '💶 Se paga en efectivo o con tarjeta' }
+};
+function tr_(lang, k, vars) {
+  lang = langPulito_(lang);
+  var s = (MSG_[lang] && MSG_[lang][k]); if (s == null) s = MSG_.it[k]; if (s == null) s = k;
+  if (vars) s = s.replace(/\{(\w+)\}/g, function (_, n) { return vars[n] != null ? vars[n] : ''; });
+  return s;
+}
+// cassa nel pass, nella lingua del partecipante
+function cassaTxtL_(e, lang) {
+  if (!e || pagTipo_(e) === 'gratis' || !(+e.prezzo || +e.prezzoScarichi)) return '';
+  return e.cassa === 'contanti' ? tr_(lang, 'cassa_contanti') : e.cassa === 'misto' ? tr_(lang, 'cassa_misto') : '';
+}
+// traduzione automatica del testo libero scritto dagli admin (avvisi, messaggi live), con cache 6h
+function trAuto_(testo, lang) {
+  lang = langPulito_(lang); testo = String(testo || '');
+  if (!testo || lang === 'it') return testo;
+  try {
+    var dig = Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, testo).map(function (b) { return (b < 0 ? b + 256 : b).toString(16); }).join('');
+    var key = 'tr_' + lang + '_' + dig, c = CacheService.getScriptCache(), hit = c.get(key);
+    if (hit != null) return hit;
+    var out = LanguageApp.translate(testo, 'it', lang) || testo;
+    try { c.put(key, out, 21600); } catch (y) {}
+    return out;
+  } catch (x) { return testo; }
+}
+
 function listaEventi_() {
   var t = eventi_();
   var ss = SpreadsheetApp.getActive();
@@ -601,10 +676,10 @@ function inviaPassRiga_(sh, m, riga) {
   if (st) throw new Error(st === 'ANNULLATO' ? 'Iscrizione annullata: niente pass' : st === 'ATTESA' ? 'È in lista d\'attesa: niente pass per ora' : 'Iscrizione non confermata: niente pass');
   var em = String(m.email >= 0 ? r[m.email] : '').trim();
   if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(em)) throw new Error('Email mancante o scritta male');
-  var ps = passDi_(r, m);
+  var ps = passDi_(r, m), lang = langPulito_(m.lingua >= 0 ? r[m.lingua] : '');
   var png = Utilities.newBlob(rurQrPng_('RUR|' + CUR_EV.id + '|' + ps.id, 420, true).map(function (b) { return b > 127 ? b - 256 : b; }), 'image/png', 'pass.png');
-  inviaMail_({ to: em, subject: '🎟 Il tuo pass per ' + CUR_EV.nome, htmlBody: mailPassHtml_(ps, CUR_EV), inlineImages: { qr: png },
-    body: 'Ciao ' + ps.nome + ', ecco il tuo pass per ' + CUR_EV.nome + ' (' + quandoEv_(CUR_EV) + '). Apri la mail per vedere il QR da mostrare all\'ingresso.' });
+  inviaMail_({ to: em, subject: tr_(lang, 'pass_sub', { ev: CUR_EV.nome }), htmlBody: mailPassHtml_(ps, CUR_EV, lang), inlineImages: { qr: png },
+    body: tr_(lang, 'pass_body', { nome: ps.nome, ev: CUR_EV.nome, quando: quandoEv_(CUR_EV) }) });
   if (m.passInv >= 0) sh.getRange(riga, m.passInv + 1).setValue(Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm'));
   return em;
 }
@@ -666,6 +741,7 @@ function iscrivi_(p) {
     }
     var put = function (k, v) { if (m[k] >= 0 && v !== '') r[m[k]] = v; };
     put('nome', nome); put('insta', t('insta', 60)); put('email', t('email', 100)); put('gruppo', t('gruppo', 80));
+    put('lingua', langPulito_(p.lang));
     put('targa', targa); put('auto', auto); put('tel', "'" + p.tel);   // l'apostrofo tiene il + e lo 0 iniziale (altrimenti il foglio lo legge come numero)
     if (fotoUrl) put('fotoAuto', fotoUrl);
     put('regolamento', 'Accetto regolamento e responsabilità (' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm') + ')');
@@ -1120,12 +1196,12 @@ function confermaIscritto_(p) {
     sh.getRange(riga, m.stato + 1).setValue(ok ? '' : 'RIFIUTATO');
     segnaStaff_(sh, riga, m, 'Conferma', false); segnaStaff_(sh, riga, m, ok ? 'Confermato' : 'Rifiutato', true);
     var r = sh.getRange(riga, 1, 1, head.length).getValues()[0];
-    dati = { nome: String(m.nome >= 0 ? r[m.nome] : '').trim(), email: String(m.email >= 0 ? r[m.email] : '').trim(), auto: String(m.auto >= 0 ? r[m.auto] : '').trim(), dev: String(m.dev >= 0 ? r[m.dev] : '').trim() };
+    dati = { nome: String(m.nome >= 0 ? r[m.nome] : '').trim(), email: String(m.email >= 0 ? r[m.email] : '').trim(), auto: String(m.auto >= 0 ? r[m.auto] : '').trim(), dev: String(m.dev >= 0 ? r[m.dev] : '').trim(), lingua: langPulito_(m.lingua >= 0 ? r[m.lingua] : '') };
   } finally { lock.releaseLock(); }
   var out = { ok: true, stato: ok ? '' : 'RIFIUTATO' };
   // notifica sul telefono con cui si è iscritto (se ha l'app e ha dato il permesso)
   if (ok && dati.dev) {
-    try { out.push = pushA_([dati.dev], '🏁 Sei stato selezionato!', 'Il tuo pass per ' + CUR_EV.nome + ' è pronto: tocca per aprirlo.', linkEvento_(CUR_EV, p), LOGO_URL).inviati; } catch (x) { out.pushErr = String(x.message || x); }
+    try { out.push = pushA_([dati.dev], '', '', linkEvento_(CUR_EV, p), LOGO_URL, function (l) { return { title: tr_(l, 'push_sel_t'), body: tr_(l, 'push_sel_b', { ev: CUR_EV.nome }) }; }).inviati; } catch (x) { out.pushErr = String(x.message || x); }
   }
   if (ok && p.card) {
     try {
@@ -1142,11 +1218,12 @@ function confermaIscritto_(p) {
       var dep = PropertiesService.getScriptProperties().getProperty('ID_APP_WEB') || String(p.s || '');
       var link = 'https://revveduprebels.pages.dev/iscrizione#s=' + encodeURIComponent(dep) + '&e=' + encodeURIComponent(CUR_EV.id) + '&r=' + encodeURIComponent(CUR_EV.chiave || '');
       var quando = [CUR_EV.data ? Utilities.formatDate(new Date(CUR_EV.data + 'T12:00:00'), Session.getScriptTimeZone(), 'dd/MM/yyyy') : '', CUR_EV.ora || '', CUR_EV.luogo || ''].filter(String).join(' · ');
-      inviaMail_({ to: dati.email, subject: '🏁 Sei stato selezionato: ' + CUR_EV.nome,
-        htmlBody: '<div style="font-family:Arial,sans-serif;font-size:15px;color:#222">Ciao ' + dati.nome.replace(/</g, '') + ',<br><br>' +
-          'lo staff ha confermato la tua iscrizione a <b>' + String(CUR_EV.nome).replace(/</g, '') + '</b>' + (quando ? ' (' + quando.replace(/</g, '') + ')' : '') + ' con la tua <b>' + dati.auto.replace(/</g, '') + '</b>.<br><br>' +
-          'Apri la pagina dell\'evento dallo stesso telefono con cui ti sei iscritto: trovi il <b>pass con il QR</b> da mostrare all\'ingresso e la card <b>SELEZIONATO</b> da condividere nelle storie.<br><br>' +
-          '<a href="' + link + '" style="display:inline-block;background:#e3262f;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">Apri il mio pass</a><br><br>Ci vediamo al raduno! 🔥<br>Revved Up Rebels</div>' });
+      var L = dati.lingua, q2 = quando ? ' (' + quando.replace(/</g, '') + ')' : '';
+      inviaMail_({ to: dati.email, subject: tr_(L, 'sel_sub', { ev: CUR_EV.nome }),
+        htmlBody: '<div style="font-family:Arial,sans-serif;font-size:15px;color:#222">' + escMail_(tr_(L, 'sel_ciao', { nome: dati.nome })) + '<br><br>' +
+          tr_(L, 'sel_p1', { ev: String(CUR_EV.nome).replace(/</g, ''), quando: q2, auto: dati.auto.replace(/</g, '') }) + '<br><br>' +
+          tr_(L, 'sel_p2') + '<br><br>' +
+          '<a href="' + link + '" style="display:inline-block;background:#e3262f;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">' + escMail_(tr_(L, 'sel_btn')) + '</a><br><br>' + escMail_(tr_(L, 'pass_ci')) + '<br>Revved Up Rebels</div>' });
       out.email = true;
     } catch (x) { out.emailErr = String(x.message || x); }
   }
@@ -1647,23 +1724,24 @@ function quandoEv_(e) {
   return [e.data ? Utilities.formatDate(new Date(e.data + 'T12:00:00'), Session.getScriptTimeZone(), 'dd/MM/yyyy') : '', e.ora || '', e.luogo || ''].filter(String).join(' · ');
 }
 // la mail del pass: il QR è un'immagine dentro la mail (cid:qr), così funziona anche senza l'app
-function mailPassHtml_(ps, e) {
+function mailPassHtml_(ps, e, lang) {
+  lang = langPulito_(lang);
   var tag = function (t, c) { return '<span style="display:inline-block;margin:0 3px;padding:4px 10px;border-radius:99px;background:' + c + ';color:#fff;font-size:12px;font-weight:bold">' + t + '</span>'; };
   return '<div style="background:#0b0b0d;padding:24px 12px;font-family:Arial,Helvetica,sans-serif">' +
     '<table role="presentation" cellpadding="0" cellspacing="0" style="max-width:420px;width:100%;margin:0 auto;background:#17171b;border:2px solid #e3262f;border-radius:18px"><tr><td style="padding:22px 20px;text-align:center;color:#f3efe9">' +
     '<img src="https://revveduprebels.pages.dev/logo-rur.png" alt="Revved Up Rebels" width="110" style="display:block;margin:0 auto 10px;width:110px;height:auto">' +
-    '<div style="color:#e3262f;font-size:12px;font-weight:bold;letter-spacing:2px">PASS D\'INGRESSO</div>' +
+    '<div style="color:#e3262f;font-size:12px;font-weight:bold;letter-spacing:2px">' + escMail_(tr_(lang, 'pass_tag')) + '</div>' +
     '<div style="font-size:26px;font-weight:bold;margin:4px 0 2px;color:#ffffff">' + escMail_(e.nome) + '</div>' +
     '<div style="font-size:14px;color:#bdb8b2">' + escMail_(quandoEv_(e)) + '</div>' +
     '<div style="background:#ffffff;border-radius:16px;padding:14px;margin:18px auto 14px;width:250px"><img src="cid:qr" alt="QR del pass" width="250" height="250" style="display:block;width:250px;height:250px"></div>' +
     '<div style="font-size:22px;font-weight:bold;color:#ffffff">' + escMail_(ps.nome) + '</div>' +
     '<div style="font-size:15px;color:#bdb8b2;margin-top:2px">' + escMail_([ps.auto, ps.targa].filter(String).join(' · ')) + '</div>' +
-    ((ps.scarichi || ps.foto) ? '<div style="margin-top:10px">' + (ps.scarichi ? tag('Gara scarichi', '#e3262f') : '') + (ps.foto ? tag('Foto', '#2f7bf2') : '') + '</div>' : '') +
-    (cassaTxt_(e) ? '<div style="margin-top:14px;padding:10px 12px;border-radius:12px;background:#2a2410;border:1px solid #e0b23a;color:#ffe08a;font-size:15px;font-weight:bold">' + escMail_(cassaTxt_(e)) + '</div>' : '') +
-    '<div style="font-size:14px;color:#d8d3cc;line-height:1.5;margin-top:16px">Mostra questo QR allo staff all\'ingresso.<br>Fai uno <b>screenshot</b> di questa mail: così lo hai anche senza campo.</div>' +
-    '<div style="font-size:13px;color:#8d8882;margin-top:16px">Ci vediamo al raduno! 🔥<br>#REVVEDUPREBELS</div>' +
+    ((ps.scarichi || ps.foto) ? '<div style="margin-top:10px">' + (ps.scarichi ? tag(escMail_(tr_(lang, 'pass_gara')), '#e3262f') : '') + (ps.foto ? tag(escMail_(tr_(lang, 'pass_foto')), '#2f7bf2') : '') + '</div>' : '') +
+    (cassaTxtL_(e, lang) ? '<div style="margin-top:14px;padding:10px 12px;border-radius:12px;background:#2a2410;border:1px solid #e0b23a;color:#ffe08a;font-size:15px;font-weight:bold">' + escMail_(cassaTxtL_(e, lang)) + '</div>' : '') +
+    '<div style="font-size:14px;color:#d8d3cc;line-height:1.5;margin-top:16px">' + tr_(lang, 'pass_mostra') + '<br>' + tr_(lang, 'pass_screen') + '</div>' +
+    '<div style="font-size:13px;color:#8d8882;margin-top:16px">' + tr_(lang, 'pass_ci') + '<br>#REVVEDUPREBELS</div>' +
     '</td></tr></table>' +
-    '<div style="text-align:center;font-size:11px;color:#6f6a65;margin-top:12px">© 2026 Capofusnez Lab per Revved Up Rebels · Questa mail è automatica: non rispondere.</div></div>';
+    '<div style="text-align:center;font-size:11px;color:#6f6a65;margin-top:12px">© 2026 Capofusnez Lab per Revved Up Rebels · ' + escMail_(tr_(lang, 'mail_auto')) + '</div></div>';
 }
 // conta (o invia, con invia=1) i pass a chi ha l'email e non l'ha ancora ricevuto
 function mandaPass_(p) {
@@ -1679,7 +1757,7 @@ function mandaPass_(p) {
       if (m.passInv >= 0 && String(r[m.passInv] || '').trim()) { gia++; return; }
       var em = String(r[m.email] || '').trim();
       if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(em)) { senza++; return; }
-      da.push({ riga: i + 2, email: em, ps: passDi_(r, m) });
+      da.push({ riga: i + 2, email: em, ps: passDi_(r, m), lang: langPulito_(m.lingua >= 0 ? r[m.lingua] : '') });
     });
     var quota = MailApp.getRemainingDailyQuota(), out = { ok: true, daInviare: da.length, senzaEmail: senza, giaInviati: gia, esclusi: altri, quota: quota, inviati: 0, errori: 0 };
     if (String(p.invia) !== '1') return out;
@@ -1692,8 +1770,8 @@ function mandaPass_(p) {
       if (i > 0) Utilities.sleep(1800);
       try {
         var png = Utilities.newBlob(rurQrPng_('RUR|' + CUR_EV.id + '|' + x.ps.id, 420, true).map(function (b) { return b > 127 ? b - 256 : b; }), 'image/png', 'pass.png');
-        inviaMail_({ to: x.email, subject: '🎟 Il tuo pass per ' + CUR_EV.nome, htmlBody: mailPassHtml_(x.ps, CUR_EV), inlineImages: { qr: png },
-          body: 'Ciao ' + x.ps.nome + ', ecco il tuo pass per ' + CUR_EV.nome + ' (' + quandoEv_(CUR_EV) + '). Apri la mail per vedere il QR da mostrare all\'ingresso.' });
+        inviaMail_({ to: x.email, subject: tr_(x.lang, 'pass_sub', { ev: CUR_EV.nome }), htmlBody: mailPassHtml_(x.ps, CUR_EV, x.lang), inlineImages: { qr: png },
+          body: tr_(x.lang, 'pass_body', { nome: x.ps.nome, ev: CUR_EV.nome, quando: quandoEv_(CUR_EV) }) });
         sh.getRange(x.riga, m.passInv + 1).setValue(oggi); out.inviati++;
       } catch (err) { out.errori++; }
     });
@@ -1712,7 +1790,8 @@ function linkEvento_(e, p) {
 }
 function foglioDispositivi_() {
   var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName('Dispositivi');
-  if (!sh) { sh = ss.insertSheet('Dispositivi'); sh.getRange(1, 1, 1, 5).setValues([['Dispositivo', 'Token', 'App', 'Aggiornato', 'Ruolo']]).setFontWeight('bold'); sh.hideSheet(); }
+  if (!sh) { sh = ss.insertSheet('Dispositivi'); sh.getRange(1, 1, 1, 6).setValues([['Dispositivo', 'Token', 'App', 'Aggiornato', 'Ruolo', 'Lingua']]).setFontWeight('bold'); sh.hideSheet(); }
+  else if (sh.getLastColumn() < 6) { sh.getRange(1, 6).setValue('Lingua').setFontWeight('bold'); }
   return sh;
 }
 // il telefono manda il suo indirizzo per le notifiche (uno per dispositivo)
@@ -1725,8 +1804,9 @@ function salvaToken_(p) {
     if (last >= 2) sh.getRange(2, 1, last - 1, 2).getValues().forEach(function (r, i) {
       if (String(r[0]) === dev && riga < 0) riga = i + 2; else if (String(r[1]) === tok) via.push(i + 2);
     });
-    var dati = [[dev, tok, String(p.app || '').slice(0, 20), new Date()]];
-    if (riga > 0) sh.getRange(riga, 1, 1, 4).setValues(dati); else sh.appendRow(dati[0]);
+    var lang = langPulito_(p.lang), dati = [[dev, tok, String(p.app || '').slice(0, 20), new Date()]];
+    if (riga > 0) { sh.getRange(riga, 1, 1, 4).setValues(dati); sh.getRange(riga, 6).setValue(lang); }
+    else sh.appendRow([dev, tok, String(p.app || '').slice(0, 20), new Date(), '', lang]);
     via.reverse().forEach(function (x) { sh.deleteRow(x); });   // stesso token su un vecchio dispositivo
     return { ok: true };
   } finally { lock.releaseLock(); }
@@ -1760,17 +1840,18 @@ function imgNotifica_(e) {
   if (/^[\w.\/-]+\.(png|jpe?g|webp)$/i.test(v)) return 'https://revveduprebels.pages.dev/' + v.replace(/^\/+/, '');
   return LOGO_URL;
 }
-function pushA_(devs, titolo, testo, url, img) {
+function pushA_(devs, titolo, testo, url, img, build) {
   var sh = foglioDispositivi_(), last = sh.getLastRow(); if (last < 2) return { inviati: 0, falliti: 0, dispositivi: 0 };
-  var v = sh.getRange(2, 1, last - 1, 2).getValues(), voglio = devs ? {} : null;
+  var nc = sh.getLastColumn(), v = sh.getRange(2, 1, last - 1, nc).getValues(), voglio = devs ? {} : null;
   if (devs) devs.forEach(function (d) { voglio[String(d)] = 1; });
-  var dest = []; v.forEach(function (r, i) { if (r[1] && (!voglio || voglio[String(r[0])])) dest.push({ riga: i + 2, token: String(r[1]) }); });
+  var dest = []; v.forEach(function (r, i) { if (r[1] && (!voglio || voglio[String(r[0])])) dest.push({ riga: i + 2, token: String(r[1]), lang: langPulito_(nc >= 6 ? r[5] : '') }); });
   var tok = ScriptApp.getOAuthToken(), urlApi = 'https://fcm.googleapis.com/v1/projects/' + FCM_PROGETTO + '/messages:send', ok = 0, ko = 0, morti = [];
   for (var i = 0; i < dest.length; i += 50) {
     var gruppo = dest.slice(i, i + 50);
     var risp = UrlFetchApp.fetchAll(gruppo.map(function (d) {
+      var ti = build ? build(d.lang).title : titolo, bo = build ? build(d.lang).body : testo;
       return { url: urlApi, method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + tok, 'x-goog-user-project': FCM_PROGETTO },
-        payload: JSON.stringify({ message: { token: d.token, notification: { title: String(titolo).slice(0, 120), body: String(testo).slice(0, 400) },
+        payload: JSON.stringify({ message: { token: d.token, notification: { title: String(ti).slice(0, 120), body: String(bo).slice(0, 400) },
           data: { url: String(url || APP_URL) }, android: { priority: 'HIGH', notification: { icon: 'ic_stat_rur', color: '#E3262F' } } } }) };
     }));
     risp.forEach(function (r, k) {
@@ -1801,10 +1882,10 @@ function erroreFcm_(x) {
 }
 /* ---------- avviso in cima alla home (scritto dagli admin, facoltativa anche la notifica) ---------- */
 function avvisoLeggi_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('AVVISO') || 'null'); } catch (x) { return null; } }
-function avvisoPubblico_(tt) {
+function avvisoPubblico_(tt, lang) {
   var a = avvisoLeggi_(); if (!a || !a.testo) return null;
   if (a.scade && Date.now() > a.scade) return null;
-  var o = { id: a.id, testo: a.testo };
+  var o = { id: a.id, testo: trAuto_(a.testo, lang) };
   var e = a.ev && (tt || eventi_())[a.ev];
   if (e && !e.archiviato) { o.ev = e.id; o.r = e.chiave || ''; o.nomeEv = e.nome; }
   return o;
@@ -1820,7 +1901,7 @@ function avviso_(p) {
   pr.setProperty('AVVISO', JSON.stringify(a));
   var out = { ok: true, avviso: a };
   if (String(p.notifica) === '1') {
-    try { out.inviati = pushA_(null, '📣 Revved Up Rebels', testo, e ? linkEvento_(e, p) : APP_URL + 'home', e ? imgNotifica_(e) : LOGO_URL).inviati; }
+    try { out.inviati = pushA_(null, '', '', e ? linkEvento_(e, p) : APP_URL + 'home', e ? imgNotifica_(e) : LOGO_URL, function (l) { return { title: '📣 Revved Up Rebels', body: trAuto_(testo, l) }; }).inviati; }
     catch (x) { var f = erroreFcm_(x); out.pushErr = f.errore; out.fcm = f; }
   }
   return out;
@@ -1832,7 +1913,7 @@ function avvisaTutti_(p) {
   var info = { ok: true, dispositivi: contaDispositivi_(), avvisato: +(pr.getProperty('AVVISATO_' + e.id) || 0) };
   if (String(p.invia) !== '1') return info;
   var q = quandoEv_(e), r;
-  try { r = pushA_(null, '🏁 Nuovo raduno: ' + e.nome, (q ? q + ' · ' : '') + 'Iscriviti dall\'app!', linkEvento_(e, p), imgNotifica_(e)); } catch (x) { return erroreFcm_(x); }
+  try { r = pushA_(null, '', '', linkEvento_(e, p), imgNotifica_(e), function (l) { return { title: tr_(l, 'push_new_t', { ev: e.nome }), body: (q ? q + ' · ' : '') + tr_(l, 'push_new_b') }; }); } catch (x) { return erroreFcm_(x); }
   pr.setProperty('AVVISATO_' + e.id, String(Date.now()));
   return { ok: true, inviati: r.inviati, falliti: r.falliti, dispositivi: r.dispositivi };
 }
@@ -1852,7 +1933,7 @@ function messaggioLive_(p) {
     return { ok: true, dispositivi: n };
   }
   if (!testo) return { ok: false, errore: 'Scrivi il messaggio' };
-  var r; try { r = pushA_(devs, '📣 ' + CUR_EV.nome, testo, linkEvento_(CUR_EV, p), LOGO_URL); } catch (x) { return erroreFcm_(x); }
+  var r; try { r = pushA_(devs, '', '', linkEvento_(CUR_EV, p), LOGO_URL, function (l) { return { title: '📣 ' + CUR_EV.nome, body: trAuto_(testo, l) }; }); } catch (x) { return erroreFcm_(x); }
   return { ok: true, inviati: r.inviati, falliti: r.falliti, dispositivi: r.dispositivi };
 }
 /* ---------- accesso con Google (facoltativo) ---------- */

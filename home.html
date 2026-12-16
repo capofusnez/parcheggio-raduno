@@ -205,7 +205,7 @@ function giaIscritto(lista){let fatte={},dev='';
       .then(r=>r.json()).then(j=>{if(j.ok&&j.pass&&j.pass.some(p=>p&&p.ev===e.id))segna(e.id)}).catch(()=>{})})}
 async function load(){
   try{
-    const r=await fetch('https://script.google.com/macros/s/'+SCRIPT_ID+'/exec?a=pubblici');const j=await r.json();
+    const r=await fetch('https://script.google.com/macros/s/'+SCRIPT_ID+'/exec?a=pubblici&lang='+encodeURIComponent(window.RURLang?RURLang.code:'it'));const j=await r.json();
     controllaConferme(j.eventi||[]);mostraAvviso(j.avviso);
     if(!j.ok)throw new Error(j.errore||'errore');
     const oggi=new Date();oggi.setHours(0,0,0,0);

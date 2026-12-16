@@ -376,7 +376,7 @@ $('vGo').onclick=async()=>{const dd=store.get('dati',{})||{};
   if(!vsel.regolamento){$('vErr').textContent=T('i_err_reg');return}
   $('vErr').textContent='';$('vGo').disabled=true;const tx=$('vGo').textContent;$('vGo').textContent=T('i_invio');
   try{const d={nome:dd.nome,insta:dd.insta||'',gruppo:dd.gruppo||'',email:dd.email||'',tel:dd.tel||'',auto:dd.auto,targa:dd.targa,scarichi:vsel.scarichi,fotoRagazze:vsel.fotoRagazze,alim:vsel.scarichi?vsel.alim:''};
-    const body=Object.assign({a:'iscrivi',e:E,r:R,dev:DEV},d,{scarichi:d.scarichi?1:0,fotoRagazze:d.fotoRagazze?1:0,regolamento:1,alim:d.alim},dd.fotoId?{fotoPrec:dd.fotoId}:{});
+    const body=Object.assign({a:'iscrivi',e:E,r:R,dev:DEV,lang:RURLang.code},d,{scarichi:d.scarichi?1:0,fotoRagazze:d.fotoRagazze?1:0,regolamento:1,alim:d.alim},dd.fotoId?{fotoPrec:dd.fotoId}:{});
     const r=await fetch(API,{method:'POST',body:JSON.stringify(body)});const j=await r.json();
     if(!j.ok&&j.errore==='telefono'){openForm(dd,false);return}
     if(!j.ok&&j.errore==='contatti'){openForm(dd,false);$('formErr').textContent=(j.msg||T('i_err_contatti'))+T('i_completa');return}
@@ -427,7 +427,7 @@ $('stForm').onsubmit=async e=>{e.preventDefault();
   if(!sel.regolamento){$('formErr').textContent=T('i_err_reg');return}
   $('formErr').textContent='';$('send').disabled=true;$('send').textContent=foto?T('i_invio_foto'):T('i_invio');
   try{
-    const body=Object.assign({a:'iscrivi',e:E,r:R,dev:DEV},conferma?{conferma:1}:{},d,{scarichi:d.scarichi?1:0,fotoRagazze:d.fotoRagazze?1:0,regolamento:1,alim:d.scarichi?sel.alim:''},foto?{foto}:{});
+    const body=Object.assign({a:'iscrivi',e:E,r:R,dev:DEV,lang:RURLang.code},conferma?{conferma:1}:{},d,{scarichi:d.scarichi?1:0,fotoRagazze:d.fotoRagazze?1:0,regolamento:1,alim:d.scarichi?sel.alim:''},foto?{foto}:{});
     const r=await fetch(API,{method:'POST',body:JSON.stringify(body)});const j=await r.json();
     if(!j.ok&&j.errore==='telefono'&&j.gia){telView(j.gia);$('send').disabled=false;$('send').textContent=T('i_iscriviti');return}
     if(!j.ok&&j.errore==='contatti'){$('formErr').textContent=(j.msg||T('i_err_contatti'))+'.';$('send').disabled=false;$('send').textContent=T('i_iscriviti');return}

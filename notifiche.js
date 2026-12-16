@@ -73,6 +73,7 @@
   if (LN) LN.addListener('localNotificationActionPerformed', a => { const u = a && a.notification && a.notification.extra && a.notification.extra.url; apriUrl(u); });
 
   const devId = () => { let d = ls.get('rur-iscr.dev', ''); if (!d) { d = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/-/g, ''); ls.set('rur-iscr.dev', d); } return d; };
+  function rurLang_(){var r='';try{r=(localStorage.getItem('rur-lang')||'').toLowerCase()}catch(e){}if(['it','en','de','es'].indexOf(r)>=0)return r;var n=(navigator.language||'it').slice(0,2).toLowerCase();return ['it','en','de','es'].indexOf(n)>=0?n:'en';}
   async function registraPush(chiedi) {
     if (!PN || ls.get('rur-notif.off', false)) return;
     try {
@@ -85,7 +86,7 @@
     PN.addListener('registration', t => {
       const tok = t && t.value; if (!tok) return;
       if (ls.get('rur-push.tok', '') === tok && Date.now() - ls.get('rur-push.quando', 0) < 7 * 864e5) return;   // già mandato di recente
-      fetch('https://script.google.com/macros/s/' + SRV + '/exec?' + new URLSearchParams({ a: 'token', dev: devId(), token: tok, app: 'android' }))
+      fetch('https://script.google.com/macros/s/' + SRV + '/exec?' + new URLSearchParams({ a: 'token', dev: devId(), token: tok, app: 'android', lang: rurLang_() }))
         .then(r => r.json()).then(j => { if (j.ok) { ls.set('rur-push.tok', tok); ls.set('rur-push.quando', Date.now()); } }).catch(() => {});
     });
     PN.addListener('pushNotificationActionPerformed', a => apriUrl(a && a.notification && a.notification.data && a.notification.data.url));
