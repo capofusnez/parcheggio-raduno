@@ -5,6 +5,8 @@
 <script>window.RUR_H=location.hash</script>
 <meta charset="utf-8">
 <script src="access.js"></script>
+<script src="i18n-dati.js"></script>
+<script src="i18n.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0d">
 <title>Foto · Revved Up Rebels</title>
@@ -47,19 +49,20 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset
 </head>
 <body>
 <header>
-  <a class="backbtn" id="backBtn" href="home" aria-label="Torna agli eventi">←<span> Eventi</span></a>
+  <a class="backbtn" id="backBtn" href="home" data-t-al="nav_eventi_al" aria-label="Torna agli eventi">←<span data-t="nav_eventi"> Eventi</span></a>
   <img class="logo" src="logo-rur.png" alt="Revved Up Rebels">
-  <h1 id="evNome">📸 Foto</h1>
+  <h1 id="evNome" data-t="fo_h1">📸 Foto</h1>
   <div class="sub" id="evSub"></div>
 </header>
 <main>
-  <div class="card" id="box"><h2>Un attimo…</h2><div class="note">Carico le foto.</div></div>
+  <div class="card" id="box"><h2 data-t="g_attimo">Un attimo…</h2><div class="note" data-t="fo_carico">Carico le foto.</div></div>
 </main>
 <div class="rur-copy" style="text-align:center;font-size:12px;line-height:1.4;color:#77767a;padding:14px 12px calc(24px + env(safe-area-inset-bottom))">© 2026 Capofusnez Lab per Revved Up Rebels · Tutti i diritti riservati</div>
-<dialog class="lb" id="lb"><div id="lbIn" style="width:100%;height:100%"></div><button class="lbA p" id="lbP" aria-label="Precedente">‹</button><button class="lbA n" id="lbNx" aria-label="Successiva">›</button><div class="lbN" id="lbC"></div><a class="lbD" id="lbD" target="_blank" rel="noopener">⬇ Scarica</a><button class="lbX" id="lbX" aria-label="Chiudi">✕</button></dialog>
+<dialog class="lb" id="lb"><div id="lbIn" style="width:100%;height:100%"></div><button class="lbA p" id="lbP" data-t-al="fo_prec" aria-label="Precedente">‹</button><button class="lbA n" id="lbNx" data-t-al="fo_succ" aria-label="Successiva">›</button><div class="lbN" id="lbC"></div><a class="lbD" id="lbD" target="_blank" rel="noopener" data-t="fo_scarica">⬇ Scarica</a><button class="lbX" id="lbX" data-t-al="fo_chiudi" aria-label="Chiudi">✕</button></dialog>
 <script>
 {
 const $=id=>document.getElementById(id);
+const TR=(k,v)=>window.RURLang?RURLang.t(k,v):k;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IN_APP=location.hostname==='localhost';
 let raw=location.hash.slice(1);
@@ -73,7 +76,7 @@ async function get(p){const r=await fetch(API+'?'+new URLSearchParams(Object.ass
 const thumb=(id,w)=>'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w'+w;
 const box=$('box'),msg=(t,x)=>{box.innerHTML=`<h2>${esc(t)}</h2><div class="note">${esc(x)}</div>`};
 function linkFoto(t){return String(t||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const p=x.split('|').map(y=>y.trim());
-  let u=p.find(y=>/^(https?:\/\/|www\.|[\w-]+(\.[\w-]+)+\/)/i.test(y));if(!u)return null;const n=p.find(y=>y!==u)||(/photos|goo\.gl/i.test(u)?'Album Google Foto':/drive/i.test(u)?'Apri la cartella su Drive':'Foto');
+  let u=p.find(y=>/^(https?:\/\/|www\.|[\w-]+(\.[\w-]+)+\/)/i.test(y));if(!u)return null;const n=p.find(y=>y!==u)||(/photos|goo\.gl/i.test(u)?TR('i_foto_album'):/drive/i.test(u)?TR('fo_cartella'):TR('i_foto_gen'));
   u=/^https?:\/\//i.test(u)?u.replace(/^http:/i,'https:'):'https://'+u;return{n,u,drive:/drive\.google\.com\/drive\/(u\/\d+\/)?folders\//i.test(u)}}).filter(Boolean)}
 let GAL=[],GI=0;
 function show(){GI=(GI+GAL.length)%GAL.length;$('lbIn').innerHTML=`<img alt="Foto ${GI+1}" src="${thumb(GAL[GI],2000)}">`;$('lbC').textContent=(GI+1)+' / '+GAL.length;$('lbD').href='https://drive.google.com/uc?export=download&id='+encodeURIComponent(GAL[GI]);
@@ -83,16 +86,16 @@ let x0=null;$('lb').addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{
 $('lb').addEventListener('touchend',e=>{if(x0==null)return;const d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>50){GI+=d<0?1:-1;show()}},{passive:true});
 document.addEventListener('keydown',e=>{if(!$('lb').open)return;if(e.key==='ArrowRight'){GI++;show()}if(e.key==='ArrowLeft'){GI--;show()}});
 async function load(){
-  if(!S||!E||!R)return msg('Link incompleto','Apri le foto dalla pagina degli eventi.');
-  let EV;try{EV=(await get({a:'info'})).evento}catch(x){return msg('Non disponibile','Controlla la connessione e riprova.')}
+  if(!S||!E||!R)return msg(TR('g_link_t'),TR('fo_link_x'));
+  let EV;try{EV=(await get({a:'info'})).evento}catch(x){return msg(TR('nd_t'),TR('nd_x'))}
   $('evNome').textContent='📸 '+EV.nome;document.title='Foto · '+EV.nome;
   const fl=linkFoto(EV.fotografi);
   let foto=[];try{foto=(await get({a:'galleria'})).foto||[]}catch(x){}
   GAL=foto;
   const altri=fl.filter(x=>!x.drive||!foto.length);
   const cart=fl.find(x=>x.drive);
-  box.innerHTML=(foto.length?`${cart?`<a class="dlall" href="${esc(cart.u)}" target="_blank" rel="noopener">⬇ Scarica tutte le foto</a>`:''}<div class="cnt">${foto.length} foto · tocca per ingrandire e scaricare</div><div class="gal" id="gal">${foto.map((id,i)=>`<img loading="lazy" alt="Foto ${i+1}" data-i="${i}" src="${thumb(id,400)}">`).join('')}</div>`
-    :`<h2>Foto in arrivo</h2><div class="note">${altri.length?'Le trovi qui sotto.':'Le foto verranno pubblicate dopo l\'evento.'}</div>`)
+  box.innerHTML=(foto.length?`${cart?`<a class="dlall" href="${esc(cart.u)}" target="_blank" rel="noopener">${TR('fo_scarica_tutte')}</a>`:''}<div class="cnt">${TR('fo_conta',{n:foto.length})}</div><div class="gal" id="gal">${foto.map((id,i)=>`<img loading="lazy" alt="Foto ${i+1}" data-i="${i}" src="${thumb(id,400)}">`).join('')}</div>`
+    :`<h2>${TR('fo_arrivo_t')}</h2><div class="note">${altri.length?TR('fo_sotto'):TR('fo_dopo')}</div>`)
     +(altri.length?`<div class="links">${altri.map(x=>`<a class="mini" href="${esc(x.u)}" target="_blank" rel="noopener">📸 ${esc(x.n)}</a>`).join('')}</div>`:'');
   const g=$('gal');if(g)g.onclick=e=>{const i=e.target.closest('img');if(!i)return;GI=+i.dataset.i;show();$('lb').showModal()};
 }

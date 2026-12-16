@@ -2,6 +2,122 @@
 // Traduzioni delle pagine partecipanti. Lo staff resta in italiano.
 window.RUR_T = {
   it: {
+    g_h1: `Classifiche`,
+    g_attimo: `Un attimo…`,
+    g_carico: `Carico i risultati.`,
+    g_link_t: `Link incompleto`,
+    g_link_x: `Apri le classifiche dalla pagina degli eventi.`,
+    nd_t: `Non disponibile`,
+    nd_x: `Controlla la connessione e riprova.`,
+    g_cl_nd_t: `Classifica non disponibile`,
+    g_cl_nd_x: `La classifica della gara scarichi verrà pubblicata dagli organizzatori.`,
+    g_gara: `Gara scarichi`,
+    g_live: `LIVE`,
+    g_finali: `RISULTATI FINALI`,
+    g_autoagg: `Si aggiorna da sola`,
+    g_ufficiale: `Classifica ufficiale`,
+    g_nessuno: `Ancora nessun concorrente.`,
+    g_cat_benz: `⛽ Benzina`,
+    g_cat_diesel: `🛢 Diesel`,
+    g_cat_senza: `Senza categoria`,
+    g_nomis: `Ancora nessuna misura.`,
+    g_damis: `Da misurare: `,
+    g_co_nd_t: `Contest non disponibile`,
+    g_co_nd_x: `Il voto per l'auto più bella non è ancora aperto.`,
+    g_co_nd2: `Riprova tra poco.`,
+    g_contest_t: `Auto più bella`,
+    g_vincitori: `VINCITORI`,
+    g_votata: `Votata dal pubblico`,
+    g_novoti: `Nessun voto registrato.`,
+    g_voti: `{n} voti`,
+    g_vota_t: `🏆 Vota l'auto più bella`,
+    g_aperto: `APERTO`,
+    g_gia_votato: `Grazie, hai già votato! Il tuo voto è evidenziato. I risultati arrivano a fine evento.`,
+    g_vota_istr: `Tocca l'auto che preferisci, poi toccala di nuovo per confermare. Un solo voto per telefono.`,
+    g_auto_qui: `Le auto compariranno qui.`,
+    g_tuo_voto: `Il tuo voto ✓`,
+    g_conferma_voto: `Tocca di nuovo {chi} per confermare il voto.`,
+    g_voto_ko: `Voto non riuscito: riprova.`,
+    fo_h1: `📸 Foto`,
+    fo_carico: `Carico le foto.`,
+    fo_link_x: `Apri le foto dalla pagina degli eventi.`,
+    fo_cartella: `Apri la cartella su Drive`,
+    fo_scarica_tutte: `⬇ Scarica tutte le foto`,
+    fo_conta: `{n} foto · tocca per ingrandire e scaricare`,
+    fo_arrivo_t: `Foto in arrivo`,
+    fo_sotto: `Le trovi qui sotto.`,
+    fo_dopo: `Le foto verranno pubblicate dopo l'evento.`,
+    fo_scarica: `⬇ Scarica`,
+    fo_prec: `Precedente`,
+    fo_succ: `Successiva`,
+    fo_chiudi: `Chiudi`,
+
+    nav_eventi: `Eventi`,
+    nav_eventi_al: `Torna agli eventi`,
+    reg_h1: `Regolamento e responsabilità`,
+    priv_h1: `Privacy e responsabilità`,
+    reg_body: `<p>I raduni Revved Up Rebels sono <b>incontri statici tra appassionati</b>: le auto si parcheggiano e si espongono. <b>Non sono gare su strada</b> e non prevedono prove di velocità o di guida.</p>
+<h2>1. Comportamento alla guida</h2>
+<ul>
+<li>Ogni partecipante è <b>l'unico responsabile della propria guida e del proprio veicolo</b>, all'arrivo, durante l'evento e all'uscita, e deve rispettare il <b>Codice della Strada</b> e tutte le leggi in vigore.</li>
+<li>Sono <b>vietati</b> in ogni momento, dentro e fuori dall'area dell'evento: sgommate, burnout, drift, accelerazioni, sorpassi pericolosi, gare o "tirate", guida sotto l'effetto di alcol o sostanze, e qualsiasi manovra pericolosa per persone o cose.</li>
+<li>All'interno dell'area si procede <b>a passo d'uomo</b> e si seguono le indicazioni dello staff.</li>
+</ul>
+<h2>2. Gara scarichi</h2>
+<ul>
+<li>È una <b>misurazione del suono a veicolo fermo</b>, nel punto indicato dallo staff e solo su sua chiamata.</li>
+<li>Non si fanno misurazioni in movimento, sulla strada pubblica o al di fuori dell'area indicata.</li>
+</ul>
+<h2>3. Requisiti del partecipante</h2>
+<ul>
+<li>Iscrivendosi, il partecipante dichiara di avere la <b>patente valida</b> e che il veicolo è <b>assicurato, revisionato e in regola</b> con le norme sulla circolazione.</li>
+<li>Eventuali modifiche al veicolo sono sotto la sua esclusiva responsabilità.</li>
+</ul>
+<h2>4. Responsabilità</h2>
+<div class="box">
+<p>Gli organizzatori <b>non rispondono</b> dei comportamenti dei partecipanti o di terzi, né di violazioni del Codice della Strada, incidenti, danni a persone, veicoli o cose, furti o sanzioni che ne derivino, <b>prima, durante o dopo l'evento</b>, dentro o fuori dall'area.</p>
+<p>Ogni partecipante risponde personalmente delle proprie azioni e dei danni che causa, e solleva gli organizzatori da ogni richiesta in merito.</p>
+</div>
+<ul>
+<li>Lo staff può <b>allontanare</b> chi non rispetta le regole o mette a rischio la sicurezza, senza restituzione del contributo o della donazione.</li>
+<li>Comportamenti pericolosi possono essere segnalati alle autorità.</li>
+</ul>
+<h2>5. Foto, video e dati</h2>
+<ul>
+<li>Durante l'evento si fanno foto e video, che possono essere pubblicati sui canali social dell'evento. Chi non vuole comparire lo dica allo staff.</li>
+<li>I dati dell'iscrizione (nome, Instagram, email, auto, targa e foto dell'auto) servono <b>solo per organizzare l'evento</b> e non vengono ceduti a terzi. Per farli cancellare basta scrivere agli organizzatori.</li>
+</ul>
+<p><small>Iscrivendosi e partecipando all'evento si accetta questo regolamento.</small></p>`,
+    priv_body: `<p>Questa informativa spiega quali dati raccoglie il sito <b>revveduprebels.pages.dev</b> e l'app Android <b>Revved Up Rebels</b>, perché li raccoglie e come vengono trattati. Il servizio serve a organizzare i raduni Revved Up Rebels: eventi, iscrizioni, ingresso, gara scarichi, contest e foto.</p>
+<h2>1. Chi tratta i dati</h2>
+<p>I dati sono trattati dagli organizzatori dei raduni Revved Up Rebels (titolare del trattamento: lo sviluppatore indicato nella scheda dell'app su Google Play). Per qualsiasi richiesta puoi scrivere agli organizzatori tramite i canali ufficiali Revved Up Rebels indicati nella pagina dell'evento.</p>
+<h2>2. Quali dati raccogliamo</h2>
+<ul>
+<li><b>Dati dell'iscrizione:</b> nome e cognome, profilo Instagram, gruppo o club, email, numero di telefono, modello e targa dell'auto, foto dell'auto, scelte su gara scarichi e foto.</li>
+<li><b>Email e telefono:</b> servono solo per comunicazioni sull'evento a cui ti iscrivi (il pass, conferme, cambi di programma). Non li pubblichiamo, non li diamo a terzi e non li usiamo per pubblicità.</li>
+<li><b>Dati dell'evento:</b> ingresso effettuato e orario, contributo o donazione lasciati all'ingresso, numero di gara e decibel misurati, eventuali note dello staff.</li>
+<li><b>Voto del contest:</b> l'auto votata, collegata a un codice anonimo del telefono.</li>
+<li><b>Codice del telefono:</b> un codice casuale salvato solo sul tuo telefono, che serve a riconoscere le tue iscrizioni, mostrarti il pass e permettere un solo voto. Non contiene dati personali e non è collegato all'identità del dispositivo.</li>
+</ul>
+<p>Non raccogliamo posizione, contatti, dati di pagamento o pubblicità. La fotocamera viene usata solo quando la apri tu: per fotografare l'auto o, per lo staff, per leggere il QR del pass. Le immagini della fotocamera usate per leggere il QR non vengono salvate.</p>
+<h2>3. Perché li usiamo</h2>
+<ul>
+<li>Gestire l'iscrizione al raduno e l'ingresso (pass con QR, check-in, contributi e donazioni).</li>
+<li>Organizzare la gara scarichi e il contest dell'auto più bella e pubblicarne i risultati.</li>
+<li>Pubblicare le foto dell'evento.</li>
+</ul>
+<p>La base giuridica è la tua richiesta di partecipare all'evento e il consenso che dai con l'iscrizione.</p>
+<h2>4. Cosa è visibile agli altri</h2>
+<p>Nelle classifiche e nel contest compaiono il tuo profilo Instagram (o il nome), il modello dell'auto, i decibel e la foto dell'auto. Targa, email e dati dell'ingresso sono visibili solo allo staff.</p>
+<h2>5. Dove sono conservati</h2>
+<p>I dati sono salvati su servizi Google (Fogli Google e Google Drive) dell'organizzazione, protetti da accesso riservato. Le comunicazioni tra app e server sono cifrate (HTTPS). Non vendiamo né cediamo i dati a terzi.</p>
+<h2>6. Per quanto tempo</h2>
+<p>Conserviamo i dati per il tempo necessario a organizzare l'evento e a mantenerne l'archivio (risultati e foto). Puoi chiederne la cancellazione in qualsiasi momento.</p>
+<h2>7. I tuoi diritti</h2>
+<p>Puoi chiedere di vedere, correggere o cancellare i tuoi dati, oppure revocare il consenso, scrivendo agli organizzatori. Hai anche il diritto di presentare reclamo al Garante per la protezione dei dati personali (garanteprivacy.it).</p>
+<h2>8. Minori</h2>
+<p>Il servizio è rivolto a persone maggiorenni, perché riguarda la partecipazione con un'auto a un raduno.</p>
+<p><small>Ultimo aggiornamento: dicembre 2026.</small></p>`,
     // --- home ---
     h1_raduni: 'I nostri raduni',
     tag_home: "Cars · Friends · Street · Passion — scegli l'evento e iscriviti",
@@ -75,6 +191,122 @@ window.RUR_T = {
     i_ecco_qr:"Ecco il tuo pass con il QR: mostralo all'ingresso.",i_g_apri_ko:'Non riesco ad aprire il browser',
   },
   en: {
+    g_h1: `Rankings`,
+    g_attimo: `One moment…`,
+    g_carico: `Loading the results.`,
+    g_link_t: `Incomplete link`,
+    g_link_x: `Open the rankings from the events page.`,
+    nd_t: `Not available`,
+    nd_x: `Check your connection and try again.`,
+    g_cl_nd_t: `Ranking not available`,
+    g_cl_nd_x: `The exhaust contest ranking will be published by the organisers.`,
+    g_gara: `Exhaust contest`,
+    g_live: `LIVE`,
+    g_finali: `FINAL RESULTS`,
+    g_autoagg: `Updates automatically`,
+    g_ufficiale: `Official ranking`,
+    g_nessuno: `No competitors yet.`,
+    g_cat_benz: `⛽ Petrol`,
+    g_cat_diesel: `🛢 Diesel`,
+    g_cat_senza: `No category`,
+    g_nomis: `No measurements yet.`,
+    g_damis: `To measure: `,
+    g_co_nd_t: `Contest not available`,
+    g_co_nd_x: `Voting for the best car is not open yet.`,
+    g_co_nd2: `Try again shortly.`,
+    g_contest_t: `Best car`,
+    g_vincitori: `WINNERS`,
+    g_votata: `Voted by the public`,
+    g_novoti: `No votes recorded.`,
+    g_voti: `{n} votes`,
+    g_vota_t: `🏆 Vote for the best car`,
+    g_aperto: `OPEN`,
+    g_gia_votato: `Thanks, you've already voted! Your vote is highlighted. Results come at the end of the event.`,
+    g_vota_istr: `Tap the car you like best, then tap it again to confirm. One vote per phone.`,
+    g_auto_qui: `The cars will appear here.`,
+    g_tuo_voto: `Your vote ✓`,
+    g_conferma_voto: `Tap {chi} again to confirm your vote.`,
+    g_voto_ko: `Vote failed: try again.`,
+    fo_h1: `📸 Photos`,
+    fo_carico: `Loading the photos.`,
+    fo_link_x: `Open the photos from the events page.`,
+    fo_cartella: `Open the folder on Drive`,
+    fo_scarica_tutte: `⬇ Download all photos`,
+    fo_conta: `{n} photos · tap to enlarge and download`,
+    fo_arrivo_t: `Photos coming soon`,
+    fo_sotto: `You'll find them below.`,
+    fo_dopo: `The photos will be published after the event.`,
+    fo_scarica: `⬇ Download`,
+    fo_prec: `Previous`,
+    fo_succ: `Next`,
+    fo_chiudi: `Close`,
+
+    nav_eventi: `Events`,
+    nav_eventi_al: `Back to events`,
+    reg_h1: `Rules and liability`,
+    priv_h1: `Privacy and liability`,
+    reg_body: `<p>Revved Up Rebels meets are <b>static gatherings of enthusiasts</b>: cars are parked and shown. <b>They are not street races</b> and involve no speed or driving trials.</p>
+<h2>1. Driving behaviour</h2>
+<ul>
+<li>Each participant is <b>solely responsible for their own driving and vehicle</b>, on arrival, during the event and on leaving, and must obey the <b>Highway Code</b> and all laws in force.</li>
+<li>At all times, inside and outside the event area, the following are <b>forbidden</b>: wheelspins, burnouts, drifting, hard acceleration, dangerous overtaking, races or "pulls", driving under the influence of alcohol or drugs, and any manoeuvre dangerous to people or property.</li>
+<li>Inside the area you must proceed <b>at walking pace</b> and follow the staff's instructions.</li>
+</ul>
+<h2>2. Exhaust contest</h2>
+<ul>
+<li>It is a <b>sound measurement with the vehicle stationary</b>, at the spot indicated by the staff and only when called.</li>
+<li>No measurements are taken while moving, on public roads or outside the indicated area.</li>
+</ul>
+<h2>3. Participant requirements</h2>
+<ul>
+<li>By registering, the participant declares that they hold a <b>valid driving licence</b> and that the vehicle is <b>insured, has a valid roadworthiness test and complies</b> with traffic regulations.</li>
+<li>Any modifications to the vehicle are under their sole responsibility.</li>
+</ul>
+<h2>4. Liability</h2>
+<div class="box">
+<p>The organisers are <b>not liable</b> for the conduct of participants or third parties, nor for breaches of the Highway Code, accidents, harm to people, vehicles or property, thefts or penalties arising from them, <b>before, during or after the event</b>, inside or outside the area.</p>
+<p>Each participant is personally liable for their own actions and for the damage they cause, and releases the organisers from any claim in this regard.</p>
+</div>
+<ul>
+<li>The staff may <b>remove</b> anyone who does not follow the rules or endangers safety, with no refund of the contribution or donation.</li>
+<li>Dangerous behaviour may be reported to the authorities.</li>
+</ul>
+<h2>5. Photos, videos and data</h2>
+<ul>
+<li>Photos and videos are taken during the event and may be published on the event's social channels. If you don't want to appear, tell the staff.</li>
+<li>The registration data (name, Instagram, email, car, plate and car photo) are used <b>only to organise the event</b> and are not passed to third parties. To have them deleted, just write to the organisers.</li>
+</ul>
+<p><small>By registering and taking part in the event you accept these rules.</small></p>`,
+    priv_body: `<p>This notice explains what data the site <b>revveduprebels.pages.dev</b> and the Android app <b>Revved Up Rebels</b> collect, why they collect it and how it is handled. The service is used to organise Revved Up Rebels meets: events, registrations, entry, exhaust contest, contest and photos.</p>
+<h2>1. Who processes the data</h2>
+<p>The data is processed by the organisers of the Revved Up Rebels meets (data controller: the developer shown on the app's page on Google Play). For any request you can write to the organisers through the official Revved Up Rebels channels shown on the event page.</p>
+<h2>2. What data we collect</h2>
+<ul>
+<li><b>Registration data:</b> first and last name, Instagram profile, group or club, email, phone number, car model and plate, car photo, choices about the exhaust contest and photos.</li>
+<li><b>Email and phone:</b> used only for communications about the event you register for (the pass, confirmations, schedule changes). We do not publish them, pass them to third parties or use them for advertising.</li>
+<li><b>Event data:</b> entry made and time, contribution or donation left at the entrance, race number and decibels measured, any staff notes.</li>
+<li><b>Contest vote:</b> the car voted for, linked to an anonymous phone code.</li>
+<li><b>Phone code:</b> a random code saved only on your phone, used to recognise your registrations, show you the pass and allow a single vote. It contains no personal data and is not linked to the device's identity.</li>
+</ul>
+<p>We do not collect location, contacts, payment data or advertising. The camera is used only when you open it: to photograph the car or, for staff, to read the pass QR. The camera images used to read the QR are not saved.</p>
+<h2>3. Why we use it</h2>
+<ul>
+<li>To manage the meet registration and entry (QR pass, check-in, contributions and donations).</li>
+<li>To organise the exhaust contest and the best-car contest and publish their results.</li>
+<li>To publish the event photos.</li>
+</ul>
+<p>The legal basis is your request to take part in the event and the consent you give when registering.</p>
+<h2>4. What others can see</h2>
+<p>In the rankings and the contest your Instagram profile (or name), car model, decibels and car photo appear. Plate, email and entry data are visible only to the staff.</p>
+<h2>5. Where it is stored</h2>
+<p>The data is stored on the organisation's Google services (Google Sheets and Google Drive), protected by restricted access. Communications between app and server are encrypted (HTTPS). We do not sell or pass the data to third parties.</p>
+<h2>6. How long</h2>
+<p>We keep the data for as long as needed to organise the event and maintain its archive (results and photos). You can ask for it to be deleted at any time.</p>
+<h2>7. Your rights</h2>
+<p>You can ask to see, correct or delete your data, or withdraw consent, by writing to the organisers. You also have the right to lodge a complaint with your data protection authority (in Italy, the Garante, garanteprivacy.it).</p>
+<h2>8. Minors</h2>
+<p>The service is intended for adults, as it concerns taking part in a meet with a car.</p>
+<p><small>Last updated: December 2026.</small></p>`,
     h1_raduni: 'Our meets',
     tag_home: 'Cars · Friends · Street · Passion — pick an event and sign up',
     getapp: '📱 Get the app on Google Play',
@@ -147,6 +379,122 @@ window.RUR_T = {
     i_ecco_qr:"Here's your pass with the QR: show it at the gate.",i_g_apri_ko:"Can't open the browser",
   },
   de: {
+    g_h1: `Ranglisten`,
+    g_attimo: `Einen Moment…`,
+    g_carico: `Lade die Ergebnisse.`,
+    g_link_t: `Unvollständiger Link`,
+    g_link_x: `Öffne die Ranglisten über die Event-Seite.`,
+    nd_t: `Nicht verfügbar`,
+    nd_x: `Prüfe deine Verbindung und versuch es erneut.`,
+    g_cl_nd_t: `Rangliste nicht verfügbar`,
+    g_cl_nd_x: `Die Rangliste des Auspuff-Wettbewerbs wird von den Veranstaltern veröffentlicht.`,
+    g_gara: `Auspuff-Wettbewerb`,
+    g_live: `LIVE`,
+    g_finali: `ENDERGEBNIS`,
+    g_autoagg: `Aktualisiert sich automatisch`,
+    g_ufficiale: `Offizielle Rangliste`,
+    g_nessuno: `Noch keine Teilnehmer.`,
+    g_cat_benz: `⛽ Benzin`,
+    g_cat_diesel: `🛢 Diesel`,
+    g_cat_senza: `Ohne Kategorie`,
+    g_nomis: `Noch keine Messung.`,
+    g_damis: `Noch zu messen: `,
+    g_co_nd_t: `Contest nicht verfügbar`,
+    g_co_nd_x: `Die Abstimmung für das schönste Auto ist noch nicht geöffnet.`,
+    g_co_nd2: `Versuch es gleich noch einmal.`,
+    g_contest_t: `Schönstes Auto`,
+    g_vincitori: `GEWINNER`,
+    g_votata: `Vom Publikum gewählt`,
+    g_novoti: `Keine Stimmen erfasst.`,
+    g_voti: `{n} Stimmen`,
+    g_vota_t: `🏆 Wähle das schönste Auto`,
+    g_aperto: `OFFEN`,
+    g_gia_votato: `Danke, du hast bereits abgestimmt! Deine Stimme ist hervorgehoben. Die Ergebnisse gibt es am Ende der Veranstaltung.`,
+    g_vota_istr: `Tippe auf das Auto, das dir am besten gefällt, dann tippe erneut zum Bestätigen. Eine Stimme pro Telefon.`,
+    g_auto_qui: `Die Autos erscheinen hier.`,
+    g_tuo_voto: `Deine Stimme ✓`,
+    g_conferma_voto: `Tippe erneut auf {chi}, um deine Stimme zu bestätigen.`,
+    g_voto_ko: `Abstimmung fehlgeschlagen: versuch es erneut.`,
+    fo_h1: `📸 Fotos`,
+    fo_carico: `Lade die Fotos.`,
+    fo_link_x: `Öffne die Fotos über die Event-Seite.`,
+    fo_cartella: `Ordner auf Drive öffnen`,
+    fo_scarica_tutte: `⬇ Alle Fotos herunterladen`,
+    fo_conta: `{n} Fotos · zum Vergrößern und Herunterladen tippen`,
+    fo_arrivo_t: `Fotos folgen bald`,
+    fo_sotto: `Du findest sie unten.`,
+    fo_dopo: `Die Fotos werden nach der Veranstaltung veröffentlicht.`,
+    fo_scarica: `⬇ Herunterladen`,
+    fo_prec: `Zurück`,
+    fo_succ: `Weiter`,
+    fo_chiudi: `Schließen`,
+
+    nav_eventi: `Events`,
+    nav_eventi_al: `Zurück zu den Events`,
+    reg_h1: `Regeln und Haftung`,
+    priv_h1: `Datenschutz und Haftung`,
+    reg_body: `<p>Revved Up Rebels Treffen sind <b>statische Treffen von Enthusiasten</b>: Die Autos werden geparkt und ausgestellt. <b>Es sind keine Straßenrennen</b> und es gibt keine Geschwindigkeits- oder Fahrprüfungen.</p>
+<h2>1. Verhalten am Steuer</h2>
+<ul>
+<li>Jeder Teilnehmer ist <b>allein verantwortlich für seine Fahrweise und sein Fahrzeug</b>, bei der Ankunft, während der Veranstaltung und bei der Abfahrt, und muss die <b>Straßenverkehrsordnung</b> und alle geltenden Gesetze einhalten.</li>
+<li>Jederzeit, innerhalb und außerhalb des Veranstaltungsbereichs, sind <b>verboten</b>: durchdrehende Reifen, Burnouts, Drifts, starkes Beschleunigen, gefährliches Überholen, Rennen oder "Sprints", Fahren unter Einfluss von Alkohol oder Drogen und jedes für Personen oder Sachen gefährliche Manöver.</li>
+<li>Im Bereich fährt man <b>im Schritttempo</b> und folgt den Anweisungen des Personals.</li>
+</ul>
+<h2>2. Auspuff-Wettbewerb</h2>
+<ul>
+<li>Es ist eine <b>Geräuschmessung bei stehendem Fahrzeug</b>, an der vom Personal angegebenen Stelle und nur auf dessen Aufruf.</li>
+<li>Es werden keine Messungen in Bewegung, auf öffentlichen Straßen oder außerhalb des angegebenen Bereichs durchgeführt.</li>
+</ul>
+<h2>3. Voraussetzungen für Teilnehmer</h2>
+<ul>
+<li>Mit der Anmeldung erklärt der Teilnehmer, einen <b>gültigen Führerschein</b> zu besitzen und dass das Fahrzeug <b>versichert, verkehrssicher (TÜV) und vorschriftsgemäß</b> ist.</li>
+<li>Etwaige Fahrzeugänderungen liegen in seiner alleinigen Verantwortung.</li>
+</ul>
+<h2>4. Haftung</h2>
+<div class="box">
+<p>Die Veranstalter <b>haften nicht</b> für das Verhalten von Teilnehmern oder Dritten, noch für Verstöße gegen die Straßenverkehrsordnung, Unfälle, Schäden an Personen, Fahrzeugen oder Sachen, Diebstähle oder daraus entstehende Strafen, <b>vor, während oder nach der Veranstaltung</b>, innerhalb oder außerhalb des Bereichs.</p>
+<p>Jeder Teilnehmer haftet persönlich für sein Handeln und die von ihm verursachten Schäden und stellt die Veranstalter von jeglichen diesbezüglichen Ansprüchen frei.</p>
+</div>
+<ul>
+<li>Das Personal kann jeden <b>des Geländes verweisen</b>, der die Regeln missachtet oder die Sicherheit gefährdet, ohne Rückerstattung des Beitrags oder der Spende.</li>
+<li>Gefährliches Verhalten kann den Behörden gemeldet werden.</li>
+</ul>
+<h2>5. Fotos, Videos und Daten</h2>
+<ul>
+<li>Während der Veranstaltung werden Fotos und Videos gemacht, die auf den Social-Media-Kanälen der Veranstaltung veröffentlicht werden können. Wer nicht erscheinen möchte, sagt es dem Personal.</li>
+<li>Die Anmeldedaten (Name, Instagram, E-Mail, Auto, Kennzeichen und Autofoto) dienen <b>nur zur Organisation der Veranstaltung</b> und werden nicht an Dritte weitergegeben. Zum Löschen genügt eine Nachricht an die Veranstalter.</li>
+</ul>
+<p><small>Mit der Anmeldung und Teilnahme an der Veranstaltung akzeptiert man diese Regeln.</small></p>`,
+    priv_body: `<p>Diese Hinweise erklären, welche Daten die Website <b>revveduprebels.pages.dev</b> und die Android-App <b>Revved Up Rebels</b> erheben, warum sie erhoben und wie sie verarbeitet werden. Der Dienst dient der Organisation der Revved Up Rebels Treffen: Events, Anmeldungen, Einlass, Auspuff-Wettbewerb, Contest und Fotos.</p>
+<h2>1. Wer die Daten verarbeitet</h2>
+<p>Die Daten werden von den Veranstaltern der Revved Up Rebels Treffen verarbeitet (Verantwortlicher: der auf der App-Seite bei Google Play angegebene Entwickler). Für jede Anfrage kannst du die Veranstalter über die auf der Event-Seite angegebenen offiziellen Revved Up Rebels Kanäle anschreiben.</p>
+<h2>2. Welche Daten wir erheben</h2>
+<ul>
+<li><b>Anmeldedaten:</b> Vor- und Nachname, Instagram-Profil, Gruppe oder Club, E-Mail, Telefonnummer, Automodell und Kennzeichen, Autofoto, Angaben zu Auspuff-Wettbewerb und Fotos.</li>
+<li><b>E-Mail und Telefon:</b> dienen nur für Mitteilungen zur Veranstaltung, für die du dich anmeldest (Pass, Bestätigungen, Programmänderungen). Wir veröffentlichen sie nicht, geben sie nicht an Dritte weiter und nutzen sie nicht für Werbung.</li>
+<li><b>Veranstaltungsdaten:</b> erfolgter Einlass und Uhrzeit, am Eingang hinterlassener Beitrag oder Spende, Startnummer und gemessene Dezibel, etwaige Notizen des Personals.</li>
+<li><b>Contest-Stimme:</b> das gewählte Auto, verknüpft mit einem anonymen Telefon-Code.</li>
+<li><b>Telefon-Code:</b> ein zufälliger Code, der nur auf deinem Telefon gespeichert wird und dazu dient, deine Anmeldungen zu erkennen, dir den Pass zu zeigen und nur eine Stimme zuzulassen. Er enthält keine personenbezogenen Daten und ist nicht mit der Geräte-Identität verknüpft.</li>
+</ul>
+<p>Wir erheben keine Standort-, Kontakt-, Zahlungs- oder Werbedaten. Die Kamera wird nur verwendet, wenn du sie öffnest: um das Auto zu fotografieren oder, für das Personal, um den QR des Passes zu lesen. Die zum Lesen des QR verwendeten Kamerabilder werden nicht gespeichert.</p>
+<h2>3. Warum wir sie nutzen</h2>
+<ul>
+<li>Verwaltung der Anmeldung zum Treffen und des Einlasses (QR-Pass, Check-in, Beiträge und Spenden).</li>
+<li>Organisation des Auspuff-Wettbewerbs und des Wettbewerbs um das schönste Auto und Veröffentlichung der Ergebnisse.</li>
+<li>Veröffentlichung der Veranstaltungsfotos.</li>
+</ul>
+<p>Rechtsgrundlage ist deine Anfrage zur Teilnahme an der Veranstaltung und die mit der Anmeldung erteilte Einwilligung.</p>
+<h2>4. Was andere sehen</h2>
+<p>In den Ranglisten und im Contest erscheinen dein Instagram-Profil (oder Name), das Automodell, die Dezibel und das Autofoto. Kennzeichen, E-Mail und Einlassdaten sind nur für das Personal sichtbar.</p>
+<h2>5. Wo sie gespeichert werden</h2>
+<p>Die Daten werden auf den Google-Diensten der Organisation (Google Tabellen und Google Drive) gespeichert, geschützt durch beschränkten Zugriff. Die Kommunikation zwischen App und Server ist verschlüsselt (HTTPS). Wir verkaufen die Daten nicht und geben sie nicht an Dritte weiter.</p>
+<h2>6. Wie lange</h2>
+<p>Wir bewahren die Daten so lange auf, wie es zur Organisation der Veranstaltung und zur Führung ihres Archivs (Ergebnisse und Fotos) nötig ist. Du kannst jederzeit die Löschung verlangen.</p>
+<h2>7. Deine Rechte</h2>
+<p>Du kannst verlangen, deine Daten einzusehen, zu berichtigen oder zu löschen, oder die Einwilligung widerrufen, indem du die Veranstalter anschreibst. Du hast auch das Recht, Beschwerde bei deiner Datenschutzbehörde einzulegen (in Italien der Garante, garanteprivacy.it).</p>
+<h2>8. Minderjährige</h2>
+<p>Der Dienst richtet sich an Volljährige, da er die Teilnahme mit einem Auto an einem Treffen betrifft.</p>
+<p><small>Zuletzt aktualisiert: Dezember 2026.</small></p>`,
     h1_raduni: 'Unsere Treffen',
     tag_home: 'Cars · Friends · Street · Passion — Event wählen und anmelden',
     getapp: '📱 App bei Google Play laden',
@@ -219,6 +567,122 @@ window.RUR_T = {
     i_ecco_qr:'Hier ist dein Pass mit dem QR: zeig ihn am Eingang.',i_g_apri_ko:'Kann den Browser nicht öffnen',
   },
   es: {
+    g_h1: `Clasificaciones`,
+    g_attimo: `Un momento…`,
+    g_carico: `Cargando los resultados.`,
+    g_link_t: `Enlace incompleto`,
+    g_link_x: `Abre las clasificaciones desde la página de eventos.`,
+    nd_t: `No disponible`,
+    nd_x: `Comprueba la conexión e inténtalo de nuevo.`,
+    g_cl_nd_t: `Clasificación no disponible`,
+    g_cl_nd_x: `La clasificación del concurso de escapes la publicarán los organizadores.`,
+    g_gara: `Concurso de escapes`,
+    g_live: `EN VIVO`,
+    g_finali: `RESULTADOS FINALES`,
+    g_autoagg: `Se actualiza sola`,
+    g_ufficiale: `Clasificación oficial`,
+    g_nessuno: `Aún no hay participantes.`,
+    g_cat_benz: `⛽ Gasolina`,
+    g_cat_diesel: `🛢 Diésel`,
+    g_cat_senza: `Sin categoría`,
+    g_nomis: `Aún no hay mediciones.`,
+    g_damis: `Por medir: `,
+    g_co_nd_t: `Concurso no disponible`,
+    g_co_nd_x: `La votación al coche más bonito aún no está abierta.`,
+    g_co_nd2: `Vuelve a intentarlo en un momento.`,
+    g_contest_t: `Coche más bonito`,
+    g_vincitori: `GANADORES`,
+    g_votata: `Votado por el público`,
+    g_novoti: `No hay votos registrados.`,
+    g_voti: `{n} votos`,
+    g_vota_t: `🏆 Vota el coche más bonito`,
+    g_aperto: `ABIERTO`,
+    g_gia_votato: `¡Gracias, ya has votado! Tu voto está resaltado. Los resultados llegan al final del evento.`,
+    g_vota_istr: `Toca el coche que prefieras y tócalo otra vez para confirmar. Un solo voto por teléfono.`,
+    g_auto_qui: `Los coches aparecerán aquí.`,
+    g_tuo_voto: `Tu voto ✓`,
+    g_conferma_voto: `Toca otra vez {chi} para confirmar tu voto.`,
+    g_voto_ko: `El voto ha fallado: inténtalo de nuevo.`,
+    fo_h1: `📸 Fotos`,
+    fo_carico: `Cargando las fotos.`,
+    fo_link_x: `Abre las fotos desde la página de eventos.`,
+    fo_cartella: `Abrir la carpeta en Drive`,
+    fo_scarica_tutte: `⬇ Descargar todas las fotos`,
+    fo_conta: `{n} fotos · toca para ampliar y descargar`,
+    fo_arrivo_t: `Fotos en camino`,
+    fo_sotto: `Las tienes aquí abajo.`,
+    fo_dopo: `Las fotos se publicarán después del evento.`,
+    fo_scarica: `⬇ Descargar`,
+    fo_prec: `Anterior`,
+    fo_succ: `Siguiente`,
+    fo_chiudi: `Cerrar`,
+
+    nav_eventi: `Eventos`,
+    nav_eventi_al: `Volver a los eventos`,
+    reg_h1: `Normas y responsabilidad`,
+    priv_h1: `Privacidad y responsabilidad`,
+    reg_body: `<p>Las quedadas Revved Up Rebels son <b>encuentros estáticos entre aficionados</b>: los coches se aparcan y se exponen. <b>No son carreras en carretera</b> y no incluyen pruebas de velocidad o de conducción.</p>
+<h2>1. Comportamiento al volante</h2>
+<ul>
+<li>Cada participante es <b>el único responsable de su conducción y de su vehículo</b>, a la llegada, durante el evento y a la salida, y debe respetar el <b>Código de Circulación</b> y todas las leyes vigentes.</li>
+<li>En todo momento, dentro y fuera del área del evento, están <b>prohibidos</b>: derrapes, burnouts, drift, acelerones, adelantamientos peligrosos, carreras o "acelerones", conducir bajo los efectos del alcohol o sustancias, y cualquier maniobra peligrosa para personas o cosas.</li>
+<li>Dentro del área se circula <b>al paso</b> y se siguen las indicaciones del personal.</li>
+</ul>
+<h2>2. Concurso de escapes</h2>
+<ul>
+<li>Es una <b>medición del sonido con el vehículo parado</b>, en el punto indicado por el personal y solo cuando te llamen.</li>
+<li>No se hacen mediciones en movimiento, en la vía pública ni fuera del área indicada.</li>
+</ul>
+<h2>3. Requisitos del participante</h2>
+<ul>
+<li>Al inscribirse, el participante declara tener el <b>carné de conducir en vigor</b> y que el vehículo está <b>asegurado, con la ITV al día y en regla</b> con las normas de circulación.</li>
+<li>Cualquier modificación del vehículo es de su exclusiva responsabilidad.</li>
+</ul>
+<h2>4. Responsabilidad</h2>
+<div class="box">
+<p>Los organizadores <b>no responden</b> del comportamiento de los participantes ni de terceros, ni de infracciones del Código de Circulación, accidentes, daños a personas, vehículos o cosas, robos o sanciones que de ello se deriven, <b>antes, durante o después del evento</b>, dentro o fuera del área.</p>
+<p>Cada participante responde personalmente de sus actos y de los daños que cause, y exime a los organizadores de cualquier reclamación al respecto.</p>
+</div>
+<ul>
+<li>El personal puede <b>expulsar</b> a quien no respete las normas o ponga en riesgo la seguridad, sin devolución de la aportación o donación.</li>
+<li>Los comportamientos peligrosos pueden comunicarse a las autoridades.</li>
+</ul>
+<h2>5. Fotos, vídeos y datos</h2>
+<ul>
+<li>Durante el evento se hacen fotos y vídeos, que pueden publicarse en los canales sociales del evento. Quien no quiera aparecer que se lo diga al personal.</li>
+<li>Los datos de la inscripción (nombre, Instagram, email, coche, matrícula y foto del coche) se usan <b>solo para organizar el evento</b> y no se ceden a terceros. Para que se eliminen basta con escribir a los organizadores.</li>
+</ul>
+<p><small>Al inscribirse y participar en el evento se aceptan estas normas.</small></p>`,
+    priv_body: `<p>Este aviso explica qué datos recoge el sitio <b>revveduprebels.pages.dev</b> y la app Android <b>Revved Up Rebels</b>, por qué los recoge y cómo se tratan. El servicio sirve para organizar las quedadas Revved Up Rebels: eventos, inscripciones, entrada, concurso de escapes, concurso y fotos.</p>
+<h2>1. Quién trata los datos</h2>
+<p>Los datos son tratados por los organizadores de las quedadas Revved Up Rebels (responsable del tratamiento: el desarrollador indicado en la ficha de la app en Google Play). Para cualquier solicitud puedes escribir a los organizadores a través de los canales oficiales Revved Up Rebels indicados en la página del evento.</p>
+<h2>2. Qué datos recogemos</h2>
+<ul>
+<li><b>Datos de la inscripción:</b> nombre y apellidos, perfil de Instagram, grupo o club, email, número de teléfono, modelo y matrícula del coche, foto del coche, elecciones sobre el concurso de escapes y fotos.</li>
+<li><b>Email y teléfono:</b> sirven solo para comunicaciones sobre el evento al que te inscribes (el pase, confirmaciones, cambios de programa). No los publicamos, no los cedemos a terceros ni los usamos para publicidad.</li>
+<li><b>Datos del evento:</b> entrada realizada y hora, aportación o donación dejada en la entrada, número de participante y decibelios medidos, posibles notas del personal.</li>
+<li><b>Voto del concurso:</b> el coche votado, vinculado a un código anónimo del teléfono.</li>
+<li><b>Código del teléfono:</b> un código aleatorio guardado solo en tu teléfono, que sirve para reconocer tus inscripciones, mostrarte el pase y permitir un solo voto. No contiene datos personales y no está vinculado a la identidad del dispositivo.</li>
+</ul>
+<p>No recogemos ubicación, contactos, datos de pago ni publicidad. La cámara se usa solo cuando la abres tú: para fotografiar el coche o, para el personal, para leer el QR del pase. Las imágenes de la cámara usadas para leer el QR no se guardan.</p>
+<h2>3. Por qué los usamos</h2>
+<ul>
+<li>Gestionar la inscripción a la quedada y la entrada (pase con QR, check-in, aportaciones y donaciones).</li>
+<li>Organizar el concurso de escapes y el concurso al coche más bonito y publicar sus resultados.</li>
+<li>Publicar las fotos del evento.</li>
+</ul>
+<p>La base jurídica es tu solicitud de participar en el evento y el consentimiento que das con la inscripción.</p>
+<h2>4. Qué pueden ver los demás</h2>
+<p>En las clasificaciones y en el concurso aparecen tu perfil de Instagram (o el nombre), el modelo del coche, los decibelios y la foto del coche. La matrícula, el email y los datos de entrada solo los ve el personal.</p>
+<h2>5. Dónde se conservan</h2>
+<p>Los datos se guardan en servicios de Google (Hojas de cálculo de Google y Google Drive) de la organización, protegidos con acceso restringido. Las comunicaciones entre la app y el servidor están cifradas (HTTPS). No vendemos ni cedemos los datos a terceros.</p>
+<h2>6. Durante cuánto tiempo</h2>
+<p>Conservamos los datos durante el tiempo necesario para organizar el evento y mantener su archivo (resultados y fotos). Puedes solicitar su eliminación en cualquier momento.</p>
+<h2>7. Tus derechos</h2>
+<p>Puedes solicitar ver, corregir o eliminar tus datos, o revocar el consentimiento, escribiendo a los organizadores. También tienes derecho a presentar una reclamación ante tu autoridad de protección de datos (en Italia, el Garante, garanteprivacy.it).</p>
+<h2>8. Menores</h2>
+<p>El servicio está dirigido a personas mayores de edad, porque se refiere a la participación con un coche en una quedada.</p>
+<p><small>Última actualización: diciembre de 2026.</small></p>`,
     h1_raduni: 'Nuestras quedadas',
     tag_home: 'Cars · Friends · Street · Passion — elige un evento e inscríbete',
     getapp: '📱 Descarga la app en Google Play',

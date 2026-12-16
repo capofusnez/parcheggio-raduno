@@ -5,6 +5,8 @@
 <script>window.RUR_H=location.hash</script>
 <meta charset="utf-8">
 <script src="access.js"></script>
+<script src="i18n-dati.js"></script>
+<script src="i18n.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0b0d">
 <title>Classifiche · Revved Up Rebels</title>
@@ -58,19 +60,20 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset
 </head>
 <body>
 <header>
-  <a class="backbtn" id="backBtn" href="home" aria-label="Torna agli eventi">←<span> Eventi</span></a>
+  <a class="backbtn" id="backBtn" href="home" data-t-al="nav_eventi_al" aria-label="Torna agli eventi">←<span data-t="nav_eventi"> Eventi</span></a>
   <img class="logo" src="logo-rur.png" alt="Revved Up Rebels">
-  <h1 id="evNome">Classifiche</h1>
+  <h1 id="evNome" data-t="g_h1">Classifiche</h1>
   <div class="sub" id="evSub"></div>
 </header>
 <main>
-  <nav class="tabs" id="tabs" hidden><a id="tabS">🔊 Gara scarichi</a><a id="tabC">🏆 Auto più bella</a></nav>
-  <div class="card" id="box"><h2>Un attimo…</h2><div class="note">Carico i risultati.</div></div>
+  <nav class="tabs" id="tabs" hidden><a id="tabS" data-t="c_gara">🔊 Gara scarichi</a><a id="tabC" data-t="c_contest">🏆 Auto più bella</a></nav>
+  <div class="card" id="box"><h2 data-t="g_attimo">Un attimo…</h2><div class="note" data-t="g_carico">Carico i risultati.</div></div>
 </main>
 <div class="rur-copy" style="text-align:center;font-size:12px;line-height:1.4;color:#77767a;padding:14px 12px calc(24px + env(safe-area-inset-bottom))">© 2026 Capofusnez Lab per Revved Up Rebels · Tutti i diritti riservati</div>
 <script>
 {
 const $=id=>document.getElementById(id);
+const TR=(k,v)=>window.RURLang?RURLang.t(k,v):k;const LOC=()=>window.RURLang?RURLang.locale:'it-IT';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IN_APP=location.hostname==='localhost';
 let raw=location.hash.slice(1);
@@ -86,7 +89,7 @@ async function get(p){const r=await fetch(API+'?'+new URLSearchParams(Object.ass
 const thumb=(id,w)=>'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w'+(w||500);
 const box=$('box');let EV=null,timer=null;
 const msg=(t,x)=>{box.innerHTML=`<h2>${esc(t)}</h2><div class="note">${esc(x)}</div>`};
-const ora=ts=>ts?new Date(ts).toLocaleString('it-IT',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'';
+const ora=ts=>ts?new Date(ts).toLocaleString(LOC(),{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'';
 const medaglia=i=>['🥇','🥈','🥉'][i]||(i+1)+'°';
 
 function tabs(){const mc=EV.classifica||'off',mv=EV.contest||'off';
@@ -96,8 +99,8 @@ function tabs(){const mc=EV.classifica||'off',mv=EV.contest||'off';
 
 async function load(){
   if(IN_APP)$('backBtn').href='home.html';
-  if(!S||!E||!R)return msg('Link incompleto','Apri le classifiche dalla pagina degli eventi.');
-  try{const j=await get({a:'info'});if(!j.ok)throw 0;EV=j.evento}catch(x){return msg('Non disponibile','Controlla la connessione e riprova.')}
+  if(!S||!E||!R)return msg(TR('g_link_t'),TR('g_link_x'));
+  try{const j=await get({a:'info'});if(!j.ok)throw 0;EV=j.evento}catch(x){return msg(TR('nd_t'),TR('nd_x'))}
   $('evNome').textContent=EV.nome;document.title='Classifiche · '+EV.nome;
   EV.classifica=EV.classifica||(EV.classificaLive?'live':'off');EV.contest=EV.contest||(EV.votoAttivo?'voto':'off');
   if(T==='scarichi'&&EV.classifica==='off'&&EV.contest!=='off')T='contest';
@@ -109,45 +112,45 @@ function carica(){clearInterval(timer);timer=null;box.innerHTML='<h2>Un attimo�
 
 /* ---------- gara scarichi ---------- */
 async function scarichi(){
-  if(EV.classifica==='off')return msg('Classifica non disponibile','La classifica della gara scarichi verrà pubblicata dagli organizzatori.');
+  if(EV.classifica==='off')return msg(TR('g_cl_nd_t'),TR('g_cl_nd_x'));
   const live=EV.classifica==='live';
   const go=async()=>{try{const j=await get({a:'classifica'});if(!j.ok)throw 0;draw(j)}catch(x){}};
   const draw=j=>{const l=(j.classifica||[]),mis=l.filter(x=>x.db!=null),att=l.filter(x=>x.db==null);
     const fmt=v=>String(v).replace('.',',')+' dB';
-    let html=`<h2>Gara scarichi ${live?'<span class="live">LIVE</span>':'<span class="fin">RISULTATI FINALI</span>'}</h2>
-      <div class="note">${live?'Si aggiorna da sola · '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'Classifica ufficiale'+(j.quando?' · '+esc(ora(j.quando)):'')}</div>`;
-    if(!l.length){box.innerHTML=html+'<div class="note" style="margin-top:10px">Ancora nessun concorrente.</div>';return}
+    let html=`<h2>${TR('g_gara')} ${live?'<span class="live">'+TR('g_live')+'</span>':'<span class="fin">'+TR('g_finali')+'</span>'}</h2>
+      <div class="note">${live?TR('g_autoagg')+' · '+new Date().toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'}):TR('g_ufficiale')+(j.quando?' · '+esc(ora(j.quando)):'')}</div>`;
+    if(!l.length){box.innerHTML=html+'<div class="note" style="margin-top:10px">'+TR('g_nessuno')+'</div>';return}
     // due podi: benzina e diesel (chi non ha la categoria finisce in fondo)
-    const cats=[['Benzina','⛽ Benzina'],['Diesel','🛢 Diesel'],['','Senza categoria']];
+    const cats=[['Benzina',TR('g_cat_benz')],['Diesel',TR('g_cat_diesel')],['',TR('g_cat_senza')]];
     cats.forEach(([c,t])=>{const m=mis.filter(x=>(x.cat||'')===c),a=att.filter(x=>(x.cat||'')===c);if(!m.length&&!a.length)return;
       html+=`<h3 class="cat">${t}</h3>`;
       if(m.length>=3){const p=[m[1],m[0],m[2]];
         html+=`<div class="podio">${p.map((x,k)=>{const i=[1,0,2][k];return `<div class="${i===0?'p1':''}"><div class="m">${medaglia(i)}</div><b>${esc(x.chi)}</b><small>${esc(x.auto)}</small><div class="v">${esc(fmt(x.db))}</div></div>`}).join('')}</div>`}
       html+=m.map((x,i)=>`<div class="rk"><span class="n">${medaglia(i)}</span><div><b>${esc(x.chi)}</b><small>${esc(x.auto)}</small></div><span class="db">${esc(fmt(x.db))}</span></div>`).join('');
-      if(!m.length)html+='<div class="note">Ancora nessuna misura.</div>';
-      if(live&&a.length)html+=`<div class="note" style="margin-top:8px">Da misurare: ${a.map(x=>esc(x.chi)).join(', ')}</div>`});
+      if(!m.length)html+='<div class="note">'+TR('g_nomis')+'</div>';
+      if(live&&a.length)html+=`<div class="note" style="margin-top:8px">${TR('g_damis')}${a.map(x=>esc(x.chi)).join(', ')}</div>`});
     box.innerHTML=html};
   await go();if(live)timer=setInterval(()=>{if(document.visibilityState==='visible')go()},10000)}
 
 /* ---------- contest ---------- */
 let mioVoto='',sel=null,selT=0;
 async function contest(){
-  if(EV.contest==='off')return msg('Contest non disponibile','Il voto per l’auto più bella non è ancora aperto.');
-  let j;try{j=await get({a:'candidati',dev:DEV});if(!j.ok)throw 0}catch(x){return msg('Non disponibile','Riprova tra poco.')}
+  if(EV.contest==='off')return msg(TR('g_co_nd_t'),TR('g_co_nd_x'));
+  let j;try{j=await get({a:'candidati',dev:DEV});if(!j.ok)throw 0}catch(x){return msg(TR('nd_t'),TR('g_co_nd2'))}
   if(j.modo==='fine'){const l=j.risultati||[];
-    let html=`<h2>Auto più bella <span class="fin">VINCITORI</span></h2><div class="note">Votata dal pubblico${j.quando?' · '+esc(ora(j.quando)):''}</div>`;
-    if(!l.length){box.innerHTML=html+'<div class="note" style="margin-top:10px">Nessun voto registrato.</div>';return}
+    let html=`<h2>${TR('g_contest_t')} <span class="fin">${TR('g_vincitori')}</span></h2><div class="note">${TR('g_votata')}${j.quando?' · '+esc(ora(j.quando)):''}</div>`;
+    if(!l.length){box.innerHTML=html+'<div class="note" style="margin-top:10px">'+TR('g_novoti')+'</div>';return}
     const top=l.slice(0,3),ord=top.length===3?[top[1],top[0],top[2]]:top;
-    html+=`<div class="podio" style="${top.length<3?'grid-template-columns:repeat('+top.length+',1fr)':''}">${ord.map(x=>{const i=l.indexOf(x);return `<div class="${i===0?'p1':''}">${x.foto?`<div class="ph" style="background-image:url('${thumb(x.foto)}')"></div>`:''}<div class="m">${medaglia(i)}</div><b>${esc(x.chi)}</b><small>${esc(x.auto)}</small><div class="v">${x.voti} voti</div></div>`}).join('')}</div>`;
-    html+=l.slice(3).map((x,i)=>`<div class="rk"><span class="n">${i+4}°</span><div><b>${esc(x.chi)}</b><small>${esc(x.auto)}</small></div><span class="db" style="font-size:20px">${x.voti} voti</span></div>`).join('');
+    html+=`<div class="podio" style="${top.length<3?'grid-template-columns:repeat('+top.length+',1fr)':''}">${ord.map(x=>{const i=l.indexOf(x);return `<div class="${i===0?'p1':''}">${x.foto?`<div class="ph" style="background-image:url('${thumb(x.foto)}')"></div>`:''}<div class="m">${medaglia(i)}</div><b>${esc(x.chi)}</b><small>${esc(x.auto)}</small><div class="v">${TR('g_voti',{n:x.voti})}</div></div>`}).join('')}</div>`;
+    html+=l.slice(3).map((x,i)=>`<div class="rk"><span class="n">${i+4}°</span><div><b>${esc(x.chi)}</b><small>${esc(x.auto)}</small></div><span class="db" style="font-size:20px">${TR('g_voti',{n:x.voti})}</span></div>`).join('');
     box.innerHTML=html;return}
   mioVoto=j.mioVoto||'';const l=j.candidati||[];
-  box.innerHTML=`<h2>🏆 Vota l'auto più bella <span class="live">APERTO</span></h2><div class="note" id="vn">${mioVoto?'Grazie, hai già votato! Il tuo voto è evidenziato. I risultati arrivano a fine evento.':'Tocca l’auto che preferisci, poi toccala di nuovo per confermare. Un solo voto per telefono.'}</div>
-    <div class="grid" id="vg">${l.length?l.map(x=>`<button type="button" class="cand${x.id===mioVoto?' on':''}" data-id="${esc(x.id)}" data-chi="${esc(x.chi)}"><div class="ph" ${x.foto?`style="background-image:url('${thumb(x.foto)}')"`:''}>${x.foto?'':'🚗'}</div><div class="tx"><b>${esc(x.chi)}</b><small>${esc(x.auto)}</small></div>${x.id===mioVoto?'<span class="pill">Il tuo voto ✓</span>':''}</button>`).join(''):'<div class="note">Le auto compariranno qui.</div>'}</div>`;
+  box.innerHTML=`<h2>${TR('g_vota_t')} <span class="live">${TR('g_aperto')}</span></h2><div class="note" id="vn">${mioVoto?TR('g_gia_votato'):TR('g_vota_istr')}</div>
+    <div class="grid" id="vg">${l.length?l.map(x=>`<button type="button" class="cand${x.id===mioVoto?' on':''}" data-id="${esc(x.id)}" data-chi="${esc(x.chi)}"><div class="ph" ${x.foto?`style="background-image:url('${thumb(x.foto)}')"`:''}>${x.foto?'':'🚗'}</div><div class="tx"><b>${esc(x.chi)}</b><small>${esc(x.auto)}</small></div>${x.id===mioVoto?'<span class="pill">'+TR('g_tuo_voto')+'</span>':''}</button>`).join(''):'<div class="note">'+TR('g_auto_qui')+'</div>'}</div>`;
   $('vg').onclick=async e=>{const b=e.target.closest('.cand');if(!b||mioVoto)return;
-    if(sel!==b.dataset.id||Date.now()-selT>4000){sel=b.dataset.id;selT=Date.now();document.querySelectorAll('.cand').forEach(c=>c.classList.toggle('on',c===b));$('vn').textContent='Tocca di nuovo '+b.dataset.chi+' per confermare il voto.';return}
+    if(sel!==b.dataset.id||Date.now()-selT>4000){sel=b.dataset.id;selT=Date.now();document.querySelectorAll('.cand').forEach(c=>c.classList.toggle('on',c===b));$('vn').textContent=TR('g_conferma_voto',{chi:b.dataset.chi});return}
     try{const r=await fetch(API,{method:'POST',body:JSON.stringify({a:'vota',e:E,r:R,dev:DEV,id:sel})});const k=await r.json();if(!k.ok&&k.errore!=='gia votato')throw 0;contest()}
-    catch(x){$('vn').textContent='Voto non riuscito: riprova.'}}}
+    catch(x){$('vn').textContent=TR('g_voto_ko')}}}
 
 $('backBtn').addEventListener('click',e=>{let ref='';try{ref=document.referrer?new URL(document.referrer).origin:''}catch(x){}if(history.length>1&&ref===location.origin){e.preventDefault();history.back()}});
 load();
