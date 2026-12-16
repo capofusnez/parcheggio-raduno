@@ -1770,7 +1770,7 @@ function pushA_(devs, titolo, testo, url, img) {
     var gruppo = dest.slice(i, i + 50);
     var risp = UrlFetchApp.fetchAll(gruppo.map(function (d) {
       return { url: urlApi, method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + tok, 'x-goog-user-project': FCM_PROGETTO },
-        payload: JSON.stringify({ message: { token: d.token, notification: { title: String(titolo).slice(0, 120), body: String(testo).slice(0, 400), image: img || LOGO_URL },
+        payload: JSON.stringify({ message: { token: d.token, notification: { title: String(titolo).slice(0, 120), body: String(testo).slice(0, 400) },
           data: { url: String(url || APP_URL) }, android: { priority: 'HIGH', notification: { icon: 'ic_stat_rur', color: '#E3262F' } } } }) };
     }));
     risp.forEach(function (r, k) {
