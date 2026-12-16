@@ -26,10 +26,7 @@ grep -q 'com.instagram.android' app/src/main/AndroidManifest.xml || \
   sed -i 's#</manifest>#    <queries>\n        <package android:name="com.instagram.android" />\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <category android:name="android.intent.category.BROWSABLE" />\n            <data android:scheme="https" />\n        </intent>\n    </queries>\n</manifest>#' app/src/main/AndroidManifest.xml
 # Firebase: usa la nostra iconcina (ic_stat_rur) e il rosso per le notifiche push, invece del logo a colori (che diventa un quadrato)
 grep -q 'default_notification_icon' app/src/main/AndroidManifest.xml || \
-  sed -i 's#</application>#    <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_rur" />\n    <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/rur_rosso" />\n</application>#' app/src/main/AndroidManifest.xml
-mkdir -p app/src/main/res/values
-grep -q 'rur_rosso' app/src/main/res/values/colors.xml 2>/dev/null || \
-  printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<resources>' '    <color name="rur_rosso">#E3262F</color>' '</resources>' > app/src/main/res/values/rur_colors.xml
+  sed -i 's#</application>#    <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_rur" />\n</application>#' app/src/main/AndroidManifest.xml
 # il FileProvider di Capacitor deve poter condividere la cache
 grep -q 'cache-path' app/src/main/res/xml/file_paths.xml || \
   sed -i 's#</paths>#    <cache-path name="rur_cache" path="." />\n</paths>#' app/src/main/res/xml/file_paths.xml

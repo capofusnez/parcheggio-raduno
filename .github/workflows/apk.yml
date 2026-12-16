@@ -42,7 +42,7 @@ jobs:
         working-directory: build
         run: |
           npx cap init "RevvedUpRebels" it.capofusnez.parcheggioraduno --web-dir=www
-          node -e "const f='capacitor.config.json',c=JSON.parse(require('fs').readFileSync(f));c.plugins=Object.assign(c.plugins||{},{LocalNotifications:{smallIcon:'ic_stat_rur',iconColor:'#E3262F'}});require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
+          node -e "const f='capacitor.config.json',c=JSON.parse(require('fs').readFileSync(f));c.plugins=Object.assign(c.plugins||{},{LocalNotifications:{smallIcon:'ic_stat_rur'}});require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
           npx cap add android
           npx cap sync android
 
