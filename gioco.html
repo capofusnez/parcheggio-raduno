@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<!-- © 2026 Capofusnez Lab per Revved Up Rebels. Tutti i diritti riservati. Vedi il file LICENSE. -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<script src="access.js"></script>
+<script src="i18n-dati.js"></script>
+<script src="i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b0b0d">
+<title>Revved Up Rebels · Car Runner</title>
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#121214;--ink:#f3efe9;--mut:#a7a3a0;--line:#34333a;--red:#e3262f;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0b0d;color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif;touch-action:none}
+.backbtn{position:fixed;top:calc(10px + env(safe-area-inset-top));left:max(3vw,10px);z-index:20;display:inline-flex;align-items:center;gap:4px;background:#000a;border:1px solid var(--line);color:var(--ink);text-decoration:none;border-radius:12px;padding:8px 12px;font:800 16px 'Barlow Condensed',sans-serif}
+#wrap{position:fixed;inset:0;display:grid;place-items:center}
+canvas{display:block;background:#15151a;width:100%;height:100%}
+#hud{position:fixed;top:calc(12px + env(safe-area-inset-top));right:max(3vw,10px);z-index:15;text-align:right;text-shadow:0 2px 6px #000}
+#hud .sc{font:800 40px 'Barlow Condensed',sans-serif;line-height:.9}
+#hud .rec{font:700 14px Barlow,sans-serif;color:var(--mut)}
+#ov{position:fixed;inset:0;z-index:18;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:rgba(10,10,12,.82);backdrop-filter:blur(2px)}
+#ov[hidden]{display:none}
+#ov h1{font:800 44px 'Barlow Condensed',sans-serif;margin:0;color:var(--red)}
+#ov .big{font:800 72px 'Barlow Condensed',sans-serif;margin:0}
+#ov p{color:var(--mut);max-width:300px;margin:0}
+#ov .nr{color:#ffd977;font:800 20px 'Barlow Condensed',sans-serif}
+#play{border:0;background:var(--red);color:#fff;border-radius:16px;padding:14px 34px;font:800 26px 'Barlow Condensed',sans-serif;cursor:pointer;min-height:56px}
+</style>
+</head>
+<body>
+<a class="backbtn" href="home" data-t-al="nav_eventi_al" aria-label="Torna agli eventi">←<span data-t="nav_eventi"> Eventi</span></a>
+<div id="wrap"><canvas id="cv"></canvas></div>
+<div id="hud"><div class="sc" id="score">0</div><div class="rec"><span data-t="gio_record">Record</span> <b id="rec">0</b></div></div>
+<div id="ov">
+  <h1 id="ovT" data-t="gio_name">🎮 Car Runner</h1>
+  <div class="big" id="ovBig" hidden>0</div>
+  <div class="nr" id="ovNew" hidden data-t="gio_new">Nuovo record!</div>
+  <p id="ovP" data-t="gio_how">Tocca a destra o a sinistra per spostarti ed evita le auto. Più vai avanti, più va veloce.</p>
+  <button id="play" data-t="gio_play">Gioca</button>
+</div>
+<script>
+const T=(k,v)=>window.RURLang?RURLang.t(k,v):k;
+const cv=document.getElementById('cv'), x=cv.getContext('2d');
+const REC='rur-gioco-record';
+let W=0,H=0,dpr=Math.min(devicePixelRatio||1,2.5);
+function resize(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';x.setTransform(dpr,0,0,dpr,0,0);}
+addEventListener('resize',resize);resize();
+let record=+(localStorage.getItem(REC)||0);document.getElementById('rec').textContent=record;
+
+const LANES=3;
+let state='menu',lane=1,targetLane=1,laneX=0,obs=[],t=0,speed=0,score=0,spawnT=0,dashY=0;
+const player={w:0,h:0,x:0,y:0};
+function laneCenter(i){const road=roadRect();return road.x+road.w*(i+0.5)/LANES;}
+function roadRect(){const w=Math.min(W*0.82,460);return {x:(W-w)/2,w,y:0,h:H};}
+
+function reset(){lane=1;targetLane=1;obs=[];t=0;score=0;speed=H*0.55;spawnT=0;dashY=0;
+  const road=roadRect();player.w=road.w/LANES*0.56;player.h=player.w*1.7;player.y=H-player.h-Math.max(40,H*0.11);player.x=laneCenter(1);laneX=player.x;}
+
+function start(){reset();state='play';document.getElementById('ov').hidden=true;}
+function gameOver(){state='over';
+  const sc=Math.floor(score),nr=sc>record;if(nr){record=sc;localStorage.setItem(REC,record);document.getElementById('rec').textContent=record;}
+  const ov=document.getElementById('ov');ov.hidden=false;
+  document.getElementById('ovT').textContent=T('gio_over');
+  const big=document.getElementById('ovBig');big.hidden=false;big.textContent=sc;
+  document.getElementById('ovNew').hidden=!nr;
+  document.getElementById('ovP').textContent=T('gio_howshort');
+  document.getElementById('play').textContent=T('gio_retry');}
+
+function move(dir){if(state!=='play')return;targetLane=Math.max(0,Math.min(LANES-1,targetLane+dir));}
+addEventListener('pointerdown',e=>{if(state!=='play')return;if(e.clientX< W/2)move(-1);else move(1);},{passive:true});
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')move(-1);else if(e.key==='ArrowRight')move(1);else if((e.key===' '||e.key==='Enter')&&state!=='play')start();});
+document.getElementById('play').onclick=start;
+
+function carShape(cx,cy,w,h,body,glass){x.save();x.translate(cx,cy);
+  rr(-w/2,-h/2,w,h,w*0.22,body);
+  x.fillStyle=glass;rr(-w*0.32,-h*0.34,w*0.64,h*0.22,4,glass,true);rr(-w*0.32,h*0.10,w*0.64,h*0.20,4,glass,true);
+  x.fillStyle='rgba(0,0,0,.35)';rr(-w*0.5,-h*0.5,w*0.12,h,3,'rgba(0,0,0,.25)',true);rr(w*0.38,-h*0.5,w*0.12,h,3,'rgba(0,0,0,.25)',true);
+  x.restore();}
+function rr(px,py,w,h,r,col,fillOnly){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath();if(col){x.fillStyle=col;}x.fill();}
+
+let last=0;
+function frame(ts){const dt=Math.min(0.05,(ts-last)/1000||0);last=ts;
+  if(state==='play'){t+=dt;speed=H*0.55+Math.min(H*1.5,score*2.2);score+=dt*speed/18;
+    laneX+=(laneCenter(targetLane)-laneX)*Math.min(1,dt*12);player.x=laneX;
+    spawnT-=dt;const gap=Math.max(0.5,0.95-score/1400);
+    if(spawnT<=0){spawnT=gap;const ln=Math.floor(Math.random()*LANES);obs.push({lane:ln,y:-player.h,col:['#2f7bf2','#f0a500','#8e44ad','#16a085','#ddd'][Math.floor(Math.random()*5)]});}
+    for(const o of obs)o.y+=speed*dt;
+    obs=obs.filter(o=>o.y<H+player.h);
+    for(const o of obs){if(o.lane===targetLane||o.lane===Math.round((laneX-roadRect().x)/(roadRect().w/LANES)-0.5)){
+      const oy=o.y,py=player.y;if(oy+player.h*0.9>py&&oy<py+player.h*0.9){const ox=laneCenter(o.lane);if(Math.abs(ox-player.x)<player.w*0.7){gameOver();break;}}}}
+    document.getElementById('score').textContent=Math.floor(score);
+    dashY=(dashY+speed*dt)% (H*0.18);
+  }
+  draw();requestAnimationFrame(frame);}
+
+function draw(){const road=roadRect();
+  x.clearRect(0,0,W,H);
+  x.fillStyle='#15151a';x.fillRect(0,0,W,H);
+  x.fillStyle='#232329';x.fillRect(road.x,0,road.w,H);
+  x.fillStyle='#3a3a42';x.fillRect(road.x-6,0,6,H);x.fillRect(road.x+road.w,0,6,H);
+  x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=4;x.setLineDash([H*0.09,H*0.09]);x.lineDashOffset=-dashY;
+  for(let i=1;i<LANES;i++){const lx=road.x+road.w*i/LANES;x.beginPath();x.moveTo(lx,0);x.lineTo(lx,H);x.stroke();}
+  x.setLineDash([]);
+  for(const o of obs)carShape(laneCenter(o.lane),o.y+player.h/2,player.w,player.h,o.col,'#0b0b0d');
+  if(state!=='menu')carShape(player.x,player.y+player.h/2,player.w,player.h,'#e3262f','#ffd1d3');
+}
+requestAnimationFrame(frame);
+</script>
+<script src="versione.js"></script>
+</body>
+</html>

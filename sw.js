@@ -1,7 +1,7 @@
 /* © 2026 Capofusnez Lab per Revved Up Rebels. Tutti i diritti riservati. Vedi il file LICENSE. */
 // Tiene l'app disponibile anche con poca rete. I dati del foglio non passano mai da qui.
-const CACHE = 'parcheggio-v111';
-const FILES = ['./', 'index.html', 'versione.js', 'iscrizione.html', 'home.html', 'gara.html', 'foto.html', 'regolamento.html', 'notifiche.js', 'demo.js', 'card.js', 'access.js', 'i18n.js', 'i18n-dati.js', 'installa.js', 'deeplink.js', 'xmas.js', 'eggs.js', 'privacy.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo-rur.png', 'logo-xmas.png', 'logo-carnevale.png', 'logo-pasqua.png', 'locandina.jpg'];
+const CACHE = 'parcheggio-v112';
+const FILES = ['./', 'index.html', 'versione.js', 'iscrizione.html', 'home.html', 'gara.html', 'foto.html', 'regolamento.html', 'gioco.html', 'mappa.html', 'notifiche.js', 'demo.js', 'card.js', 'access.js', 'i18n.js', 'i18n-dati.js', 'installa.js', 'deeplink.js', 'xmas.js', 'eggs.js', 'privacy.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo-rur.png', 'logo-xmas.png', 'logo-carnevale.png', 'logo-pasqua.png', 'locandina.jpg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

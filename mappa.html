@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<!-- © 2026 Capofusnez Lab per Revved Up Rebels. Tutti i diritti riservati. Vedi il file LICENSE. -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<script src="access.js"></script>
+<script src="i18n-dati.js"></script>
+<script src="i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d">
+<title>Revved Up Rebels · I tuoi giri</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#121214;--card:#1f1f23;--ink:#f3efe9;--mut:#a7a3a0;--line:#34333a;--red:#e3262f;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif;overflow:hidden}
+.backbtn{position:fixed;top:calc(10px + env(safe-area-inset-top));left:max(3vw,10px);z-index:1200;display:inline-flex;align-items:center;gap:4px;background:#000c;border:1px solid var(--line);color:var(--ink);text-decoration:none;border-radius:12px;padding:8px 12px;font:800 16px 'Barlow Condensed',sans-serif}
+#map{position:fixed;inset:0;bottom:170px;background:#15151a}
+.leaflet-container{background:#15151a;font-family:Barlow,sans-serif}
+#panel{position:fixed;left:0;right:0;bottom:0;z-index:1100;background:#0b0b0dF2;background:rgba(11,11,13,.96);border-top:1px solid var(--line);padding:12px max(3vw,12px) calc(12px + env(safe-area-inset-bottom))}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.stat b{display:block;font:800 26px 'Barlow Condensed',sans-serif;line-height:1}
+.stat span{font:700 11px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.pbtns{display:flex;gap:8px}
+#go{flex:1;border:0;border-radius:14px;background:var(--red);color:#fff;font:800 22px 'Barlow Condensed',sans-serif;min-height:56px;cursor:pointer}
+#go.rec{background:#1f9d55}
+#listBtn{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;min-height:56px;padding:0 16px;font:800 20px 'Barlow Condensed',sans-serif;cursor:pointer}
+.note{color:var(--mut);font-size:12px;text-align:center;margin-top:8px}
+#sheet{position:fixed;inset:0;z-index:1300;background:rgba(10,10,12,.6);display:none;align-items:flex-end}
+#sheet.on{display:flex}
+#sheetIn{background:var(--bg);width:100%;max-height:82vh;border-radius:20px 20px 0 0;border-top:1px solid var(--line);padding:16px max(3vw,14px) calc(20px + env(safe-area-inset-bottom));overflow:auto}
+#sheetIn h2{font:800 28px 'Barlow Condensed',sans-serif;margin:0 0 2px}
+.tot{color:var(--mut);margin-bottom:12px}
+.giro{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.giro .d{font:800 20px 'Barlow Condensed',sans-serif}
+.giro .m{color:var(--mut);font-size:13px}
+.giro .km{font:800 24px 'Barlow Condensed',sans-serif;color:#ffd977;text-align:right}
+.giro .act{grid-column:1/-1;display:flex;gap:8px;margin-top:8px}
+.giro .act button{flex:1;min-height:42px;border-radius:10px;border:1px solid var(--line);background:#0b0b0d;color:var(--ink);font:800 15px 'Barlow Condensed',sans-serif;cursor:pointer}
+.giro .act button.del{color:#ff7a7a}
+.empty{color:var(--mut);text-align:center;padding:24px}
+.close{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:800 18px 'Barlow Condensed',sans-serif;margin-top:4px;cursor:pointer}
+</style>
+</head>
+<body>
+<a class="backbtn" href="home" data-t-al="nav_eventi_al" aria-label="Torna agli eventi">←<span data-t="nav_eventi"> Eventi</span></a>
+<div id="map"></div>
+<div id="panel">
+  <div class="stats">
+    <div class="stat"><b id="sKm">0.0</b><span data-t="mp_km">km</span></div>
+    <div class="stat"><b id="sDur">0:00</b><span data-t="mp_dur">Durata</span></div>
+    <div class="stat"><b id="sSpd">0</b><span data-t="mp_speed">km/h</span></div>
+  </div>
+  <div class="pbtns"><button id="go" data-t="mp_start">▶ Avvia</button><button id="listBtn" data-t="mp_mine">I tuoi giri</button></div>
+  <div class="note" id="note" data-t="mp_note">A schermo spento o app chiusa il conteggio si ferma.</div>
+</div>
+<div id="sheet"><div id="sheetIn">
+  <h2 data-t="mp_mine">I tuoi giri</h2>
+  <div class="tot"><span data-t="mp_tot">Totale</span>: <b id="tot">0.0</b> km</div>
+  <div id="giri"></div>
+  <button class="close" id="sheetClose" data-t="mp_close">Chiudi</button>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const T=(k,v)=>window.RURLang?RURLang.t(k,v):k;
+const $=id=>document.getElementById(id);
+const KEY='rur-giri';
+const map=L.map('map',{zoomControl:false,attributionControl:true}).setView([45.86,12.72],13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+L.control.zoom({position:'bottomright'}).addTo(map);
+
+let rec=false,watch=null,wake=null,pts=[],line=null,here=null,km=0,vmax=0,t0=0,durTimer=null,viewLine=null;
+function fmtDur(s){s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(ss).padStart(2,'0');}
+function hav(a,b){const R=6371000,toR=d=>d*Math.PI/180;const dLat=toR(b[0]-a[0]),dLon=toR(b[1]-a[1]);const s=Math.sin(dLat/2)**2+Math.cos(toR(a[0]))*Math.cos(toR(b[0]))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(s));}
+
+function setStats(){$('sKm').textContent=(km/1000).toFixed(2);$('sSpd').textContent=Math.round(($('sSpd').dataset.v||0));}
+function tick(){$('sDur').textContent=fmtDur((Date.now()-t0)/1000);}
+
+function start(){
+  if(!navigator.geolocation){alert(T('mp_nogps'));return;}
+  rec=true;pts=[];km=0;vmax=0;t0=Date.now();
+  if(viewLine){map.removeLayer(viewLine);viewLine=null;}
+  if(line)map.removeLayer(line);line=L.polyline([],{color:'#e3262f',weight:5}).addTo(map);
+  $('go').textContent=T('mp_stop');$('go').classList.add('rec');
+  durTimer=setInterval(tick,500);
+  try{if('wakeLock'in navigator)navigator.wakeLock.request('screen').then(w=>wake=w).catch(()=>{});}catch(e){}
+  watch=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:1000,timeout:15000});
+}
+function onPos(p){
+  const c=p.coords,ll=[c.latitude,c.longitude];
+  if(!here){here=L.circleMarker(ll,{radius:8,color:'#fff',weight:2,fillColor:'#e3262f',fillOpacity:1}).addTo(map);}else here.setLatLng(ll);
+  if(!rec){map.setView(ll,16);return;}
+  if(c.accuracy&&c.accuracy>40)return;
+  const last=pts[pts.length-1];
+  if(last){const d=hav(last,ll);if(d<3)return;km+=d;}
+  pts.push(ll);line.addLatLng(ll);map.setView(ll,map.getZoom()<15?16:map.getZoom());
+  let v=c.speed!=null&&c.speed>=0?c.speed*3.6:0;if(v>vmax)vmax=v;$('sSpd').dataset.v=v;setStats();
+}
+function onErr(e){if(rec&&e.code===1){alert(T('mp_perm'));stop(true);}}
+function stop(cancel){
+  rec=false;if(watch!=null){navigator.geolocation.clearWatch(watch);watch=null;}
+  clearInterval(durTimer);if(wake){try{wake.release();}catch(e){}wake=null;}
+  $('go').textContent=T('mp_start');$('go').classList.remove('rec');
+  const sec=(Date.now()-t0)/1000;
+  if(!cancel&&km>30&&pts.length>1){
+    const g=loadGiri();g.unshift({id:Date.now(),data:new Date().toISOString(),km:Math.round(km),sec:Math.round(sec),vmax:Math.round(vmax),pts});
+    localStorage.setItem(KEY,JSON.stringify(g.slice(0,100)));
+    toast(T('mp_saved',{km:(km/1000).toFixed(2)}));
+  }
+  km=0;$('sKm').textContent='0.00';$('sDur').textContent='0:00';$('sSpd').textContent='0';$('sSpd').dataset.v=0;
+}
+function loadGiri(){try{return JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){return[];}}
+$('go').onclick=()=>rec?stop(false):start();
+
+// elenco giri
+function dataBreve(iso){const d=new Date(iso);return d.toLocaleDateString(window.RURLang?RURLang.locale:'it-IT',{day:'numeric',month:'short',year:'numeric'})+' · '+d.toLocaleTimeString(window.RURLang?RURLang.locale:'it-IT',{hour:'2-digit',minute:'2-digit'});}
+function renderGiri(){const g=loadGiri();const box=$('giri');
+  $('tot').textContent=(g.reduce((s,x)=>s+(x.km||0),0)/1000).toFixed(1);
+  if(!g.length){box.innerHTML='<div class="empty">'+T('mp_empty')+'</div>';return;}
+  box.innerHTML=g.map(x=>`<div class="giro" data-id="${x.id}">
+    <div><div class="d">${dataBreve(x.data)}</div><div class="m">${fmtDur(x.sec)} · ${T('mp_vmax')} ${x.vmax} km/h</div></div>
+    <div class="km">${(x.km/1000).toFixed(2)}<small style="font-size:13px"> km</small></div>
+    <div class="act"><button data-v="${x.id}">${T('mp_view')}</button><button class="del" data-d="${x.id}">${T('mp_del')}</button></div></div>`).join('');
+}
+$('giri').onclick=e=>{const v=e.target.closest('[data-v]'),d=e.target.closest('[data-d]');
+  if(v){const g=loadGiri().find(z=>z.id==v.dataset.v);if(g)mostra(g);}
+  if(d){const g=loadGiri().filter(z=>z.id!=d.dataset.d);localStorage.setItem(KEY,JSON.stringify(g));renderGiri();}
+};
+function mostra(g){closeSheet();if(viewLine)map.removeLayer(viewLine);if(line){map.removeLayer(line);line=null;}
+  viewLine=L.polyline(g.pts,{color:'#e3262f',weight:5}).addTo(map);map.fitBounds(viewLine.getBounds(),{padding:[40,40]});}
+$('listBtn').onclick=()=>{renderGiri();$('sheet').classList.add('on');};
+function closeSheet(){$('sheet').classList.remove('on');}
+$('sheetClose').onclick=closeSheet;
+$('sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet();};
+
+// toast minimale
+let toastT;function toast(m){let el=$('_toast');if(!el){el=document.createElement('div');el.id='_toast';el.style.cssText='position:fixed;left:50%;bottom:190px;transform:translateX(-50%);z-index:1500;background:#1f9d55;color:#fff;padding:10px 16px;border-radius:12px;font:800 16px Barlow,sans-serif;box-shadow:0 6px 20px #0008';document.body.appendChild(el);}el.textContent=m;el.style.opacity='1';clearTimeout(toastT);toastT=setTimeout(()=>el.style.opacity='0',2600);}
+
+// posizione iniziale (senza registrare)
+if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];map.setView(ll,15);here=L.circleMarker(ll,{radius:8,color:'#fff',weight:2,fillColor:'#e3262f',fillOpacity:1}).addTo(map);},()=>{},{enableHighAccuracy:true,timeout:8000});
+setTimeout(()=>map.invalidateSize(),200);
+</script>
+<script src="versione.js"></script>
+</body>
+</html>
