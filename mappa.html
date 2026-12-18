@@ -151,7 +151,7 @@ function stop(cancel){
   km=0;$('sKm').textContent='0.00';$('sDur').textContent='0:00';$('sSpd').textContent='0';$('sSpd').dataset.v=0;
 }
 function loadGiri(){try{return JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){return[];}}
-$('go').onclick=()=>rec?stop(false):start();
+$('go').onclick=()=>{if(rec){stop(false);}else{start();if(dest)startNav();}};
 
 // elenco giri
 function dataBreve(iso){const d=new Date(iso);return d.toLocaleDateString(window.RURLang?RURLang.locale:'it-IT',{day:'numeric',month:'short',year:'numeric'})+' · '+d.toLocaleTimeString(window.RURLang?RURLang.locale:'it-IT',{hour:'2-digit',minute:'2-digit'});}
