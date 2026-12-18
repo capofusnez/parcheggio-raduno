@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<!-- © 2026 Capofusnez Lab per Revved Up Rebels. Tutti i diritti riservati. Vedi il file LICENSE. -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<script src="access.js"></script>
+<script src="i18n-dati.js"></script>
+<script src="i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d">
+<title>Revved Up Rebels · Classifica km</title>
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#121214;--card:#1f1f23;--ink:#f3efe9;--mut:#a7a3a0;--line:#34333a;--red:#e3262f;--gold:#ffd977;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;min-height:100vh}
+.backbtn{position:fixed;top:calc(10px + env(safe-area-inset-top));left:max(3vw,10px);z-index:20;display:inline-flex;align-items:center;gap:4px;background:#000a;border:1px solid var(--line);color:var(--ink);text-decoration:none;border-radius:12px;padding:8px 12px;font:800 16px 'Barlow Condensed',sans-serif}
+header{background:#0b0b0d;padding:calc(54px + env(safe-area-inset-top)) 16px 20px;text-align:center;position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:repeating-linear-gradient(90deg,var(--red) 0 40px,transparent 40px 62px)}
+h1{font-family:"Barlow Condensed",sans-serif;font-size:38px;font-weight:800;margin:0}
+main{max-width:620px;margin:0 auto;padding:16px max(4vw,14px) calc(40px + env(safe-area-inset-bottom))}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.tabs button{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 18px 'Barlow Condensed',sans-serif;cursor:pointer}
+.tabs button.on{background:var(--red);border-color:var(--red);color:#fff}
+.row{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px}
+.row .pos{font:800 22px 'Barlow Condensed',sans-serif;color:var(--mut);text-align:center}
+.row.p1 .pos{color:#ffd700}.row.p2 .pos{color:#c0c7cf}.row.p3 .pos{color:#cd7f32}
+.row.me{border-color:var(--red)}
+.row .nm{font:700 16px Barlow,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .km{font:800 22px 'Barlow Condensed',sans-serif;color:var(--gold)}.row .km small{font-size:13px;color:var(--mut)}
+.mebox{background:var(--card);border:1px solid var(--red);border-radius:14px;padding:12px 14px;margin-bottom:14px;display:flex;align-items:center;gap:12px}
+.mebox .mk{font:800 26px 'Barlow Condensed',sans-serif;color:var(--gold)}
+.mebox .ml{flex:1;font-size:14px;color:var(--mut)}
+.mebox .ml b{color:var(--ink);font-size:16px;display:block}
+.mebox .out{border:1px solid var(--line);background:#0b0b0d;color:var(--mut);border-radius:10px;min-height:38px;padding:0 12px;font:700 14px Barlow,sans-serif;cursor:pointer}
+.login{background:var(--card);border:2px solid var(--red);border-radius:16px;padding:16px;text-align:center;margin-bottom:14px}
+.login b{display:block;font:800 22px 'Barlow Condensed',sans-serif;margin-bottom:4px}
+.login span{color:var(--mut);font-size:14px;display:block;margin-bottom:12px}
+.login .glog{min-height:48px;border-radius:99px;border:0;background:#fff;color:#111;font:700 16px Barlow,sans-serif;padding:0 20px;cursor:pointer}
+#gBox{display:flex;justify-content:center}
+.msg{color:var(--mut);text-align:center;padding:22px}
+</style>
+</head>
+<body>
+<a class="backbtn" href="extra" data-t-al="nav_eventi_al" aria-label="Indietro">←<span data-t="nav_eventi"> Eventi</span></a>
+<header><h1 data-t="cl_title">🏆 Classifica km</h1></header>
+<main>
+  <div id="meWrap"></div>
+  <div class="tabs"><button id="tTot" class="on" data-t="cl_tot">Totale</button><button id="tMese" data-t="cl_mese">Mese</button></div>
+  <div id="list"><div class="msg" data-t="cl_load">Carico…</div></div>
+</main>
+<script src="rurlog.js"></script>
+<script>
+const T=(k,v)=>window.RURLang?RURLang.t(k,v):k;
+const $=id=>document.getElementById(id);
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+let DATA=null,tab='tot';
+function medaglia(i){return i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1);}
+function render(){
+  const g=RURG.get();
+  // box utente / login
+  const mw=$('meWrap');
+  if(g&&g.email){
+    const mt=DATA?DATA.mioT:0,mm=DATA?DATA.mioM:0;
+    mw.innerHTML='<div class="mebox"><span class="mk">'+ (tab==='tot'?mt:mm).toFixed(1) +'<small> km</small></span><div class="ml">'+T('cl_me')+'<b>'+esc(g.nome||g.email)+'</b></div><button class="out" id="gEsci">'+T('cl_logout')+'</button></div>';
+    $('gEsci').onclick=()=>{RURG.esci();carica();};
+  } else {
+    mw.innerHTML='<div class="login"><b>'+T('cl_login_t')+'</b><span>'+T('cl_login_x')+'</span><div id="gBox"></div></div>';
+    RURG.render($('gBox'),()=>carica());
+  }
+  // lista
+  if(!DATA){$('list').innerHTML='<div class="msg">'+T('cl_fail')+'</div>';return;}
+  const arr=tab==='tot'?DATA.tot:DATA.mese;
+  if(!arr||!arr.length){$('list').innerHTML='<div class="msg">'+T('cl_empty')+'</div>';return;}
+  const mine=(g&&g.nome)||'';
+  $('list').innerHTML=arr.map((r,i)=>'<div class="row p'+(i+1)+(r.n===mine?' me':'')+'"><div class="pos">'+medaglia(i)+'</div><div class="nm">'+esc(r.n)+'</div><div class="km">'+r.km.toFixed(1)+'<small> km</small></div></div>').join('');
+}
+async function carica(){
+  const j=await RURG.top();
+  DATA=j&&j.ok?j:null;render();
+}
+$('tTot').onclick=()=>{tab='tot';$('tTot').classList.add('on');$('tMese').classList.remove('on');render();};
+$('tMese').onclick=()=>{tab='mese';$('tMese').classList.add('on');$('tTot').classList.remove('on');render();};
+render();carica();
+</script>
+<script src="versione.js"></script>
+</body>
+</html>

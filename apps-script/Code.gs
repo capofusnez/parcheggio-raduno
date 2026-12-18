@@ -149,6 +149,8 @@ function gestisci_(p) {
     if (p.a === 'token') return salvaToken_(p);
     if (p.a === 'google') return accessoGoogle_(p);
     if (p.a === 'entraCodice') return entraCodice_(p);
+    if (p.a === 'kmAdd') return kmAdd_(p);
+    if (p.a === 'kmTop') return kmTop_(p);
     // pagina pubblica "home": elenco degli eventi non archiviati con il loro link di iscrizione
     if (p.a === 'pubblici') {
       var tt = eventi_();
@@ -1958,4 +1960,51 @@ function accessoGoogle_(p) {
     else sh.getRange(riga, 5).setValue(new Date());
     return { ok: true, email: email, nome: nome, nomeProprio: String(t.given_name || ''), cognome: String(t.family_name || ''), foto: String(t.picture || ''), dev: princ || dev };
   } finally { lock.releaseLock(); }
+}
+
+/* ---------- classifica km (login Google) ---------- */
+var KM_SECRET = 'RUR-km-2026';
+function firmaKm_(str) { str = String(str); var h = 5381; for (var i = 0; i < str.length; i++) h = (h * 33 + str.charCodeAt(i)) % 2147483647; return h.toString(36); }
+function foglioClassKm_() {
+  var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName('Classifica km');
+  if (!sh) { sh = ss.insertSheet('Classifica km'); sh.getRange(1, 1, 1, 6).setValues([['Email', 'Nome', 'Km tot (m)', 'Km mese (m)', 'Mese', 'Ultimo']]).setFontWeight('bold'); sh.hideSheet(); }
+  return sh;
+}
+function emailInAccount_(email) {
+  var sh = foglioAccount_(), last = sh.getLastRow(); if (last < 2) return false;
+  return sh.getRange(2, 1, last - 1, 1).getValues().some(function (x) { return String(x[0]).toLowerCase() === email; });
+}
+function kmAdd_(p) {
+  var email = String(p.gmail || '').toLowerCase(), nome = String(p.nome || '').slice(0, 40), m = Math.round(+p.m || 0), sec = Math.round(+p.sec || 0), f = String(p.f || '');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, errore: 'login' };
+  if (firmaKm_(email + '|' + m + '|' + sec + '|' + KM_SECRET) !== f) return { ok: false, errore: 'firma' };
+  if (m <= 0 || m > 1500000 || sec < 30) return { ok: false, errore: 'valori' };
+  if ((m / sec) * 3.6 > 220) return { ok: false, errore: 'veloce' };
+  if (!emailInAccount_(email)) return { ok: false, errore: 'login' };
+  var lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    var sh = foglioClassKm_(), last = sh.getLastRow(), riga = -1, v = null;
+    if (last >= 2) { sh.getRange(2, 1, last - 1, 6).getValues().some(function (x, i) { if (String(x[0]).toLowerCase() === email) { riga = i + 2; v = x; return true; } return false; }); }
+    var now = new Date(), mese = Utilities.formatDate(now, Session.getScriptTimeZone(), 'yyyy-MM');
+    if (riga < 0) { sh.appendRow([email, nome, m, m, mese, now]); }
+    else {
+      var ult = v[5] ? new Date(v[5]).getTime() : 0; if (now.getTime() - ult < 12000) return { ok: true, ignorato: 1 };
+      var tot = (+v[2] || 0) + m, mm = (String(v[4]) === mese ? (+v[3] || 0) : 0) + m;
+      sh.getRange(riga, 2, 1, 5).setValues([[nome || v[1], tot, mm, mese, now]]);
+    }
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+function kmTop_(p) {
+  var email = String(p.gmail || '').toLowerCase(), sh = foglioClassKm_(), last = sh.getLastRow();
+  var mese = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM');
+  var tot = [], mes = [], mioT = 0, mioM = 0;
+  if (last >= 2) sh.getRange(2, 1, last - 1, 6).getValues().forEach(function (x) {
+    var e = String(x[0]).toLowerCase(), n = String(x[1] || e.split('@')[0]), kt = +x[2] || 0, km = (String(x[4]) === mese ? (+x[3] || 0) : 0);
+    tot.push({ n: n, km: kt }); if (km > 0) mes.push({ n: n, km: km });
+    if (e === email) { mioT = kt; mioM = km; }
+  });
+  tot.sort(function (a, b) { return b.km - a.km; }); mes.sort(function (a, b) { return b.km - a.km; });
+  var f = function (a) { return a.slice(0, 20).map(function (r) { return { n: r.n, km: Math.round(r.km / 100) / 10 }; }); };
+  return { ok: true, tot: f(tot), mese: f(mes), mioT: Math.round(mioT / 100) / 10, mioM: Math.round(mioM / 100) / 10 };
 }

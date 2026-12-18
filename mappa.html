@@ -86,6 +86,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 <div id="sheet"><div id="sheetIn">
   <h2 data-t="mp_mine">I tuoi giri</h2>
   <div class="tot"><span data-t="mp_tot">Totale</span>: <b id="tot">0.0</b> km</div>
+  <a class="close" href="classifica" style="display:block;text-align:center;text-decoration:none;border-color:var(--red);margin:0 0 12px" data-t="cl_btn">🏆 Classifica km</a>
   <div id="giri"></div>
   <button class="close" id="sheetClose" data-t="mp_close">Chiudi</button>
 </div></div>
@@ -101,6 +102,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
   <div class="nrow"><button class="close" id="navRecalc" data-t="nav_recalc">Ricalcola</button><button class="close" id="navClose" data-t="mp_close">Chiudi</button></div>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="rurlog.js"></script>
 <script>
 const T=(k,v)=>window.RURLang?RURLang.t(k,v):k;
 const $=id=>document.getElementById(id);
@@ -151,6 +153,7 @@ function stop(cancel){
     const g=loadGiri();g.unshift({id:Date.now(),data:new Date().toISOString(),km:Math.round(km),sec:Math.round(sec),vmax:Math.round(vmax),pts});
     localStorage.setItem(KEY,JSON.stringify(g.slice(0,100)));
     toast(T('mp_saved',{km:(km/1000).toFixed(2)}));
+    if(window.RURG&&RURG.get())RURG.sendKm(km,sec);
   }
   km=0;$('sKm').textContent='0.00';$('sDur').textContent='0:00';$('sSpd').textContent='0';$('sSpd').dataset.v=0;
 }
