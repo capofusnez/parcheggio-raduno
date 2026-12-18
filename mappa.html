@@ -19,6 +19,21 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .backbtn{position:fixed;top:calc(10px + env(safe-area-inset-top));left:max(3vw,10px);z-index:1200;display:inline-flex;align-items:center;gap:4px;background:#000c;border:1px solid var(--line);color:var(--ink);text-decoration:none;border-radius:12px;padding:8px 12px;font:800 16px 'Barlow Condensed',sans-serif}
 #map{position:fixed;inset:0;bottom:170px;background:#15151a}
 .leaflet-container{background:#15151a;font-family:Barlow,sans-serif}
+#destBar{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px;cursor:pointer;min-height:44px}
+#destBar .pin{font-size:18px;flex:none}
+#destBar .txt{flex:1;font:700 15px Barlow,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#destBar .dkm{font:800 17px 'Barlow Condensed',sans-serif;color:#ffd977;flex:none}
+#destBar .x{border:0;background:#0b0b0d;color:#ff7a7a;border-radius:8px;width:30px;height:30px;font-size:15px;flex:none;cursor:pointer}
+#dsheet{position:fixed;inset:0;z-index:1300;background:rgba(10,10,12,.6);display:none;align-items:flex-end}
+#dsheet.on{display:flex}
+#dsheetIn{background:var(--bg);width:100%;max-height:72vh;border-radius:20px 20px 0 0;border-top:1px solid var(--line);padding:16px max(3vw,14px) calc(20px + env(safe-area-inset-bottom));overflow:auto}
+#dsheetIn h2{font:800 26px 'Barlow Condensed',sans-serif;margin:0 0 10px}
+#dq{width:100%;min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;font:16px Barlow,sans-serif}
+.res{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-top:8px;color:var(--ink);font:600 14px Barlow,sans-serif;cursor:pointer;line-height:1.3}
+.tapbtn{width:100%;min-height:50px;border-radius:12px;border:2px dashed var(--line);background:#0b0b0d;color:var(--ink);font:800 17px 'Barlow Condensed',sans-serif;margin-top:12px;cursor:pointer}
+#armed{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:1250;background:var(--red);color:#fff;padding:9px 16px;border-radius:12px;font:800 15px Barlow,sans-serif;box-shadow:0 4px 14px #0008}
+#armed[hidden]{display:none}
+.leaflet-div-pin{font-size:28px;line-height:1;filter:drop-shadow(0 2px 3px #000)}
 #panel{position:fixed;left:0;right:0;bottom:0;z-index:1100;background:#0b0b0dF2;background:rgba(11,11,13,.96);border-top:1px solid var(--line);padding:12px max(3vw,12px) calc(12px + env(safe-area-inset-bottom))}
 .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
@@ -49,6 +64,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 <a class="backbtn" href="home" data-t-al="nav_eventi_al" aria-label="Torna agli eventi">←<span data-t="nav_eventi"> Eventi</span></a>
 <div id="map"></div>
 <div id="panel">
+  <div id="destBar"></div>
   <div class="stats">
     <div class="stat"><b id="sKm">0.0</b><span data-t="mp_km">km</span></div>
     <div class="stat"><b id="sDur">0:00</b><span data-t="mp_dur">Durata</span></div>
@@ -63,6 +79,14 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
   <div id="giri"></div>
   <button class="close" id="sheetClose" data-t="mp_close">Chiudi</button>
 </div></div>
+<div id="dsheet"><div id="dsheetIn">
+  <h2 data-t="mp_meta">📍 Meta</h2>
+  <input id="dq" data-t-ph="mp_meta_ph" placeholder="Cerca via, locale, città…" enterkeyhint="search" autocomplete="off">
+  <div id="dres"></div>
+  <button class="tapbtn" id="tapSet" data-t="mp_meta_tap">…oppure tocca la mappa</button>
+  <button class="close" id="dClose" data-t="mp_close">Chiudi</button>
+</div></div>
+<div id="armed" hidden data-t="mp_meta_taphint">Tocca il punto d'arrivo</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const T=(k,v)=>window.RURLang?RURLang.t(k,v):k;
@@ -74,6 +98,7 @@ L.control.zoom({position:'bottomright'}).addTo(map);
 
 let rec=false,watch=null,wake=null,pts=[],line=null,here=null,km=0,vmax=0,t0=0,durTimer=null,viewLine=null;
 function fmtDur(s){s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(ss).padStart(2,'0');}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function hav(a,b){const R=6371000,toR=d=>d*Math.PI/180;const dLat=toR(b[0]-a[0]),dLon=toR(b[1]-a[1]);const s=Math.sin(dLat/2)**2+Math.cos(toR(a[0]))*Math.cos(toR(b[0]))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(s));}
 
 function setStats(){$('sKm').textContent=(km/1000).toFixed(2);$('sSpd').textContent=Math.round(($('sSpd').dataset.v||0));}
@@ -92,6 +117,7 @@ function start(){
 function onPos(p){
   const c=p.coords,ll=[c.latitude,c.longitude];
   if(!here){here=L.circleMarker(ll,{radius:8,color:'#fff',weight:2,fillColor:'#e3262f',fillOpacity:1}).addTo(map);}else here.setLatLng(ll);
+  if(dest)updDest();
   if(!rec){map.setView(ll,16);return;}
   if(c.accuracy&&c.accuracy>40)return;
   const last=pts[pts.length-1];
@@ -141,6 +167,36 @@ let toastT;function toast(m){let el=$('_toast');if(!el){el=document.createElemen
 
 // posizione iniziale (senza registrare)
 if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];map.setView(ll,15);here=L.circleMarker(ll,{radius:8,color:'#fff',weight:2,fillColor:'#e3262f',fillOpacity:1}).addTo(map);},()=>{},{enableHighAccuracy:true,timeout:8000});
+// ---- destinazione ----
+let dest=null,destMarker=null,destLine=null,armed=false,searchT;
+function destIcon(){return L.divIcon({className:'',html:'<div class="leaflet-div-pin">📍</div>',iconSize:[28,28],iconAnchor:[14,28]});}
+function updDest(){const bar=$('destBar');
+  if(!dest){bar.innerHTML='<span class="pin">📍</span><span class="txt">'+T('mp_meta_set')+'</span>';if(destLine){map.removeLayer(destLine);destLine=null;}return;}
+  const f=here?here.getLatLng():map.getCenter();const km=hav([f.lat,f.lng],[dest.lat,dest.lng])/1000;
+  bar.innerHTML='<span class="pin">📍</span><span class="txt">'+(dest.name?esc(dest.name):T('mp_meta_point'))+'</span><span class="dkm">'+km.toFixed(1)+' km</span><button class="x" id="destX" aria-label="x">✕</button>';
+  if(destLine)map.removeLayer(destLine);destLine=L.polyline([[f.lat,f.lng],[dest.lat,dest.lng]],{color:'#ffd977',weight:3,dashArray:'6,8'}).addTo(map);}
+function setDest(lat,lng,name){dest={lat,lng,name:name||''};
+  if(destMarker)destMarker.setLatLng([lat,lng]);else destMarker=L.marker([lat,lng],{icon:destIcon()}).addTo(map);
+  updDest();closeD();disarm();if(!rec)map.setView([lat,lng],Math.max(map.getZoom(),14));}
+function clearDest(){dest=null;if(destMarker){map.removeLayer(destMarker);destMarker=null;}if(destLine){map.removeLayer(destLine);destLine=null;}updDest();}
+function openD(){$('dq').value='';$('dres').innerHTML='';$('dsheet').classList.add('on');setTimeout(()=>$('dq').focus(),120);}
+function closeD(){$('dsheet').classList.remove('on');}
+function arm(){armed=true;$('armed').hidden=false;}
+function disarm(){armed=false;$('armed').hidden=true;}
+$('destBar').onclick=e=>{if(e.target.id==='destX'){clearDest();return;}openD();};
+$('dClose').onclick=closeD;$('dsheet').onclick=e=>{if(e.target.id==='dsheet')closeD();};
+$('tapSet').onclick=()=>{closeD();arm();};
+map.on('click',e=>{if(armed)setDest(e.latlng.lat,e.latlng.lng,'');});
+$('dq').oninput=()=>{clearTimeout(searchT);const q=$('dq').value.trim();if(q.length<3){$('dres').innerHTML='';return;}searchT=setTimeout(()=>cerca(q),500);};
+async function cerca(q){$('dres').innerHTML='<div class="res">'+T('mp_meta_wait')+'</div>';
+  try{const lang=window.RURLang?RURLang.code:'it';
+    const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language='+lang+'&q='+encodeURIComponent(q));
+    const j=await r.json();
+    if(!j.length){$('dres').innerHTML='<div class="res">'+T('mp_meta_none')+'</div>';return;}
+    $('dres').innerHTML=j.map(pl=>'<button class="res" data-la="'+pl.lat+'" data-lo="'+pl.lon+'" data-nm="'+esc(pl.display_name).replace(/"/g,'&quot;')+'">'+esc(pl.display_name)+'</button>').join('');
+  }catch(x){$('dres').innerHTML='<div class="res">'+T('mp_meta_none')+'</div>';}}
+$('dres').onclick=e=>{const b=e.target.closest('[data-la]');if(!b)return;setDest(+b.dataset.la,+b.dataset.lo,(b.dataset.nm||'').split(',')[0]);};
+updDest();
 setTimeout(()=>map.invalidateSize(),200);
 </script>
 <script src="versione.js"></script>
