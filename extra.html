@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!-- © 2026 Capofusnez Lab per Revved Up Rebels. Tutti i diritti riservati. Vedi il file LICENSE. -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<script src="access.js"></script>
+<script src="i18n-dati.js"></script>
+<script src="i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d">
+<title>Revved Up Rebels · Extra</title>
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#121214;--card:#1f1f23;--ink:#f3efe9;--mut:#a7a3a0;--line:#34333a;--red:#e3262f;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;min-height:100vh}
+.backbtn{position:fixed;top:calc(10px + env(safe-area-inset-top));left:max(3vw,10px);z-index:20;display:inline-flex;align-items:center;gap:4px;background:#000a;border:1px solid var(--line);color:var(--ink);text-decoration:none;border-radius:12px;padding:8px 12px;font:800 16px 'Barlow Condensed',sans-serif}
+header{background:#0b0b0d;padding:calc(54px + env(safe-area-inset-top)) 16px 22px;text-align:center;position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:repeating-linear-gradient(90deg,var(--red) 0 40px,transparent 40px 62px)}
+h1{font-family:"Barlow Condensed",sans-serif;font-size:40px;font-weight:800;margin:0}
+.sub{color:var(--mut);margin-top:4px}
+main{max-width:620px;margin:0 auto;padding:20px max(4vw,14px) calc(40px + env(safe-area-inset-bottom))}
+.card{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:16px;padding:16px;margin-bottom:14px;color:var(--ink);text-decoration:none}
+.card .ic{font-size:30px;width:44px;text-align:center;flex:none}
+.card b{font:800 23px 'Barlow Condensed',sans-serif;display:block;line-height:1.05}
+.card span{color:var(--mut);font-size:14px}
+.card .go{margin-left:auto;color:var(--red);font:800 26px 'Barlow Condensed',sans-serif}
+.soon{opacity:.6}
+.soon .go{color:var(--mut);font-size:13px;align-self:center}
+.badge{font:800 10px Barlow,sans-serif;background:#2b2b31;color:#ddd;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:middle}
+</style>
+</head>
+<body>
+<a class="backbtn" href="home" data-t-al="nav_eventi_al" aria-label="Torna agli eventi">←<span data-t="nav_eventi"> Eventi</span></a>
+<header>
+  <h1 data-t="ex_title">Extra</h1>
+  <div class="sub" data-t="ex_sub">Giochi e strumenti dei Rebels</div>
+</header>
+<main>
+  <a class="card" href="mappa"><div><b data-t="x_giri">🗺 I tuoi giri</b><span data-t="ex_giri_sub">Conta i km e salva i percorsi</span></div><span class="go">›</span></a>
+  <div class="card soon"><div><b data-t="ex_conv_t">🛰 Convoglio</b><span data-t="ex_conv_sub">Partenza, destinazione e crew in diretta</span></div><span class="go badge" data-t="ex_soon">Presto</span></div>
+</main>
+<script src="versione.js"></script>
+</body>
+</html>
