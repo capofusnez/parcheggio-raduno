@@ -1,6 +1,6 @@
 /* © 2026 Capofusnez Lab per Revved Up Rebels. Tutti i diritti riservati. Vedi il file LICENSE. */
 // Tiene l'app disponibile anche con poca rete. I dati del foglio non passano mai da qui.
-const CACHE = 'parcheggio-v120';
+const CACHE = 'parcheggio-v121';
 const FILES = ['./', 'index.html', 'versione.js', 'iscrizione.html', 'home.html', 'gara.html', 'foto.html', 'regolamento.html', 'gioco.html', 'mappa.html', 'extra.html', 'classifica.html', 'rurlog.js', 'notifiche.js', 'demo.js', 'card.js', 'access.js', 'i18n.js', 'i18n-dati.js', 'installa.js', 'deeplink.js', 'xmas.js', 'eggs.js', 'privacy.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo-rur.png', 'logo-xmas.png', 'logo-carnevale.png', 'logo-pasqua.png', 'locandina.jpg'];
 
 self.addEventListener('install', e => {
@@ -20,7 +20,12 @@ self.addEventListener('fetch', e => {
     // pagine: prima la rete (versione aggiornata), ma se dopo 3 s non risponde usa la copia salvata
     e.respondWith(new Promise(ok => {
       let fatto = false;
-      const copia = () => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('index.html'));
+      const copia = () => caches.match(e.request, { ignoreSearch: true }).then(r => {
+        if (r) return r;
+        const p = u.pathname.replace(/^\/+/, '').replace(/\/+$/, '');
+        if (p && !/\.[a-z0-9]+$/i.test(p)) return caches.match(p + '.html', { ignoreSearch: true }).then(r2 => r2 || caches.match('index.html'));
+        return caches.match('index.html');
+      });
       const t = setTimeout(() => copia().then(r => { if (r && !fatto) { fatto = true; ok(r); } }), 3000);
       fetch(e.request).then(r => { salva(e.request, r); if (!fatto) { fatto = true; clearTimeout(t); ok(r); } })
         .catch(() => { clearTimeout(t); if (!fatto) copia().then(r => { fatto = true; ok(r || Response.error()); }); });

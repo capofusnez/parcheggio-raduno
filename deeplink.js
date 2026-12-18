@@ -4,7 +4,7 @@
   var PKG = 'it.capofusnez.revveduprebels', HOST = 'revveduprebels.pages.dev';
   var C = window.Capacitor, nat = C && C.isNativePlatform && C.isNativePlatform(), A = nat && C.Plugins && C.Plugins.App;
   if (A) {
-    var PAG = { '': 'index.html', 'index': 'index.html', 'home': 'home.html', 'iscrizione': 'iscrizione.html', 'gara': 'gara.html', 'foto': 'foto.html', 'regolamento': 'regolamento.html', 'privacy': 'privacy.html' };
+    var PAG = { '': 'index.html', 'index': 'index.html', 'home': 'home.html', 'iscrizione': 'iscrizione.html', 'gara': 'gara.html', 'foto': 'foto.html', 'regolamento': 'regolamento.html', 'privacy': 'privacy.html', 'extra': 'extra.html', 'gioco': 'gioco.html', 'mappa': 'mappa.html', 'classifica': 'classifica.html' };
     var apri = function (url) {
       try {
         var u = new URL(url); if (u.hostname !== HOST) return;
