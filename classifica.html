@@ -33,6 +33,7 @@ main{max-width:620px;margin:0 auto;padding:16px max(4vw,14px) calc(40px + env(sa
 .mebox .mk{font:800 26px 'Barlow Condensed',sans-serif;color:var(--gold)}
 .mebox .ml{flex:1;font-size:14px;color:var(--mut)}
 .mebox .ml b{color:var(--ink);font-size:16px;display:block}
+.mebox .edit{border:0;background:transparent;color:var(--mut);font-size:15px;cursor:pointer;padding:0 2px}
 .mebox .out{border:1px solid var(--line);background:#0b0b0d;color:var(--mut);border-radius:10px;min-height:38px;padding:0 12px;font:700 14px Barlow,sans-serif;cursor:pointer}
 .login{background:var(--card);border:2px solid var(--red);border-radius:16px;padding:16px;text-align:center;margin-bottom:14px}
 .login b{display:block;font:800 22px 'Barlow Condensed',sans-serif;margin-bottom:4px}
@@ -62,9 +63,12 @@ function render(){
   // box utente / login
   const mw=$('meWrap');
   if(g&&g.email){
+    if(!RURG.nick()&&g.nome)RURG.setNick(String(g.nome).split(' ')[0]);
+    const disp=RURG.nomeMostrato();
     const mt=DATA?DATA.mioT:0,mm=DATA?DATA.mioM:0;
-    mw.innerHTML='<div class="mebox"><span class="mk">'+ (tab==='tot'?mt:mm).toFixed(1) +'<small> km</small></span><div class="ml">'+T('cl_me')+'<b>'+esc(g.nome||g.email)+'</b></div><button class="out" id="gEsci">'+T('cl_logout')+'</button></div>';
+    mw.innerHTML='<div class="mebox"><span class="mk">'+ (tab==='tot'?mt:mm).toFixed(1) +'<small> km</small></span><div class="ml">'+T('cl_me')+'<b>'+esc(disp)+' <button class="edit" id="nkEdit" aria-label="✎">✎</button></b></div><button class="out" id="gEsci">'+T('cl_logout')+'</button></div>';
     $('gEsci').onclick=()=>{RURG.esci();carica();};
+    $('nkEdit').onclick=()=>{const v=prompt(T('cl_nick_ask'),RURG.nomeMostrato());if(v!==null){RURG.setNick(v);render();}};
   } else {
     mw.innerHTML='<div class="login"><b>'+T('cl_login_t')+'</b><span>'+T('cl_login_x')+'</span><div id="gBox"></div></div>';
     RURG.render($('gBox'),()=>carica());
@@ -73,7 +77,7 @@ function render(){
   if(!DATA){$('list').innerHTML='<div class="msg">'+T('cl_fail')+'</div>';return;}
   const arr=tab==='tot'?DATA.tot:DATA.mese;
   if(!arr||!arr.length){$('list').innerHTML='<div class="msg">'+T('cl_empty')+'</div>';return;}
-  const mine=(g&&g.nome)||'';
+  const mine=RURG.nomeMostrato();
   $('list').innerHTML=arr.map((r,i)=>'<div class="row p'+(i+1)+(r.n===mine?' me':'')+'"><div class="pos">'+medaglia(i)+'</div><div class="nm">'+esc(r.n)+'</div><div class="km">'+r.km.toFixed(1)+'<small> km</small></div></div>').join('');
 }
 async function carica(){

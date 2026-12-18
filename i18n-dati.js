@@ -2,6 +2,7 @@
 // Traduzioni delle pagine partecipanti. Lo staff resta in italiano.
 window.RUR_T = {
   it: {
+    cl_nick_ask: `Come vuoi apparire in classifica?`,
     cl_title: `🏆 Classifica km`,
     cl_tot: `Totale`,
     cl_mese: `Mese`,
@@ -266,6 +267,7 @@ window.RUR_T = {
     i_ecco_qr:"Ecco il tuo pass con il QR: mostralo all'ingresso.",i_g_apri_ko:'Non riesco ad aprire il browser',
   },
   en: {
+    cl_nick_ask: `How should you appear on the leaderboard?`,
     cl_title: `🏆 Km leaderboard`,
     cl_tot: `Total`,
     cl_mese: `Month`,
@@ -529,6 +531,7 @@ window.RUR_T = {
     i_ecco_qr:"Here's your pass with the QR: show it at the gate.",i_g_apri_ko:"Can't open the browser",
   },
   de: {
+    cl_nick_ask: `Wie willst du in der Rangliste heißen?`,
     cl_title: `🏆 Km-Rangliste`,
     cl_tot: `Gesamt`,
     cl_mese: `Monat`,
@@ -792,6 +795,7 @@ window.RUR_T = {
     i_ecco_qr:'Hier ist dein Pass mit dem QR: zeig ihn am Eingang.',i_g_apri_ko:'Kann den Browser nicht öffnen',
   },
   es: {
+    cl_nick_ask: `¿Cómo quieres aparecer en la clasificación?`,
     cl_title: `🏆 Clasificación km`,
     cl_tot: `Total`,
     cl_mese: `Mes`,

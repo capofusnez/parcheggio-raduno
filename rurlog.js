@@ -3,8 +3,11 @@
 window.RURG = (function () {
   var SRV = 'https://script.google.com/macros/s/AKfycbz-Q4GlKzT-QYmIGru35uSHpVuMGJeiG0xIyWWU_o-a_0ZrF9yahoI6KRzVVliZexwD/exec';
   var CLIENT = '1056161009777-29mmgjitbhm2ip938t479nqs9ijmr806.apps.googleusercontent.com';
-  var SECRET = 'RUR-km-2026', KEY = 'rur-iscr.google';
+  var SECRET = 'RUR-km-2026', KEY = 'rur-iscr.google', NKEY = 'rur-iscr.clnome';
   function get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
+  function nick() { try { return (localStorage.getItem(NKEY) || '').trim(); } catch (e) { return ''; } }
+  function setNick(v) { try { localStorage.setItem(NKEY, String(v || '').trim().slice(0, 24)); } catch (e) {} }
+  function nomeMostrato() { var g = get(); return nick() || (g && g.nome ? String(g.nome).split(' ')[0] : '') || (g && g.email ? g.email.split('@')[0] : ''); }
   function set(g) { try { localStorage.setItem(KEY, JSON.stringify(g)); } catch (e) {} }
   function firma(s) { s = String(s); var h = 5381; for (var i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) % 2147483647; return h.toString(36); }
   async function verifica(idToken) {
@@ -15,7 +18,7 @@ window.RURG = (function () {
     var g = get(); if (!g || !g.email) return { ok: false, errore: 'login' };
     m = Math.round(m); sec = Math.round(sec);
     var f = firma(String(g.email).toLowerCase() + '|' + m + '|' + sec + '|' + SECRET);
-    try { var r = await fetch(SRV + '?' + new URLSearchParams({ a: 'kmAdd', gmail: g.email, nome: g.nome || '', m: m, sec: sec, f: f })); return await r.json(); }
+    try { var r = await fetch(SRV + '?' + new URLSearchParams({ a: 'kmAdd', gmail: g.email, nome: nomeMostrato(), m: m, sec: sec, f: f })); return await r.json(); }
     catch (e) { return { ok: false }; }
   }
   async function top() {
@@ -46,5 +49,5 @@ window.RURG = (function () {
     };
     document.head.appendChild(s);
   }
-  return { get: get, set: set, firma: firma, verifica: verifica, sendKm: sendKm, top: top, esci: esci, render: render };
+  return { get: get, set: set, nick: nick, setNick: setNick, nomeMostrato: nomeMostrato, firma: firma, verifica: verifica, sendKm: sendKm, top: top, esci: esci, render: render };
 })();
