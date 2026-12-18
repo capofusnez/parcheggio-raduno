@@ -10,7 +10,11 @@ sed "s/^package PACCHETTO;/package $PKG;/" ../../android-res/RurInstaPlugin.java
 cat > "$DIR/MainActivity.java" <<JAVA
 package $PKG;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -18,6 +22,10 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(RurInstaPlugin.class);
         super.onCreate(savedInstanceState);
+        // posizione per la mappa Giri / navigazione / km (serve nel WebView)
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, new String[]{ Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION }, 7);
+        }
     }
 }
 JAVA
@@ -27,6 +35,9 @@ grep -q 'com.instagram.android' app/src/main/AndroidManifest.xml || \
 # Firebase: usa la nostra iconcina (ic_stat_rur) e il rosso per le notifiche push, invece del logo a colori (che diventa un quadrato)
 grep -q 'default_notification_icon' app/src/main/AndroidManifest.xml || \
   sed -i 's#</application>#    <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_rur" />\n</application>#' app/src/main/AndroidManifest.xml
+# posizione: serve per la mappa Giri, la navigazione e i km (GPS nel WebView)
+grep -q 'ACCESS_FINE_LOCATION' app/src/main/AndroidManifest.xml || \
+  sed -i 's#<application #<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <application #' app/src/main/AndroidManifest.xml
 # il FileProvider di Capacitor deve poter condividere la cache
 grep -q 'cache-path' app/src/main/res/xml/file_paths.xml || \
   sed -i 's#</paths>#    <cache-path name="rur_cache" path="." />\n</paths>#' app/src/main/res/xml/file_paths.xml
