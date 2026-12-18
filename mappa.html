@@ -34,6 +34,15 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 #armed{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:1250;background:var(--red);color:#fff;padding:9px 16px;border-radius:12px;font:800 15px Barlow,sans-serif;box-shadow:0 4px 14px #0008}
 #armed[hidden]{display:none}
 .leaflet-div-pin{font-size:28px;line-height:1;filter:drop-shadow(0 2px 3px #000)}
+#destBar .nav{border:0;background:#2f7bf2;color:#fff;border-radius:8px;height:30px;padding:0 10px;font:800 14px 'Barlow Condensed',sans-serif;flex:none;cursor:pointer}
+#navSheet{position:fixed;inset:0;z-index:1300;background:rgba(10,10,12,.6);display:none;align-items:flex-end}
+#navSheet.on{display:flex}
+#navIn{background:var(--bg);width:100%;max-height:78vh;border-radius:20px 20px 0 0;border-top:1px solid var(--line);padding:16px max(3vw,14px) calc(16px + env(safe-area-inset-bottom));overflow:auto}
+#navHead{font:800 22px 'Barlow Condensed',sans-serif;color:#9cc2ff;margin-bottom:10px}
+.nstep{display:flex;gap:10px;align-items:baseline;padding:10px 2px;border-bottom:1px solid var(--line)}
+.nstep .ni{flex:1;font:600 15px Barlow,sans-serif}
+.nstep .nd{font:800 15px 'Barlow Condensed',sans-serif;color:var(--mut);flex:none}
+.nrow{display:flex;gap:8px;margin-top:12px}.nrow .close{margin-top:0}
 #panel{position:fixed;left:0;right:0;bottom:0;z-index:1100;background:#0b0b0dF2;background:rgba(11,11,13,.96);border-top:1px solid var(--line);padding:12px max(3vw,12px) calc(12px + env(safe-area-inset-bottom))}
 .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
@@ -87,6 +96,9 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
   <button class="close" id="dClose" data-t="mp_close">Chiudi</button>
 </div></div>
 <div id="armed" hidden data-t="mp_meta_taphint">Tocca il punto d'arrivo</div>
+<div id="navSheet"><div id="navIn"><div id="navHead"></div><div id="navList"></div>
+  <div class="nrow"><button class="close" id="navRecalc" data-t="nav_recalc">Ricalcola</button><button class="close" id="navClose" data-t="mp_close">Chiudi</button></div>
+</div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const T=(k,v)=>window.RURLang?RURLang.t(k,v):k;
@@ -173,17 +185,17 @@ function destIcon(){return L.divIcon({className:'',html:'<div class="leaflet-div
 function updDest(){const bar=$('destBar');
   if(!dest){bar.innerHTML='<span class="pin">📍</span><span class="txt">'+T('mp_meta_set')+'</span>';if(destLine){map.removeLayer(destLine);destLine=null;}return;}
   const f=here?here.getLatLng():map.getCenter();const km=hav([f.lat,f.lng],[dest.lat,dest.lng])/1000;
-  bar.innerHTML='<span class="pin">📍</span><span class="txt">'+(dest.name?esc(dest.name):T('mp_meta_point'))+'</span><span class="dkm">'+km.toFixed(1)+' km</span><button class="x" id="destX" aria-label="x">✕</button>';
+  bar.innerHTML='<span class="pin">📍</span><span class="txt">'+(dest.name?esc(dest.name):T('mp_meta_point'))+'</span><span class="dkm">'+km.toFixed(1)+' km</span><button class="nav" id="navGo">'+T('nav_go')+'</button><button class="x" id="destX" aria-label="x">✕</button>';
   if(destLine)map.removeLayer(destLine);destLine=L.polyline([[f.lat,f.lng],[dest.lat,dest.lng]],{color:'#ffd977',weight:3,dashArray:'6,8'}).addTo(map);}
-function setDest(lat,lng,name){dest={lat,lng,name:name||''};
+function setDest(lat,lng,name){dest={lat,lng,name:name||''};if(navLine){map.removeLayer(navLine);navLine=null;}
   if(destMarker)destMarker.setLatLng([lat,lng]);else destMarker=L.marker([lat,lng],{icon:destIcon()}).addTo(map);
   updDest();closeD();disarm();if(!rec)map.setView([lat,lng],Math.max(map.getZoom(),14));}
-function clearDest(){dest=null;if(destMarker){map.removeLayer(destMarker);destMarker=null;}if(destLine){map.removeLayer(destLine);destLine=null;}updDest();}
+function clearDest(){dest=null;if(destMarker){map.removeLayer(destMarker);destMarker=null;}if(destLine){map.removeLayer(destLine);destLine=null;}if(navLine){map.removeLayer(navLine);navLine=null;}updDest();}
 function openD(){$('dq').value='';$('dres').innerHTML='';$('dsheet').classList.add('on');setTimeout(()=>$('dq').focus(),120);}
 function closeD(){$('dsheet').classList.remove('on');}
 function arm(){armed=true;$('armed').hidden=false;}
 function disarm(){armed=false;$('armed').hidden=true;}
-$('destBar').onclick=e=>{if(e.target.id==='destX'){clearDest();return;}openD();};
+$('destBar').onclick=e=>{if(e.target.id==='destX'){clearDest();return;}if(e.target.id==='navGo'){startNav();return;}openD();};
 $('dClose').onclick=closeD;$('dsheet').onclick=e=>{if(e.target.id==='dsheet')closeD();};
 $('tapSet').onclick=()=>{closeD();arm();};
 map.on('click',e=>{if(armed)setDest(e.latlng.lat,e.latlng.lng,'');});
@@ -196,6 +208,34 @@ async function cerca(q){$('dres').innerHTML='<div class="res">'+T('mp_meta_wait'
     $('dres').innerHTML=j.map(pl=>'<button class="res" data-la="'+pl.lat+'" data-lo="'+pl.lon+'" data-nm="'+esc(pl.display_name).replace(/"/g,'&quot;')+'">'+esc(pl.display_name)+'</button>').join('');
   }catch(x){$('dres').innerHTML='<div class="res">'+T('mp_meta_none')+'</div>';}}
 $('dres').onclick=e=>{const b=e.target.closest('[data-la]');if(!b)return;setDest(+b.dataset.la,+b.dataset.lo,(b.dataset.nm||'').split(',')[0]);};
+// ---- navigazione (OSRM, senza voce) ----
+let navLine=null;
+function mDist(m){return m<1000?Math.round(m)+' m':(m/1000).toFixed(1)+' km';}
+function modP(mod){return {'left':T('nav_left'),'right':T('nav_right'),'slight left':T('nav_sleft'),'slight right':T('nav_sright'),'sharp left':T('nav_hleft'),'sharp right':T('nav_hright'),'straight':T('nav_straight'),'uturn':T('nav_uturn')}[mod]||'';}
+function instr(st){const m=st.maneuver||{},ty=m.type||'',mod=m.modifier||'',road=st.name?esc(st.name):'';let base;
+  if(ty==='depart')base=T('nav_depart');
+  else if(ty==='arrive')return T('nav_arrive');
+  else if(ty==='roundabout'||ty==='rotary'||ty==='roundabout turn'){const b=m.exit?T('nav_round',{n:m.exit}):T('nav_round_cont');return road?b+' '+T('nav_on')+' '+road:b;}
+  else if(ty==='merge'||ty==='on ramp'||ty==='off ramp'||ty==='fork'){base=mod.indexOf('left')>=0?T('nav_keepleft'):mod.indexOf('right')>=0?T('nav_keepright'):T('nav_continue');}
+  else base=modP(mod)||T('nav_continue');
+  return road?base+' '+T('nav_on')+' '+road:base;}
+async function startNav(){if(!dest)return;const f=here?here.getLatLng():map.getCenter();
+  $('navSheet').classList.add('on');$('navHead').textContent=T('nav_calc');$('navList').innerHTML='';
+  try{const u='https://router.project-osrm.org/route/v1/driving/'+f.lng+','+f.lat+';'+dest.lng+','+dest.lat+'?overview=full&geometries=geojson&steps=true';
+    const j=await (await fetch(u)).json();
+    if(j.code!=='Ok'||!j.routes||!j.routes.length){$('navHead').textContent=T('nav_fail');return;}
+    const rt=j.routes[0];
+    if(navLine)map.removeLayer(navLine);
+    navLine=L.polyline(rt.geometry.coordinates.map(c=>[c[1],c[0]]),{color:'#2f7bf2',weight:6,opacity:.85}).addTo(map);
+    if(destLine){map.removeLayer(destLine);destLine=null;}
+    map.fitBounds(navLine.getBounds(),{padding:[50,50]});
+    $('navHead').textContent=mDist(rt.distance)+' · ~'+Math.round(rt.duration/60)+' '+T('nav_min');
+    const steps=[];(rt.legs||[]).forEach(lg=>(lg.steps||[]).forEach(st=>steps.push(st)));
+    $('navList').innerHTML=steps.map(st=>'<div class="nstep"><div class="ni">'+instr(st)+'</div><div class="nd">'+mDist(st.distance||0)+'</div></div>').join('');
+  }catch(x){$('navHead').textContent=T('nav_fail');}}
+$('navClose').onclick=()=>$('navSheet').classList.remove('on');
+$('navRecalc').onclick=startNav;
+$('navSheet').onclick=e=>{if(e.target.id==='navSheet')$('navSheet').classList.remove('on');};
 updDest();
 setTimeout(()=>map.invalidateSize(),200);
 </script>
