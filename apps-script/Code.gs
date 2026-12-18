@@ -1964,6 +1964,7 @@ function accessoGoogle_(p) {
 
 /* ---------- classifica km (login Google) ---------- */
 var KM_SECRET = 'RUR-km-2026';
+function meseStr_(v){ if(v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM'); return String(v).trim(); }
 function firmaKm_(str) { str = String(str); var h = 5381; for (var i = 0; i < str.length; i++) h = (h * 33 + str.charCodeAt(i)) % 2147483647; return h.toString(36); }
 function foglioClassKm_() {
   var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName('Classifica km');
@@ -1989,7 +1990,7 @@ function kmAdd_(p) {
     if (riga < 0) { sh.appendRow([email, nome, m, m, mese, now]); }
     else {
       var ult = v[5] ? new Date(v[5]).getTime() : 0; if (now.getTime() - ult < 12000) return { ok: true, ignorato: 1 };
-      var tot = (+v[2] || 0) + m, mm = (String(v[4]) === mese ? (+v[3] || 0) : 0) + m;
+      var tot = (+v[2] || 0) + m, mm = (meseStr_(v[4]) === mese ? (+v[3] || 0) : 0) + m;
       sh.getRange(riga, 2, 1, 5).setValues([[nome || v[1], tot, mm, mese, now]]);
     }
     return { ok: true };
@@ -2000,7 +2001,7 @@ function kmTop_(p) {
   var mese = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM');
   var tot = [], mes = [], mioT = 0, mioM = 0;
   if (last >= 2) sh.getRange(2, 1, last - 1, 6).getValues().forEach(function (x) {
-    var e = String(x[0]).toLowerCase(), n = String(x[1] || e.split('@')[0]), kt = +x[2] || 0, km = (String(x[4]) === mese ? (+x[3] || 0) : 0);
+    var e = String(x[0]).toLowerCase(), n = String(x[1] || e.split('@')[0]), kt = +x[2] || 0, km = (meseStr_(x[4]) === mese ? (+x[3] || 0) : 0);
     tot.push({ n: n, km: kt }); if (km > 0) mes.push({ n: n, km: km });
     if (e === email) { mioT = kt; mioM = km; }
   });
