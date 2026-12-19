@@ -112,7 +112,14 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,att
 L.control.zoom({position:'bottomright'}).addTo(map);
 
 let rec=false,following=false,watch=null,wake=null,pts=[],line=null,here=null,km=0,vmax=0,t0=0,durTimer=null,viewLine=null;
-function ensureWatch(){if(watch==null&&navigator.geolocation)watch=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:1000,timeout:15000});}
+const NG=(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.Geolocation)?Capacitor.Plugins.Geolocation:null;
+function geoPerm(){return NG?NG.requestPermissions().then(function(r){return !r||r.location!=='denied';}).catch(function(){return true;}):Promise.resolve(true);}
+function stopWatch(){var w=watch;watch=null;if(w==null||w==='pending')return;if(NG){try{NG.clearWatch({id:w});}catch(e){}}else{try{navigator.geolocation.clearWatch(w);}catch(e){}}}
+function ensureWatch(){if(watch!=null)return;watch='pending';
+  if(NG){geoPerm().then(function(ok){if(!ok){watch=null;onErr({code:1});return;}
+    NG.watchPosition({enableHighAccuracy:true,timeout:15000},function(pos,e){if(e){onErr({code:/den|perm/i.test(e&&e.message||'')?1:2,message:e&&e.message});}else onPos(pos);}).then(function(id){if(watch==='pending')watch=id;else{try{NG.clearWatch({id:id});}catch(_){}}}).catch(function(){watch=null;});});}
+  else if(navigator.geolocation){watch=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:1000,timeout:15000});}
+  else{watch=null;onErr({code:2});}}
 function fmtDur(s){s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(ss).padStart(2,'0');}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function hav(a,b){const R=6371000,toR=d=>d*Math.PI/180;const dLat=toR(b[0]-a[0]),dLon=toR(b[1]-a[1]);const s=Math.sin(dLat/2)**2+Math.cos(toR(a[0]))*Math.cos(toR(b[0]))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(s));}
@@ -121,7 +128,7 @@ function setStats(){$('sKm').textContent=(km/1000).toFixed(2);$('sSpd').textCont
 function tick(){$('sDur').textContent=fmtDur((Date.now()-t0)/1000);}
 
 function start(){
-  if(!navigator.geolocation){alert(T('mp_nogps'));return;}
+  if(!NG&&!navigator.geolocation){alert(T('mp_nogps'));return;}
   rec=true;pts=[];km=0;vmax=0;t0=Date.now();
   if(viewLine){map.removeLayer(viewLine);viewLine=null;}
   if(line)map.removeLayer(line);line=L.polyline([],{color:'#e3262f',weight:5}).addTo(map);
@@ -142,10 +149,10 @@ function onPos(p){
   pts.push(ll);line.addLatLng(ll);map.setView(ll,map.getZoom()<15?16:map.getZoom());
   let v=c.speed!=null&&c.speed>=0?c.speed*3.6:0;if(v>vmax)vmax=v;$('sSpd').dataset.v=v;setStats();
 }
-function onErr(e){if(e.code===1&&(rec||following)){alert(T('mp_perm'));if(rec)stop(true);else{following=false;if(watch!=null){navigator.geolocation.clearWatch(watch);watch=null;}}}}
+function onErr(e){if(e.code===1&&(rec||following)){alert(T('mp_perm'));if(rec)stop(true);else{following=false;stopWatch();}}}
 function stop(cancel){
   rec=false;
-  if(navLine){following=true;}else{following=false;if(watch!=null){navigator.geolocation.clearWatch(watch);watch=null;}}
+  if(navLine){following=true;}else{following=false;stopWatch();}
   clearInterval(durTimer);if(wake){try{wake.release();}catch(e){}wake=null;}
   $('go').textContent=T('mp_start');$('go').classList.remove('rec');
   const sec=(Date.now()-t0)/1000;
@@ -185,7 +192,9 @@ $('sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet();};
 let toastT;function toast(m){let el=$('_toast');if(!el){el=document.createElement('div');el.id='_toast';el.style.cssText='position:fixed;left:50%;bottom:190px;transform:translateX(-50%);z-index:1500;background:#1f9d55;color:#fff;padding:10px 16px;border-radius:12px;font:800 16px Barlow,sans-serif;box-shadow:0 6px 20px #0008';document.body.appendChild(el);}el.textContent=m;el.style.opacity='1';clearTimeout(toastT);toastT=setTimeout(()=>el.style.opacity='0',2600);}
 
 // posizione iniziale (senza registrare)
-if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];map.setView(ll,15);here=L.circleMarker(ll,{radius:8,color:'#fff',weight:2,fillColor:'#e3262f',fillOpacity:1}).addTo(map);},()=>{},{enableHighAccuracy:true,timeout:8000});
+(function(){function okpos(p){const ll=[p.coords.latitude,p.coords.longitude];map.setView(ll,15);if(!here)here=L.circleMarker(ll,{radius:8,color:'#fff',weight:2,fillColor:'#e3262f',fillOpacity:1}).addTo(map);else here.setLatLng(ll);}
+ if(NG){geoPerm().then(function(ok){if(ok)NG.getCurrentPosition({enableHighAccuracy:true,timeout:8000}).then(okpos).catch(function(){});});}
+ else if(navigator.geolocation){navigator.geolocation.getCurrentPosition(okpos,function(){},{enableHighAccuracy:true,timeout:8000});}})();
 // ---- destinazione ----
 let dest=null,destMarker=null,destLine=null,armed=false,searchT;
 function destIcon(){return L.divIcon({className:'',html:'<div class="leaflet-div-pin">📍</div>',iconSize:[28,28],iconAnchor:[14,28]});}
@@ -197,7 +206,7 @@ function updDest(){const bar=$('destBar');
 function setDest(lat,lng,name){dest={lat,lng,name:name||''};if(navLine){map.removeLayer(navLine);navLine=null;}
   if(destMarker)destMarker.setLatLng([lat,lng]);else destMarker=L.marker([lat,lng],{icon:destIcon()}).addTo(map);
   updDest();closeD();disarm();if(!rec)map.setView([lat,lng],Math.max(map.getZoom(),14));}
-function clearDest(){dest=null;if(destMarker){map.removeLayer(destMarker);destMarker=null;}if(destLine){map.removeLayer(destLine);destLine=null;}if(navLine){map.removeLayer(navLine);navLine=null;}if(!rec){following=false;if(watch!=null){navigator.geolocation.clearWatch(watch);watch=null;}}updDest();}
+function clearDest(){dest=null;if(destMarker){map.removeLayer(destMarker);destMarker=null;}if(destLine){map.removeLayer(destLine);destLine=null;}if(navLine){map.removeLayer(navLine);navLine=null;}if(!rec){following=false;stopWatch();}updDest();}
 function openD(){$('dq').value='';$('dres').innerHTML='';$('dsheet').classList.add('on');setTimeout(()=>$('dq').focus(),120);}
 function closeD(){$('dsheet').classList.remove('on');}
 function arm(){armed=true;$('armed').hidden=false;}
