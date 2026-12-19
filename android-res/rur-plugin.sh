@@ -37,7 +37,7 @@ grep -q 'default_notification_icon' app/src/main/AndroidManifest.xml || \
   sed -i 's#</application>#    <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_rur" />\n</application>#' app/src/main/AndroidManifest.xml
 # posizione: serve per la mappa Giri, la navigazione e i km (GPS nel WebView)
 grep -q 'ACCESS_FINE_LOCATION' app/src/main/AndroidManifest.xml || \
-  sed -i 's#<application #<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <application #' app/src/main/AndroidManifest.xml
+  sed -i 's#</manifest>#    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n</manifest>#' app/src/main/AndroidManifest.xml
 # il FileProvider di Capacitor deve poter condividere la cache
 grep -q 'cache-path' app/src/main/res/xml/file_paths.xml || \
   sed -i 's#</paths>#    <cache-path name="rur_cache" path="." />\n</paths>#' app/src/main/res/xml/file_paths.xml
