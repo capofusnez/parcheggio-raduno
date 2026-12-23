@@ -174,8 +174,10 @@ window.RUR_T = {
 <li><b>Dati dell'evento:</b> ingresso effettuato e orario, contributo o donazione lasciati all'ingresso, numero di gara e decibel misurati, eventuali note dello staff.</li>
 <li><b>Voto del contest:</b> l'auto votata, collegata a un codice anonimo del telefono.</li>
 <li><b>Codice del telefono:</b> un codice casuale salvato solo sul tuo telefono, che serve a riconoscere le tue iscrizioni, mostrarti il pass e permettere un solo voto. Non contiene dati personali e non è collegato all'identità del dispositivo.</li>
+<li><b>Posizione:</b> la usiamo solo mentre usi la mappa, per mostrarti dove sei, registrare i giri e indicarti la strada. I percorsi restano sul tuo telefono. Se calcoli un percorso, partenza e arrivo vengono inviati al servizio esterno OSRM; la mappa e la ricerca dei luoghi usano OpenStreetMap.</li>
+<li><b>Classifica km:</b> se accedi con Google, a fine giro inviamo email, nome, km e durata. Nome e km sono visibili agli altri, l'email no (se manca il nome, può comparire la parte dell'email prima della @).</li>
 </ul>
-<p>Non raccogliamo posizione, contatti, dati di pagamento o pubblicità. La fotocamera viene usata solo quando la apri tu: per fotografare l'auto o, per lo staff, per leggere il QR del pass. Le immagini della fotocamera usate per leggere il QR non vengono salvate.</p>
+<p>Non raccogliamo contatti, dati di pagamento o dati per pubblicità. La fotocamera viene usata solo quando la apri tu: per fotografare l'auto o, per lo staff, per leggere il QR del pass. Le immagini della fotocamera usate per leggere il QR non vengono salvate.</p>
 <h2>3. Perché li usiamo</h2>
 <ul>
 <li>Gestire l'iscrizione al raduno e l'ingresso (pass con QR, check-in, contributi e donazioni).</li>
@@ -186,7 +188,7 @@ window.RUR_T = {
 <h2>4. Cosa è visibile agli altri</h2>
 <p>Nelle classifiche e nel contest compaiono il tuo profilo Instagram (o il nome), il modello dell'auto, i decibel e la foto dell'auto. Targa, email e dati dell'ingresso sono visibili solo allo staff.</p>
 <h2>5. Dove sono conservati</h2>
-<p>I dati sono salvati su servizi Google (Fogli Google e Google Drive) dell'organizzazione, protetti da accesso riservato. Le comunicazioni tra app e server sono cifrate (HTTPS). Non vendiamo né cediamo i dati a terzi.</p>
+<p>I dati sono salvati su servizi Google (Fogli Google e Google Drive) dell'organizzazione, protetti da accesso riservato. Le comunicazioni tra app e server sono cifrate (HTTPS). Non vendiamo né cediamo i dati a terzi, tranne quanto serve ai servizi della mappa indicati al punto 2.</p>
 <h2>6. Per quanto tempo</h2>
 <p>Conserviamo i dati per il tempo necessario a organizzare l'evento e a mantenerne l'archivio (risultati e foto). Puoi chiederne la cancellazione in qualsiasi momento.</p>
 <h2>7. I tuoi diritti</h2>
@@ -439,8 +441,10 @@ window.RUR_T = {
 <li><b>Event data:</b> entry made and time, contribution or donation left at the entrance, race number and decibels measured, any staff notes.</li>
 <li><b>Contest vote:</b> the car voted for, linked to an anonymous phone code.</li>
 <li><b>Phone code:</b> a random code saved only on your phone, used to recognise your registrations, show you the pass and allow a single vote. It contains no personal data and is not linked to the device's identity.</li>
+<li><b>Location:</b> we use it only while you are using the map, to show where you are, record your drives and give you directions. Your routes stay on your phone. If you calculate a route, the start and end points are sent to the external service OSRM; the map and place search use OpenStreetMap.</li>
+<li><b>Km ranking:</b> if you sign in with Google, at the end of a drive we send your email, name, km and duration. Your name and km are visible to others, your email is not (if there is no name, the part of the email before the @ may appear).</li>
 </ul>
-<p>We do not collect location, contacts, payment data or advertising. The camera is used only when you open it: to photograph the car or, for staff, to read the pass QR. The camera images used to read the QR are not saved.</p>
+<p>We do not collect contacts, payment data or advertising data. The camera is used only when you open it: to photograph the car or, for staff, to read the pass QR. The camera images used to read the QR are not saved.</p>
 <h2>3. Why we use it</h2>
 <ul>
 <li>To manage the meet registration and entry (QR pass, check-in, contributions and donations).</li>
@@ -451,7 +455,7 @@ window.RUR_T = {
 <h2>4. What others can see</h2>
 <p>In the rankings and the contest your Instagram profile (or name), car model, decibels and car photo appear. Plate, email and entry data are visible only to the staff.</p>
 <h2>5. Where it is stored</h2>
-<p>The data is stored on the organisation's Google services (Google Sheets and Google Drive), protected by restricted access. Communications between app and server are encrypted (HTTPS). We do not sell or pass the data to third parties.</p>
+<p>The data is stored on the organisation's Google services (Google Sheets and Google Drive), protected by restricted access. Communications between app and server are encrypted (HTTPS). We do not sell or pass the data to third parties, except what the map services listed in section 2 need.</p>
 <h2>6. How long</h2>
 <p>We keep the data for as long as needed to organise the event and maintain its archive (results and photos). You can ask for it to be deleted at any time.</p>
 <h2>7. Your rights</h2>
@@ -703,8 +707,10 @@ window.RUR_T = {
 <li><b>Veranstaltungsdaten:</b> erfolgter Einlass und Uhrzeit, am Eingang hinterlassener Beitrag oder Spende, Startnummer und gemessene Dezibel, etwaige Notizen des Personals.</li>
 <li><b>Contest-Stimme:</b> das gewählte Auto, verknüpft mit einem anonymen Telefon-Code.</li>
 <li><b>Telefon-Code:</b> ein zufälliger Code, der nur auf deinem Telefon gespeichert wird und dazu dient, deine Anmeldungen zu erkennen, dir den Pass zu zeigen und nur eine Stimme zuzulassen. Er enthält keine personenbezogenen Daten und ist nicht mit der Geräte-Identität verknüpft.</li>
+<li><b>Standort:</b> wir verwenden ihn nur, während du die Karte benutzt, um dir zu zeigen, wo du bist, deine Fahrten aufzuzeichnen und dir den Weg zu weisen. Deine Strecken bleiben auf deinem Telefon. Wenn du eine Route berechnest, werden Start und Ziel an den externen Dienst OSRM gesendet; die Karte und die Ortssuche nutzen OpenStreetMap.</li>
+<li><b>Km-Rangliste:</b> wenn du dich mit Google anmeldest, senden wir am Ende einer Fahrt E-Mail, Name, km und Dauer. Name und km sind für andere sichtbar, die E-Mail nicht (fehlt der Name, kann der Teil der E-Mail vor dem @ erscheinen).</li>
 </ul>
-<p>Wir erheben keine Standort-, Kontakt-, Zahlungs- oder Werbedaten. Die Kamera wird nur verwendet, wenn du sie öffnest: um das Auto zu fotografieren oder, für das Personal, um den QR des Passes zu lesen. Die zum Lesen des QR verwendeten Kamerabilder werden nicht gespeichert.</p>
+<p>Wir erheben keine Kontakt-, Zahlungs- oder Werbedaten. Die Kamera wird nur verwendet, wenn du sie öffnest: um das Auto zu fotografieren oder, für das Personal, um den QR des Passes zu lesen. Die zum Lesen des QR verwendeten Kamerabilder werden nicht gespeichert.</p>
 <h2>3. Warum wir sie nutzen</h2>
 <ul>
 <li>Verwaltung der Anmeldung zum Treffen und des Einlasses (QR-Pass, Check-in, Beiträge und Spenden).</li>
@@ -715,7 +721,7 @@ window.RUR_T = {
 <h2>4. Was andere sehen</h2>
 <p>In den Ranglisten und im Contest erscheinen dein Instagram-Profil (oder Name), das Automodell, die Dezibel und das Autofoto. Kennzeichen, E-Mail und Einlassdaten sind nur für das Personal sichtbar.</p>
 <h2>5. Wo sie gespeichert werden</h2>
-<p>Die Daten werden auf den Google-Diensten der Organisation (Google Tabellen und Google Drive) gespeichert, geschützt durch beschränkten Zugriff. Die Kommunikation zwischen App und Server ist verschlüsselt (HTTPS). Wir verkaufen die Daten nicht und geben sie nicht an Dritte weiter.</p>
+<p>Die Daten werden auf den Google-Diensten der Organisation (Google Tabellen und Google Drive) gespeichert, geschützt durch beschränkten Zugriff. Die Kommunikation zwischen App und Server ist verschlüsselt (HTTPS). Wir verkaufen die Daten nicht und geben sie nicht an Dritte weiter, außer was die in Punkt 2 genannten Kartendienste benötigen.</p>
 <h2>6. Wie lange</h2>
 <p>Wir bewahren die Daten so lange auf, wie es zur Organisation der Veranstaltung und zur Führung ihres Archivs (Ergebnisse und Fotos) nötig ist. Du kannst jederzeit die Löschung verlangen.</p>
 <h2>7. Deine Rechte</h2>
@@ -967,8 +973,10 @@ window.RUR_T = {
 <li><b>Datos del evento:</b> entrada realizada y hora, aportación o donación dejada en la entrada, número de participante y decibelios medidos, posibles notas del personal.</li>
 <li><b>Voto del concurso:</b> el coche votado, vinculado a un código anónimo del teléfono.</li>
 <li><b>Código del teléfono:</b> un código aleatorio guardado solo en tu teléfono, que sirve para reconocer tus inscripciones, mostrarte el pase y permitir un solo voto. No contiene datos personales y no está vinculado a la identidad del dispositivo.</li>
+<li><b>Ubicación:</b> la usamos solo mientras utilizas el mapa, para mostrarte dónde estás, registrar tus rutas e indicarte el camino. Los recorridos se quedan en tu teléfono. Si calculas una ruta, la salida y la llegada se envían al servicio externo OSRM; el mapa y la búsqueda de lugares usan OpenStreetMap.</li>
+<li><b>Clasificación de km:</b> si accedes con Google, al final de la ruta enviamos email, nombre, km y duración. El nombre y los km son visibles para los demás, el email no (si falta el nombre, puede aparecer la parte del email anterior a la @).</li>
 </ul>
-<p>No recogemos ubicación, contactos, datos de pago ni publicidad. La cámara se usa solo cuando la abres tú: para fotografiar el coche o, para el personal, para leer el QR del pase. Las imágenes de la cámara usadas para leer el QR no se guardan.</p>
+<p>No recogemos contactos, datos de pago ni datos para publicidad. La cámara se usa solo cuando la abres tú: para fotografiar el coche o, para el personal, para leer el QR del pase. Las imágenes de la cámara usadas para leer el QR no se guardan.</p>
 <h2>3. Por qué los usamos</h2>
 <ul>
 <li>Gestionar la inscripción a la quedada y la entrada (pase con QR, check-in, aportaciones y donaciones).</li>
@@ -979,7 +987,7 @@ window.RUR_T = {
 <h2>4. Qué pueden ver los demás</h2>
 <p>En las clasificaciones y en el concurso aparecen tu perfil de Instagram (o el nombre), el modelo del coche, los decibelios y la foto del coche. La matrícula, el email y los datos de entrada solo los ve el personal.</p>
 <h2>5. Dónde se conservan</h2>
-<p>Los datos se guardan en servicios de Google (Hojas de cálculo de Google y Google Drive) de la organización, protegidos con acceso restringido. Las comunicaciones entre la app y el servidor están cifradas (HTTPS). No vendemos ni cedemos los datos a terceros.</p>
+<p>Los datos se guardan en servicios de Google (Hojas de cálculo de Google y Google Drive) de la organización, protegidos con acceso restringido. Las comunicaciones entre la app y el servidor están cifradas (HTTPS). No vendemos ni cedemos los datos a terceros, salvo lo que necesitan los servicios del mapa indicados en el punto 2.</p>
 <h2>6. Durante cuánto tiempo</h2>
 <p>Conservamos los datos durante el tiempo necesario para organizar el evento y mantener su archivo (resultados y fotos). Puedes solicitar su eliminación en cualquier momento.</p>
 <h2>7. Tus derechos</h2>
